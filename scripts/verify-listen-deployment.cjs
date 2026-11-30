@@ -1,0 +1,75 @@
+#!/usr/bin/env node
+'use strict';
+// Independently verify a DEPLOYED Listening Room against the local release manifest, file by file.
+//   node scripts/verify-listen-deployment.cjs --base https://<preview>.heavymoose-listen.pages.dev [--expect-tracks 128] [--out evidence.json]
+// For every published file: HTTP 200, Content-Length, Content-Type and full-body SHA-256 must match the
+// manifest written by verify-listen-release.cjs. Every catalog MP3 must additionally answer three
+// byte-range probes (start, random middle, final bytes) with 206, a correct Content-Range and the exact
+// bytes from the full download. The live catalog.json must equal the built one. Exit 1 on any failure.
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const root=path.resolve(__dirname,'..');
+function args(argv){const o={base:null,expect:null,out:null,manifest:path.join(root,'dist','listen-release-manifest.json'),concurrency:6};
+ for(let i=0;i<argv.length;i++){const a=argv[i],v=argv[i+1];
+  if(a==='--base'){o.base=v;i++;}else if(a==='--expect-tracks'){o.expect=Number(v);i++;}else if(a==='--out'){o.out=v;i++;}
+  else if(a==='--manifest'){o.manifest=path.resolve(v);i++;}else if(a==='--concurrency'){o.concurrency=Number(v);i++;}else throw Error('Unknown option '+a);}
+ if(!o.base||!/^https:\/\//.test(o.base))throw Error('Pass --base with an https:// deployment URL');
+ if(!o.base.endsWith('/'))o.base+='/';return o;}
+const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
+async function get(url,headers={},tries=3){let err;for(let i=0;i<tries;i++){try{const r=await fetch(url,{headers:{'cache-control':'no-cache',...headers},redirect:'follow',signal:AbortSignal.timeout(180000)});const body=Buffer.from(await r.arrayBuffer());return {status:r.status,headers:r.headers,body};}catch(e){err=e;await new Promise(r=>setTimeout(r,1500*(i+1)));}}throw err;}
+async function pool(items,n,fn){const out=new Array(items.length);let i=0;await Promise.all(Array.from({length:n},async()=>{while(i<items.length){const k=i++;out[k]=await fn(items[k],k);}}));return out;}
+function urlFor(base,rel){return new URL(rel.split('/').map(encodeURIComponent).join('/'),base).href;}
+async function main(){
+ const o=args(process.argv.slice(2));
+ const m=JSON.parse(fs.readFileSync(o.manifest,'utf8'));
+ const audioPaths=new Set(m.audio.map(a=>a.path));
+ const stamp=Date.now().toString(36);
+ // Page routes: Pages serves index.html at "/" (and redirects /index.html), so check "/" against it.
+ const files=m.files.filter(f=>!['_headers','_redirects'].includes(f.path));
+ const results=await pool(files,o.concurrency,async f=>{
+  const rel=f.path==='index.html'?'':f.path.replace(/(^|\/)index\.html$/,'$1');
+  const url=urlFor(o.base,rel)+(audioPaths.has(f.path)?'':'?v='+stamp);
+  const r={path:f.path,url,ok:false,problems:[]};
+  try{
+   const full=await get(url);
+   r.status=full.status;r.contentType=full.headers.get('content-type');r.contentLength=full.headers.get('content-length');
+   const hash=sha(full.body);r.sha256=hash;r.bytes=full.body.length;
+   if(full.status!==200)r.problems.push('status '+full.status);
+   if(full.body.length!==f.bytes)r.problems.push('bytes '+full.body.length+' != '+f.bytes);
+   if(hash!==f.sha256)r.problems.push('sha256 mismatch');
+   if(r.contentLength!==null&&Number(r.contentLength)!==f.bytes)r.problems.push('content-length '+r.contentLength);
+   if(f.type&&!(r.contentType||'').includes(f.type))r.problems.push('content-type '+r.contentType+' (want '+f.type+')');
+   if(audioPaths.has(f.path)){
+    if(r.contentLength===null)r.problems.push('audio response has no Content-Length');
+    const mid=Math.floor(Math.random()*Math.max(1,f.bytes-70000))+1;
+    const probes=[[0,1023],[mid,mid+65535],[f.bytes-1024,f.bytes-1]];
+    r.ranges=[];
+    for(const [s,e] of probes){
+     const p=await get(url,{range:`bytes=${s}-${e}`});
+     const cr=p.headers.get('content-range');const good=p.status===206&&cr===`bytes ${s}-${e}/${f.bytes}`&&p.body.equals(full.body.subarray(s,e+1));
+     r.ranges.push({range:`${s}-${e}`,status:p.status,contentRange:cr,ok:good});
+     if(!good)r.problems.push(`range ${s}-${e}: ${p.status} ${cr}`);
+    }
+    if(!/bytes/i.test(full.headers.get('accept-ranges')||''))r.problems.push('Accept-Ranges missing');
+   }
+  }catch(e){r.problems.push('fetch error: '+e.message);}
+  r.ok=r.problems.length===0;
+  if(!r.ok)console.error('FAIL '+f.path+': '+r.problems.join('; '));
+  return r;
+ });
+ const problems=[];
+ const live=await get(urlFor(o.base,'catalog.json')+'?v=c'+stamp);
+ let liveCatalog=null;try{liveCatalog=JSON.parse(live.body.toString('utf8'));}catch{problems.push('live catalog.json is not JSON');}
+ const built=JSON.parse(fs.readFileSync(path.join(root,'dist','listen','catalog.json'),'utf8'));
+ if(liveCatalog&&JSON.stringify(liveCatalog)!==JSON.stringify(built))problems.push('live catalog.json differs from built catalog');
+ if(liveCatalog&&o.expect&&liveCatalog.tracks.length!==o.expect)problems.push('live catalog has '+liveCatalog.tracks.length+' tracks, expected '+o.expect);
+ if(o.expect&&m.audio.length!==o.expect)problems.push('release manifest has '+m.audio.length+' audio files, expected '+o.expect);
+ const audioOk=results.filter(r=>audioPaths.has(r.path)&&r.ok).length;
+ const failed=results.filter(r=>!r.ok);
+ const summary={releaseId:m.releaseId,base:o.base,checkedAt:new Date().toISOString(),files:results.length,filesOk:results.length-failed.length,audio:m.audio.length,audioOk,rangeProbes:results.reduce((n,r)=>n+(r.ranges?r.ranges.length:0),0),liveTracks:liveCatalog?liveCatalog.tracks.length:null,problems:[...problems,...failed.map(f=>f.path+': '+f.problems.join('; '))]};
+ if(o.out)fs.writeFileSync(o.out,JSON.stringify({summary,results},null,1)+'\n');
+ console.log(`AUDIO ${audioOk}/${m.audio.length} verified (200 + length + type + SHA-256 + 3 range probes each)`);
+ console.log(`FILES ${summary.filesOk}/${summary.files} published files byte-identical; live catalog tracks: ${summary.liveTracks}`);
+ if(summary.problems.length){console.error('DEPLOYMENT VERIFICATION FAILED:\n - '+summary.problems.join('\n - '));process.exitCode=1;}
+ else console.log('DEPLOYMENT VERIFIED: '+o.base);
+}
+main().catch(e=>{console.error('DEPLOYMENT VERIFICATION FAILED: '+e.message);process.exitCode=1;});

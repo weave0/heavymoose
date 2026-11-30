@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "status": "metadata-only; NOT imported or deployed",
+  "status": "metadata-only; import pins for the Listening Room",
   "created": "2026-11-30",
   "artistId": "heavy-moose",
   "downloadAllowed": false,
@@ -8,11 +8,19 @@
   "summary": {
     "albums": 7,
     "mp3s": 103,
-    "officialTitlesVerified": 88,
-    "unverifiedTitles": 15,
+    "officialTitlesVerified": 97,
+    "unverifiedTitles": 6,
     "requiresAudioIdentityReview": [
       "argh:1",
       "argh:12"
+    ],
+    "positionOnlyTitles": [
+      "word:1",
+      "word:5",
+      "word:6",
+      "word:10",
+      "word:11",
+      "word:15"
     ]
   },
   "albums": [
@@ -65,7 +73,7 @@
         1,
         12
       ],
-      "reviewNote": "Source track 1 is ~1:56 whereas the published track 1 is 1:51, and source track 12 is ~1:51 whereas published track 12 is 1:56. Verify if their audio was swapped before publishing."
+      "reviewNote": "Evidence 2026-11-30: source 01 is 115.80 s, matching published #12 Cards (Indeed) 115.96 s; source 12 is 111.07 s, matching published #1 Cards 111.24 s. Every other Argh file is 0.15-0.17 s shorter than its published length, so the two files appear to be in each other's positions. Not changed: needs owner decision."
     },
     {
       "id": "dark-cloud-circuit",
@@ -132,10 +140,28 @@
       "id": "word",
       "archive": "2.zip",
       "folder": "Word",
-      "source": null,
+      "source": "https://music.apple.com/us/album/word/6779770887",
       "albumLink": "https://music.amazon.com/albums/B0H4L6M4HW",
       "appleLink": "https://music.apple.com/us/album/word/6779770887",
       "titles": [
+        "Word (Hi)",
+        "Flipcupyawhat",
+        "You Said What?",
+        "Ray Iota (feat. DJ Shariff)",
+        "Word (Almost Forgot)",
+        "Your Fluff Can Strut",
+        "Whose Dog is That? (Boots Boots Boots)",
+        "SkipSlap Yo Hat",
+        "Run it",
+        "Word (Oh, yeah)",
+        "Yikes",
+        "Whose Dog is That? (Boots w/the Fluff)",
+        "Ray Iota (mmhmm)",
+        "Not Kevin Bacon",
+        "Word (oh)"
+      ],
+      "reviewNote": "Titles from the published Apple Music track list by approved archive position. Positions 2,3,4,7,8,9,12,13,14 are confirmed by distinctive durations (source within 0.05 s of published). Positions 1,5,6,10,11,15 are all 7:59 (479.4 s) recordings, so their individual titles rest on position only and remain flagged.",
+      "workingTitles": [
         null,
         null,
         null,
@@ -151,8 +177,7 @@
         null,
         null,
         null
-      ],
-      "reviewNote": "The source files are arranged V01 to V15, but public track titles and mapping were not reliably retrievable. Preserve numbered filenames and require authoritative title review."
+      ]
     },
     {
       "id": "yippee-ki-yay",

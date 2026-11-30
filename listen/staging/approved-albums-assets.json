@@ -8,7 +8,7 @@
     "1.zip",
     "2.zip"
   ],
-  "notes": "User-supplied approved audio. Word titles are provisional; Argh tracks 1 & 12 need audio identity review. Never commit MP3s.",
+  "notes": "User-supplied approved audio. Word titles resolved from the published Apple Music track list by approved position (duration-verified where lengths are distinctive; identical 7:59 lengths remain flagged). Argh 1 & 12 evidence indicates the two source files sit in each other's published positions; left unchanged pending owner review. Never commit MP3s.",
   "albums": [
     {
       "id": "double-t-moose",
@@ -223,7 +223,21 @@
           "reviewFlags": [
             "POSSIBLE_TRACK_01_12_AUDIO_SWAP_REVIEW_REQUIRED",
             "DURATION_DIFF_OVER_3_SECONDS"
-          ]
+          ],
+          "identityEvidence": {
+            "sourceSeconds": 115.8,
+            "published": {
+              "1": {
+                "title": "Cards",
+                "seconds": 111.24
+              },
+              "12": {
+                "title": "Cards (Indeed)",
+                "seconds": 115.96
+              }
+            },
+            "finding": "Source file duration matches the OTHER published position (every other Argh file is 0.15-0.17 s shorter than published); both files carry ID3 title \"cardsssss\". Audio left at the approved source position pending owner decision."
+          }
         },
         {
           "number": 2,
@@ -347,7 +361,21 @@
           "reviewFlags": [
             "POSSIBLE_TRACK_01_12_AUDIO_SWAP_REVIEW_REQUIRED",
             "DURATION_DIFF_OVER_3_SECONDS"
-          ]
+          ],
+          "identityEvidence": {
+            "sourceSeconds": 111.07,
+            "published": {
+              "1": {
+                "title": "Cards",
+                "seconds": 111.24
+              },
+              "12": {
+                "title": "Cards (Indeed)",
+                "seconds": 115.96
+              }
+            },
+            "finding": "Source file duration matches the OTHER published position (every other Argh file is 0.15-0.17 s shorter than published); both files carry ID3 title \"cardsssss\". Audio left at the approved source position pending owner decision."
+          }
         },
         {
           "number": 13,
@@ -1040,198 +1068,360 @@
       "tracks": [
         {
           "number": 1,
-          "title": "Word (Title)",
-          "titleStatus": "FILENAME_INFERRED_NOT_VERIFIED",
+          "title": "Word (Hi)",
+          "titleStatus": "PUBLISHED_POSITION_ONLY",
           "archive": "2.zip",
           "sourceFile": "Word/V01-13_word_word_Title.mp3",
           "relativeTarget": "assets/audio/listen/heavy-moose/word/01.mp3",
           "sha256": "3f759d5957dcd0f9e92cc0338ba3208bcf474d979ebf96d0cfe4d223865d4069",
           "bytes": 19179250,
           "reviewFlags": [
-            "OFFICIAL_TITLE_UNVERIFIED"
-          ]
+            "DURATION_NOT_DISTINCTIVE_POSITION_ONLY_TITLE"
+          ],
+          "workingTitle": "Word (Title)",
+          "titleEvidence": {
+            "source": "Apple Music album 6779770887 (iTunes lookup API, 2026-11-30)",
+            "publishedTrackNumber": 1,
+            "publishedSeconds": 479.4,
+            "sourceSeconds": 479.45,
+            "publishedTracksWithinPoint1s": [
+              1,
+              5,
+              6,
+              10,
+              11,
+              15
+            ]
+          }
         },
         {
           "number": 2,
           "title": "Flipcupyawhat",
-          "titleStatus": "FILENAME_INFERRED_NOT_VERIFIED",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
           "archive": "2.zip",
           "sourceFile": "Word/V02-09_flipcupyawhat_Flipcupyawhat.mp3",
           "relativeTarget": "assets/audio/listen/heavy-moose/word/02.mp3",
           "sha256": "5963724d736450f84f88b64f6cf2f9bae0310155445578d9862ef63c5ed2cb35",
           "bytes": 11741666,
-          "reviewFlags": [
-            "OFFICIAL_TITLE_UNVERIFIED"
-          ]
+          "reviewFlags": [],
+          "workingTitle": "Flipcupyawhat",
+          "titleEvidence": {
+            "source": "Apple Music album 6779770887 (iTunes lookup API, 2026-11-30)",
+            "publishedTrackNumber": 2,
+            "publishedSeconds": 293.48,
+            "sourceSeconds": 293.51,
+            "publishedTracksWithinPoint1s": [
+              2
+            ]
+          }
         },
         {
           "number": 3,
-          "title": "Dance Yo Pants",
-          "titleStatus": "FILENAME_INFERRED_NOT_VERIFIED",
+          "title": "You Said What?",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
           "archive": "2.zip",
           "sourceFile": "Word/V03-06_dance-yo_Dance_yo_pants.mp3",
           "relativeTarget": "assets/audio/listen/heavy-moose/word/03.mp3",
           "sha256": "7bec3135215a111fe793141264980122e2fef3d7de91364306b1a4533c9a1a58",
           "bytes": 11599560,
-          "reviewFlags": [
-            "OFFICIAL_TITLE_UNVERIFIED"
-          ]
+          "reviewFlags": [],
+          "workingTitle": "Dance Yo Pants",
+          "titleEvidence": {
+            "source": "Apple Music album 6779770887 (iTunes lookup API, 2026-11-30)",
+            "publishedTrackNumber": 3,
+            "publishedSeconds": 289.92,
+            "sourceSeconds": 289.96,
+            "publishedTracksWithinPoint1s": [
+              3
+            ]
+          }
         },
         {
           "number": 4,
-          "title": "Baby Yoda (Fast)",
-          "titleStatus": "FILENAME_INFERRED_NOT_VERIFIED",
+          "title": "Ray Iota (feat. DJ Shariff)",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
           "archive": "2.zip",
           "sourceFile": "Word/V04-01_baby-yoda-fast_Baby_Yoda_fast_1.mp3",
           "relativeTarget": "assets/audio/listen/heavy-moose/word/04.mp3",
           "sha256": "3e2ba381643d108ae6482bc4b42d6f4fa96f09141ca3120b14694aa7eff0006b",
           "bytes": 11385356,
-          "reviewFlags": [
-            "OFFICIAL_TITLE_UNVERIFIED"
-          ]
+          "reviewFlags": [],
+          "workingTitle": "Baby Yoda (Fast)",
+          "titleEvidence": {
+            "source": "Apple Music album 6779770887 (iTunes lookup API, 2026-11-30)",
+            "publishedTrackNumber": 4,
+            "publishedSeconds": 284.56,
+            "sourceSeconds": 284.6,
+            "publishedTracksWithinPoint1s": [
+              4
+            ]
+          }
         },
         {
           "number": 5,
-          "title": "Word",
-          "titleStatus": "FILENAME_INFERRED_NOT_VERIFIED",
+          "title": "Word (Almost Forgot)",
+          "titleStatus": "PUBLISHED_POSITION_ONLY",
           "archive": "2.zip",
           "sourceFile": "Word/V05-12_word_word_1.mp3",
           "relativeTarget": "assets/audio/listen/heavy-moose/word/05.mp3",
           "sha256": "db157198d980504d4f716d3b3d0471e1c0fe790d58d21dcb60b19a43112230bc",
           "bytes": 19179250,
           "reviewFlags": [
-            "OFFICIAL_TITLE_UNVERIFIED"
-          ]
+            "DURATION_NOT_DISTINCTIVE_POSITION_ONLY_TITLE"
+          ],
+          "workingTitle": "Word",
+          "titleEvidence": {
+            "source": "Apple Music album 6779770887 (iTunes lookup API, 2026-11-30)",
+            "publishedTrackNumber": 5,
+            "publishedSeconds": 479.4,
+            "sourceSeconds": 479.45,
+            "publishedTracksWithinPoint1s": [
+              1,
+              5,
+              6,
+              10,
+              11,
+              15
+            ]
+          }
         },
         {
           "number": 6,
-          "title": "BF",
-          "titleStatus": "FILENAME_INFERRED_NOT_VERIFIED",
+          "title": "Your Fluff Can Strut",
+          "titleStatus": "PUBLISHED_POSITION_ONLY",
           "archive": "2.zip",
           "sourceFile": "Word/V06-02_bf_BF_1.mp3",
           "relativeTarget": "assets/audio/listen/heavy-moose/word/06.mp3",
           "sha256": "e552368bf8a8a96857744fe8f94641cb96ad7b833136292f9e0531d486fa244e",
           "bytes": 19179250,
           "reviewFlags": [
-            "OFFICIAL_TITLE_UNVERIFIED"
-          ]
+            "DURATION_NOT_DISTINCTIVE_POSITION_ONLY_TITLE"
+          ],
+          "workingTitle": "BF",
+          "titleEvidence": {
+            "source": "Apple Music album 6779770887 (iTunes lookup API, 2026-11-30)",
+            "publishedTrackNumber": 6,
+            "publishedSeconds": 479.4,
+            "sourceSeconds": 479.45,
+            "publishedTracksWithinPoint1s": [
+              1,
+              5,
+              6,
+              10,
+              11,
+              15
+            ]
+          }
         },
         {
           "number": 7,
-          "title": "Eh",
-          "titleStatus": "FILENAME_INFERRED_NOT_VERIFIED",
+          "title": "Whose Dog is That? (Boots Boots Boots)",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
           "archive": "2.zip",
           "sourceFile": "Word/V07_eh_eh__1_TAIL-TREATED.mp3",
           "relativeTarget": "assets/audio/listen/heavy-moose/word/07.mp3",
           "sha256": "59b9585293d25d9d9b1be59d078cfb87408f0af64755eeafe16d92463cdb495c",
           "bytes": 19258662,
-          "reviewFlags": [
-            "OFFICIAL_TITLE_UNVERIFIED"
-          ]
+          "reviewFlags": [],
+          "workingTitle": "Eh",
+          "titleEvidence": {
+            "source": "Apple Music album 6779770887 (iTunes lookup API, 2026-11-30)",
+            "publishedTrackNumber": 7,
+            "publishedSeconds": 481.4,
+            "sourceSeconds": 481.44,
+            "publishedTracksWithinPoint1s": [
+              7
+            ]
+          }
         },
         {
           "number": 8,
-          "title": "BF",
-          "titleStatus": "FILENAME_INFERRED_NOT_VERIFIED",
+          "title": "SkipSlap Yo Hat",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
           "archive": "2.zip",
           "sourceFile": "Word/V08-03_bf_BF.mp3",
           "relativeTarget": "assets/audio/listen/heavy-moose/word/08.mp3",
           "sha256": "cf07c8c9e025544ede224f905c0f3e9da05143f2eddf5ebcbaa4dcecce59a006",
           "bytes": 12127233,
-          "reviewFlags": [
-            "OFFICIAL_TITLE_UNVERIFIED"
-          ]
+          "reviewFlags": [],
+          "workingTitle": "BF",
+          "titleEvidence": {
+            "source": "Apple Music album 6779770887 (iTunes lookup API, 2026-11-30)",
+            "publishedTrackNumber": 8,
+            "publishedSeconds": 303.12,
+            "sourceSeconds": 303.15,
+            "publishedTracksWithinPoint1s": [
+              8
+            ]
+          }
         },
         {
           "number": 9,
-          "title": "Dance Yo (Huher)",
-          "titleStatus": "FILENAME_INFERRED_NOT_VERIFIED",
+          "title": "Run it",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
           "archive": "2.zip",
           "sourceFile": "Word/V09-05_dance-yo_Dance_yo_huher.mp3",
           "relativeTarget": "assets/audio/listen/heavy-moose/word/09.mp3",
           "sha256": "6aa7d2aeef3bd155aae0e8f03e534d794cb599ffffda5cd02617b4ebcf114cc1",
           "bytes": 12482499,
-          "reviewFlags": [
-            "OFFICIAL_TITLE_UNVERIFIED"
-          ]
+          "reviewFlags": [],
+          "workingTitle": "Dance Yo (Huher)",
+          "titleEvidence": {
+            "source": "Apple Music album 6779770887 (iTunes lookup API, 2026-11-30)",
+            "publishedTrackNumber": 9,
+            "publishedSeconds": 312.0,
+            "sourceSeconds": 312.03,
+            "publishedTracksWithinPoint1s": [
+              9
+            ]
+          }
         },
         {
           "number": 10,
-          "title": "Word",
-          "titleStatus": "FILENAME_INFERRED_NOT_VERIFIED",
+          "title": "Word (Oh, yeah)",
+          "titleStatus": "PUBLISHED_POSITION_ONLY",
           "archive": "2.zip",
           "sourceFile": "Word/V10-15_word_word2.mp3",
           "relativeTarget": "assets/audio/listen/heavy-moose/word/10.mp3",
           "sha256": "aab3fd84707d6c661f8c7f60b7424ae564985ed3493c1cf90a80d214450a3827",
           "bytes": 19179250,
           "reviewFlags": [
-            "OFFICIAL_TITLE_UNVERIFIED"
-          ]
+            "DURATION_NOT_DISTINCTIVE_POSITION_ONLY_TITLE"
+          ],
+          "workingTitle": "Word",
+          "titleEvidence": {
+            "source": "Apple Music album 6779770887 (iTunes lookup API, 2026-11-30)",
+            "publishedTrackNumber": 10,
+            "publishedSeconds": 479.4,
+            "sourceSeconds": 479.45,
+            "publishedTracksWithinPoint1s": [
+              1,
+              5,
+              6,
+              10,
+              11,
+              15
+            ]
+          }
         },
         {
           "number": 11,
-          "title": "BF",
-          "titleStatus": "FILENAME_INFERRED_NOT_VERIFIED",
+          "title": "Yikes",
+          "titleStatus": "PUBLISHED_POSITION_ONLY",
           "archive": "2.zip",
           "sourceFile": "Word/V11-04_bf_BFstew.mp3",
           "relativeTarget": "assets/audio/listen/heavy-moose/word/11.mp3",
           "sha256": "324ad6cf5ea6fa0336c9bfa720a85cd82e3fc12cbd14d419ba7c18d3909476e8",
           "bytes": 19179250,
           "reviewFlags": [
-            "OFFICIAL_TITLE_UNVERIFIED"
-          ]
+            "DURATION_NOT_DISTINCTIVE_POSITION_ONLY_TITLE"
+          ],
+          "workingTitle": "BF",
+          "titleEvidence": {
+            "source": "Apple Music album 6779770887 (iTunes lookup API, 2026-11-30)",
+            "publishedTrackNumber": 11,
+            "publishedSeconds": 479.4,
+            "sourceSeconds": 479.45,
+            "publishedTracksWithinPoint1s": [
+              1,
+              5,
+              6,
+              10,
+              11,
+              15
+            ]
+          }
         },
         {
           "number": 12,
-          "title": "Eh",
-          "titleStatus": "FILENAME_INFERRED_NOT_VERIFIED",
+          "title": "Whose Dog is That? (Boots w/the Fluff)",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
           "archive": "2.zip",
           "sourceFile": "Word/V12-08_eh_eh_.mp3",
           "relativeTarget": "assets/audio/listen/heavy-moose/word/12.mp3",
           "sha256": "c779884e12a412a3f1dd465462d733e1a767a30776177c1359228e14e30aa68a",
           "bytes": 11735397,
-          "reviewFlags": [
-            "OFFICIAL_TITLE_UNVERIFIED"
-          ]
+          "reviewFlags": [],
+          "workingTitle": "Eh",
+          "titleEvidence": {
+            "source": "Apple Music album 6779770887 (iTunes lookup API, 2026-11-30)",
+            "publishedTrackNumber": 12,
+            "publishedSeconds": 293.32,
+            "sourceSeconds": 293.36,
+            "publishedTracksWithinPoint1s": [
+              12
+            ]
+          }
         },
         {
           "number": 13,
-          "title": "Baby Yoda (Fast)",
-          "titleStatus": "FILENAME_INFERRED_NOT_VERIFIED",
+          "title": "Ray Iota (mmhmm)",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
           "archive": "2.zip",
           "sourceFile": "Word/V13-10_baby-yoda-fast_Heavy_Moose_ft._DJ_Shariff_-_Baby_Yoda_fast.mp3",
           "relativeTarget": "assets/audio/listen/heavy-moose/word/13.mp3",
           "sha256": "b85b9d48d0e2fbff71827ac3698638f852517936f1c06950b05e12639f73deeb",
           "bytes": 11253699,
-          "reviewFlags": [
-            "OFFICIAL_TITLE_UNVERIFIED"
-          ]
+          "reviewFlags": [],
+          "workingTitle": "Baby Yoda (Fast)",
+          "titleEvidence": {
+            "source": "Apple Music album 6779770887 (iTunes lookup API, 2026-11-30)",
+            "publishedTrackNumber": 13,
+            "publishedSeconds": 281.28,
+            "sourceSeconds": 281.31,
+            "publishedTracksWithinPoint1s": [
+              13
+            ]
+          }
         },
         {
           "number": 14,
-          "title": "Kevin Bacon Steve",
-          "titleStatus": "FILENAME_INFERRED_NOT_VERIFIED",
+          "title": "Not Kevin Bacon",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
           "archive": "2.zip",
           "sourceFile": "Word/V14-11_kevin-bacon-steve_Kevin_Bacon_Steve.mp3",
           "relativeTarget": "assets/audio/listen/heavy-moose/word/14.mp3",
           "sha256": "10d39a15d8221a8a6af353f04ac61cf4cc05176bedc9d170c1a1dc8cbad92a94",
           "bytes": 7983168,
-          "reviewFlags": [
-            "OFFICIAL_TITLE_UNVERIFIED"
-          ]
+          "reviewFlags": [],
+          "workingTitle": "Kevin Bacon Steve",
+          "titleEvidence": {
+            "source": "Apple Music album 6779770887 (iTunes lookup API, 2026-11-30)",
+            "publishedTrackNumber": 14,
+            "publishedSeconds": 199.52,
+            "sourceSeconds": 199.55,
+            "publishedTracksWithinPoint1s": [
+              14
+            ]
+          }
         },
         {
           "number": 15,
-          "title": "Word",
-          "titleStatus": "FILENAME_INFERRED_NOT_VERIFIED",
+          "title": "Word (oh)",
+          "titleStatus": "PUBLISHED_POSITION_ONLY",
           "archive": "2.zip",
           "sourceFile": "Word/V15-14_word_word.mp3",
           "relativeTarget": "assets/audio/listen/heavy-moose/word/15.mp3",
           "sha256": "b27866f8525c21a57f158cb41f5de46a05d906071dee51938cdeae41e3a8dad4",
           "bytes": 19179250,
           "reviewFlags": [
-            "OFFICIAL_TITLE_UNVERIFIED"
-          ]
+            "DURATION_NOT_DISTINCTIVE_POSITION_ONLY_TITLE"
+          ],
+          "workingTitle": "Word",
+          "titleEvidence": {
+            "source": "Apple Music album 6779770887 (iTunes lookup API, 2026-11-30)",
+            "publishedTrackNumber": 15,
+            "publishedSeconds": 479.4,
+            "sourceSeconds": 479.45,
+            "publishedTracksWithinPoint1s": [
+              1,
+              5,
+              6,
+              10,
+              11,
+              15
+            ]
+          }
         }
       ]
     }

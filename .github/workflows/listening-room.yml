@@ -28,6 +28,8 @@ jobs:
           node --check listen/sw.js
           node --check scripts/prepare-approved-albums.cjs
           node --check scripts/verify-listen-release.cjs
+          node --check scripts/verify-listen-deployment.cjs
+          node --check scripts/e2e-listen.mjs
       - name: Build isolated static app and verify published media
         run: |
           node scripts/build-listen.cjs

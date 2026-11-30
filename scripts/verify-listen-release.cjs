@@ -82,6 +82,39 @@ function main(){
   if(catalog.tracks.length<128)throw Error('Expected at least 128 playable songs including the 103 approved additions');
   if(pins.length<112)throw Error('Expected original nine plus 103 pinned album recordings');
  }
+ // Every published file: Pages free-plan limits, no private staging data, and a full SHA-256 manifest
+ // (written OUTSIDE dist/listen) that verify-listen-deployment.cjs uses to check the live site byte for byte.
+ const types={'.html':'text/html','.js':'javascript','.mjs':'javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.mp3':'audio/mpeg','.ico':'image/'};
+ const published=[];
+ (function walk(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const full=path.join(dir,e.name);
+  if(e.isSymbolicLink())throw Error('Symlink in release: '+full);
+  if(e.isDirectory()){walk(full);continue;}
+  const rel=path.relative(output,full).split(path.sep).join('/');
+  if(/^staging\//.test(rel)||/\.(zip|wav|flac|aiff?)$/i.test(rel))throw Error('Private or source-only file in release: '+rel);
+  const size=fs.statSync(full).size;if(size>limit)throw Error('Cloudflare Pages 25 MiB asset limit exceeded: '+rel);
+  published.push({path:rel,bytes:size,sha256:digest(full),type:types[path.extname(rel).toLowerCase()]||null});}})(output);
+ if(published.length>20000)throw Error('Cloudflare Pages free plan allows 20,000 files; release has '+published.length);
+ const byPath=new Map(published.map(x=>[x.path,x]));
+ const approvedBySrc=new Map(approved.albums.flatMap(a=>a.tracks).map(t=>['./'+t.relativeTarget,t]));
+ const pinByPath=new Map(pins.map(p=>[p.path,p]));
+ const audio=[];
+ for(const t of catalog.tracks){
+  const rel=t.src.slice(2),built=byPath.get(rel);
+  if(!built)throw Error('Catalog audio not in release: '+t.src);
+  const source=path.resolve(root,rel);
+  if(!fs.existsSync(source)||digest(source)!==built.sha256)throw Error('Built audio differs from source asset: '+t.src);
+  const want=approvedBySrc.get(t.src)||pinByPath.get(rel);
+  if(want&&(want.sha256!==built.sha256||want.bytes!==built.bytes))throw Error('Audio does not match its approved SHA-256 pin: '+t.src);
+  if(requireApproved&&approvedBySrc.has(t.src)&&!want)throw Error('Approved audio without pin: '+t.src);
+  audio.push({id:t.id,path:rel,bytes:built.bytes,sha256:built.sha256,pinned:!!want});
+ }
+ if(new Set(audio.map(a=>a.sha256)).size!==audio.length)throw Error('Two catalog songs point at byte-identical audio');
+ const manifestOut=path.resolve(root,'dist','listen-release-manifest.json');
+ published.sort((a,b)=>a.path<b.path?-1:1);
+ const releaseId=crypto.createHash('sha256').update(JSON.stringify(published)).digest('hex');
+ fs.writeFileSync(manifestOut,JSON.stringify({releaseId,generated:new Date().toISOString(),tracks:catalog.tracks.length,audio,files:published},null,1)+'\n');
+ console.log('VERIFIED: '+published.length+' published files (limit 20,000), each under 25 MiB; '+audio.length+' catalog audio files byte-identical to source; '+audio.filter(a=>a.pinned).length+' match approval pins.');
+ console.log('Release manifest (not deployed): '+path.relative(root,manifestOut)+' releaseId '+releaseId.slice(0,16));
  console.log('VERIFIED: '+catalog.tracks.length+' playable songs in '+catalog.albums.length+' release entries.');
  console.log('VERIFIED: '+pins.length+' checksum-pinned media files; '+(totalAudio/1024**2).toFixed(1)+' MiB catalog audio.');
  console.log('VERIFIED: PWA icons, offline app shell, audio range/no-cache guard and download restrictions.');

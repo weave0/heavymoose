@@ -111,7 +111,7 @@ async function planImport(source){
     const previous=pins.get(t.relativeTarget);
     if(previous.sha256!==t.sha256||previous.bytes!==t.bytes)throw Error('Existing media pin disagrees: '+id);
    }else pins.set(t.relativeTarget,{path:t.relativeTarget,bytes:t.bytes,sha256:t.sha256});
-   const review=t.reviewFlags.length>0?'provisional':t.titleStatus==='PUBLISHED_SOURCE_VERIFIED'?'published':'provisional';
+   const review=t.reviewFlags.length>0?'provisional':['PUBLISHED_SOURCE_VERIFIED','PUBLISHED_DURATION_VERIFIED'].includes(t.titleStatus)?'published':'provisional';
    if(review==='provisional')warnings.push({id,reason:t.reviewFlags});
    resolved.push({id,albumId:album.id,artistId:'heavy-moose',title:t.title,src:'./'+t.relativeTarget,
     downloadAllowed:false,metadataStatus:review});
