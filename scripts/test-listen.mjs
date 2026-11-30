@@ -108,7 +108,7 @@ test('mobile controls, explicit all-library actions and restricted audio safegua
   const sw=fs.readFileSync(path.join(root,'listen/sw.js'),'utf8');
   for(const value of ['id="full-player"','id="full-seek"','id="full-like"','id="save-dialog"','#playlists','#recent'])assert(html.includes(value),value);
   for(const value of ['data-shuffle-all','data-playlist-start','data-save-queue','setPositionState','seekbackward','seekforward','state.continuous'])assert(app.includes(value),value);
-  assert(css.includes('min-width:44px'));assert(sw.includes('gfv-room-shell-v5'));
+  assert(css.includes('min-width:44px'));assert(sw.includes('gfv-room-shell-v6'));
   assert(!/const SHELL=[^\n]*\.(mp3|wav|m4a)/.test(sw));
   assert(catalog.tracks.filter(t=>t.albumId==='80s-maybe-included').every(t=>t.downloadAllowed===false));
 });
@@ -260,7 +260,7 @@ test('PWA install has real 192/512 icons, visible entry point and noncached list
   assert(app.includes('mergeLibraryBackup'));
   assert(app.includes('data-export-library'));
   const sw=fs.readFileSync(path.join(root,'listen/sw.js'),'utf8');
-  assert(sw.includes('gfv-room-shell-v5'));
+  assert(sw.includes('gfv-room-shell-v6'));
   assert(sw.includes('library-backup.mjs'));
   assert(!/const SHELL=[^\n]*\.(mp3|wav|m4a)/.test(sw));
 });
@@ -318,4 +318,13 @@ test('approved source importer is read-only by default, SHA-pinned, idempotent, 
   assert.notEqual(refused.status,0);
   assert.match(refused.stderr,/different recording/);
   assert.equal(fs.readFileSync(target,'utf8'),'tampered','Importer must not overwrite conflicting media');
+});
+
+
+test('whole-library listening is configured for repeat-all after one no-repeat cycle',()=>{
+  const app=fs.readFileSync(path.join(root,'listen/app.js'),'utf8');
+  assert(app.includes("function shuffleAll(){state.repeat='all'"));
+  assert(app.includes("if(key==='all')state.repeat='all'"));
+  assert(app.includes("t.metadataStatus==='provisional'"));
+  assert(app.includes('Nonstop Shuffle All:'));
 });
