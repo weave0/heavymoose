@@ -160,15 +160,21 @@ The service worker is scoped to the app directory and caches only the shell/cata
 
 ## Deployment and DNS
 
-`.github/workflows/listening-room.yml` validates PRs and deploys pushes to `main` and the initial `feat/listening-room` branch **only to heavymoose-listen**, when repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are configured. GitHub Action runs verified on November 18, 2026 still show the deployment-check and publish steps skipped on PR validation; a full deployment has not been established for this upgrade. If the two repository secrets are absent, branch push jobs skip publishing until they are supplied. The initial branch is allowed to publish this separate app for review before merging. Later feature branches validate on PR without publishing. Existing production deployment rules are untouched.
+**Critical preservation change (November 30, 2026):** GitHub Actions validates the source and existing live media but **never deploys automatically**. The 103 newly approved artist-owned MP3s are not checked into Git, so a cloud source-only build would remove recordings from production. Do not enable old GitHub auto-publishing rules. The full, fail-closed local release procedure is in [docs/listening-room-release.md](listening-room-release.md).
 
-Local publishing uses the existing Cloudflare sign-in (no token in source):
+Read-only, safe test against the user's approved album folder:
 
-```powershell
-node --test scripts/test-listen.mjs
-node scripts/build-listen.cjs
-npx wrangler@4 pages deploy dist/listen --project-name=heavymoose-listen --branch=main
-```
+    powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\publish-approved-listening-room.ps1
+
+Prepare the complete 128-track release without publishing:
+
+    powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\publish-approved-listening-room.ps1 -Prepare
+
+After the full preflight and real-device QA, the **only** production release command is:
+
+    powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\publish-approved-listening-room.ps1 -Publish
+
+This applies SHA-256 checks on all 103 approved tracks, preserves every preexisting playable recording, verifies every PWA icon and MP3 in the final build, and uploads only to the separate Cloudflare Pages project named \`heavymoose-listen\`. An authenticated Wrangler browser session may be required. No app-store fee or paid dependencies.
 
 The production site remains on `heavymoose` / heavymoose.com. Listening-room deployment uses `heavymoose-listen.pages.dev`. To attach the preferred hostname, register `listen.heavymoose.com` under the new project's custom domains, then create only a CNAME named `listen` pointing to `heavymoose-listen.pages.dev` (proxied). Wait for Cloudflare domain validation and TLS activation. Do not replace apex or www records. DNS completion/status is reported separately in the handoff.
 
