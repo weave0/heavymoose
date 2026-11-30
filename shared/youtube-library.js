@@ -39,6 +39,7 @@ if (typeof document !== 'undefined') (function () {
   const duration = v => {if(v==null||v===''||!Number.isFinite(Number(v))||Number(v)<=0)return '';const s=Math.floor(Number(v));const h=Math.floor(s/3600);return (h?h+':':'')+String(Math.floor(s/60)%60).padStart(h?2:1,'0')+':'+String(s%60).padStart(2,'0');};
   const link = (href,txt) => {const a=el('a','',txt);a.href=href;return a;};
   let active=null;
+  document.addEventListener('hm:video-play',e=>{if(!e.detail||e.detail.source!=='catalog')closePlayer();});
   function closePlayer(restoreFocus=false) {
     if(!active)return;
     const {frame,button,card,close}=active;active=null;close.hidden=true;
@@ -66,6 +67,7 @@ if (typeof document !== 'undefined') (function () {
     button.addEventListener('click',()=>{
       if(v.youtubePlayable===false||v.youtubeEmbeddable===false){window.open(url(v),'_blank','noopener,noreferrer');return;}
       closePlayer();
+      document.dispatchEvent(new CustomEvent('hm:video-play',{detail:{source:'catalog'}}));
       const frame=el('iframe');frame.src='https://www.youtube-nocookie.com/embed/'+v.videoId+'?autoplay=1&rel=0';
       frame.title=title;frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';frame.allowFullscreen=true;
       c.classList.add('is-playing');button.replaceWith(frame);active={frame,button,card:c,close};close.hidden=false;close.focus();
@@ -93,7 +95,9 @@ if (typeof document !== 'undefined') (function () {
     const scope=select([['all','All channel uploads'],['official','Official playlist only']]);
     const year=select([['all','All years'],...model.years.map(v=>[v,v])]);
     const reset=el('button','hm-video-reset','Clear filters');reset.type='button';
-    controls.append(control('Search',search),control('Sort',sort),control('Collection',scope),control('Year',year),reset);
+    controls.append(control('Search',search),control('Sort',sort),control('Collection',scope));
+    if(model.years.length>1)controls.append(control('Year',year));
+    controls.append(reset);
     const status=el('p','hm-video-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
     const updated=el('p','hm-video-source');
     const refreshed=media.youtubeMetricsUpdatedAt||media.videosUpdatedAt;

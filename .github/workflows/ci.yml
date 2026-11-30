@@ -30,6 +30,7 @@ jobs:
               run: |
                   node --check shared/youtube-library.js
                   node --test scripts/test-youtube-library.cjs
+                  node scripts/bake-video-html.js --check
 
             - name: Check cache-bust is current
               run: node scripts/update-cache-bust.js

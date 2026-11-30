@@ -292,9 +292,9 @@
             </header>
 
             <section class="video-group" aria-labelledby="official-videos-title">
-                <span class="section-label">34 official videos</span>
+                <span class="section-label" data-hm-video-count>128 channel uploads</span>
                 <h2 id="official-videos-title">Explore the YouTube catalog</h2>
-                <div class="video-grid hm-video-catalog" id="official-video-grid">
+                <div class="video-grid hm-video-catalog" id="official-video-grid"><!-- hm:video-catalog:start -->
                 <article class="video-card hm-catalog-card" data-video-id="YaSYfBoMBF0">
                     <a class="video-facade" href="https://www.youtube.com/watch?v=YaSYfBoMBF0" aria-label="Watch Poofs for Blazin on YouTube">
                         <img src="https://i.ytimg.com/vi/YaSYfBoMBF0/hqdefault.jpg" alt="" width="480" height="360" loading="lazy">
@@ -463,7 +463,7 @@
                     </a>
                     <div class="video-card-body"><h3 class="hm-video-title">Restricted   08 Context</h3><p class="video-meta">2026-10-29</p><a href="https://www.youtube.com/watch?v=x8hJYGTc-D0" target="_blank" rel="noopener noreferrer">YouTube</a></div>
                 </article>
-                </div>
+                <!-- hm:video-catalog:end --></div>
                 <noscript><p class="hm-video-source">JavaScript is disabled. Browse <a href="https://www.youtube.com/@HeavyMoose/videos">all current channel uploads on YouTube</a>.</p></noscript>
             </section>
 
@@ -545,18 +545,30 @@
         <p class="footer-copy">&copy; <span id="footer-year"></span> Heavy Moose / GFV LLC. All rights reserved.</p>
     </footer>
 
-    <script src="shared/youtube-library.js?v=20261130-catalog" data-hm-youtube-library></script>
+    <script src="shared/youtube-library.js?v=20261130-catalog2" data-hm-youtube-library></script>
     <script src="shared/heavy-moose-nav.js?v=2026-08-28-videos"></script>
     <script>
         (function () {
             'use strict';
             var year = document.getElementById('footer-year');
             if (year) year.textContent = new Date().getFullYear();
+            var activeFeature = null;
+            function closeFeature() {
+                if (!activeFeature) return;
+                if (activeFeature.frame.isConnected) activeFeature.frame.replaceWith(activeFeature.button);
+                if (activeFeature.card) activeFeature.card.classList.remove('is-playing');
+                activeFeature = null;
+            }
+            document.addEventListener('hm:video-play', function (event) {
+                if (!event.detail || event.detail.source !== 'feature') closeFeature();
+            });
             document.addEventListener('click', function (event) {
                 var button = event.target.closest('button.video-facade[data-embed]');
                 if (!button) return;
                 var embed = button.getAttribute('data-embed');
                 if (!/^https:\/\/www\.youtube-nocookie\.com\/embed\/[A-Za-z0-9_-]{11}$/.test(embed)) return;
+                closeFeature();
+                document.dispatchEvent(new CustomEvent('hm:video-play', { detail: { source: 'feature' } }));
                 var frame = document.createElement('iframe');
                 frame.src = embed + '?autoplay=1';
                 frame.title = button.getAttribute('aria-label') || 'Heavy Moose video';
@@ -565,6 +577,7 @@
                 var card = button.closest('.video-card');
                 button.replaceWith(frame);
                 if (card) card.classList.add('is-playing');
+                activeFeature = { frame: frame, button: button, card: card };
             });
         })();
     </script>
