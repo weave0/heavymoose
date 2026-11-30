@@ -68,7 +68,7 @@ function startList(ids,{shuffle=false}={}){
   const first=shuffle?list[Math.floor(Math.random()*list.length)]:list[0];
   playTrack(first,list);
 }
-function shuffleAll(){startList(allIds(),{shuffle:true});toast('Shuffling every available song — no early repeats.');}
+function shuffleAll(){state.repeat='all';startList(allIds(),{shuffle:true});toast('Nonstop Shuffle All: no song repeats before the next cycle.');}
 function toggleLike(id){if(!tracks.has(id))return;state.likes=state.likes.includes(id)?state.likes.filter(x=>x!==id):[...state.likes,id];persist();syncPlayer();if(location.hash==='#likes')render();}
 function skip(direction=1,ended=false){
   if(direction<0 && audio.currentTime>3){audio.currentTime=0;return;}
@@ -92,7 +92,7 @@ function songTable(ids,{queue=false}={}){
     const actions=queue?
       `<button class="icon-button" data-up="${i}" aria-label="Move ${esc(t.title)} up" title="Move up" ${i===0?'disabled':''}>↑</button><button class="icon-button" data-down="${i}" aria-label="Move ${esc(t.title)} down" title="Move down" ${i===ids.length-1?'disabled':''}>↓</button><button class="icon-button" data-remove="${i}" aria-label="Remove ${esc(t.title)} from queue" title="Remove">×</button>`:
       `<button class="icon-button" data-next="${esc(id)}" aria-label="Play ${esc(t.title)} next" title="Play next">↳</button><button class="icon-button" data-add="${esc(id)}" aria-label="Add ${esc(t.title)} to queue" title="Add to queue">+</button><button class="icon-button" data-save="${esc(id)}" aria-label="Save ${esc(t.title)} to a playlist" title="Save to playlist">▦</button>`;
-    return `<tr data-track="${esc(id)}"><td>${String(i+1).padStart(2,'0')}</td><td><button class="song-title" data-play="${esc(id)}">${esc(t.title)}<small>${esc(artists.get(t.artistId)?.name||'Artist')}</small></button></td><td class="album-column"><a href="#album/${esc(a.id)}">${esc(a.title)}</a></td><td class="tools"><button class="icon-button heart" data-like="${esc(id)}" aria-label="Like ${esc(t.title)}" aria-pressed="false" title="Like song">♡</button>${actions}${t.downloadAllowed?`<a class="icon-button" href="${esc(t.src)}" download aria-label="Download ${esc(t.title)}">↓</a>`:''}</td></tr>`;
+    return `<tr data-track="${esc(id)}"><td>${String(i+1).padStart(2,'0')}</td><td><button class="song-title" data-play="${esc(id)}">${esc(t.title)}${t.metadataStatus==='provisional'?'<span class="title-review" title="Release title or version awaiting verification"> · working title</span>':''}<small>${esc(artists.get(t.artistId)?.name||'Artist')}</small></button></td><td class="album-column"><a href="#album/${esc(a.id)}">${esc(a.title)}</a></td><td class="tools"><button class="icon-button heart" data-like="${esc(id)}" aria-label="Like ${esc(t.title)}" aria-pressed="false" title="Like song">♡</button>${actions}${t.downloadAllowed?`<a class="icon-button" href="${esc(t.src)}" download aria-label="Download ${esc(t.title)}">↓</a>`:''}</td></tr>`;
   }).join('')}</tbody></table>`;
 }
 function heading(title,detail='',link=''){return `<div class="section-heading"><h2>${esc(title)}</h2>${link?`<a href="${link}">${esc(detail)} ↗</a>`:`<p>${esc(detail)}</p>`}</div>`;}
@@ -309,6 +309,7 @@ async function boot(){
     }
     if(b.dataset.start){
       const key=b.dataset.start;
+      if(key==='all')state.repeat='all';
       const list=key==='all'?allIds():key==='likes'?state.likes:key==='recent'?state.recent:key==='queue'?state.queue:albums.get(key)?.tracks||[];
       startList(list);
     }
