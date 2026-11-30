@@ -89,3 +89,39 @@
   .full-controls .icon-button{min-width:44px;min-height:50px}
 }
 @media(max-width:365px){.tracks .tools .icon-button{min-width:31px}.tracks .tools{min-width:126px}.full-art{max-height:32dvh}}
+
+/* Installable app + portable no-login collection */
+.install-cta{border:1px solid #d7fa7c;border-radius:999px;background:#d7fa7c;color:#172119;font-size:12px;font-weight:800;padding:12px 17px;white-space:nowrap;min-height:44px;flex-shrink:0}
+.install-cta:hover{background:#efffb9}
+.install-cta:focus-visible{outline:3px solid #f1f3e9;outline-offset:3px}
+.collection-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:700px;margin:25px 0 30px}
+.collection-stats>div{background:#202b22;border:1px solid #3a4a40;border-radius:12px;padding:20px 18px}
+.collection-stats strong{display:block;color:#d7fa7c;font:800 clamp(24px,4vw,35px)/1.1 'Manrope',sans-serif;font-variant-numeric:tabular-nums}
+.collection-stats span{display:block;margin-top:7px;color:#b7c7b9;font-size:11px}
+.collection-panel{padding:27px 28px;margin:22px 0;border:1px solid #37473d;background:linear-gradient(125deg,#1d2720,#181c1b);border-radius:12px;max-width:830px}
+.collection-panel h2{font:800 clamp(22px,3vw,30px)/1.2 'Manrope',sans-serif;letter-spacing:-.7px;margin:10px 0 12px}
+.collection-panel p{max-width:630px;color:#c0cfc2;line-height:1.8;font-size:13px}
+.collection-panel .collection-small{font-size:11px;color:#9eaea1;margin-bottom:0}
+.install-help{border:1px solid #4b6651;border-radius:18px;background:#151e18;color:#f1f3e9;box-shadow:0 28px 85px #000c;width:min(92vw,480px);max-height:min(92dvh,820px);padding:27px 31px;overflow-y:auto}
+.install-help[open]{display:block}
+.install-help::backdrop{background:#080d0acc;backdrop-filter:blur(10px)}
+.install-head{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.install-mark{display:flex;align-items:center;justify-content:center;background:#222d24;border-radius:20px;width:85px;height:85px;margin:24px 0}
+.install-mark img{width:68px;height:68px}
+.install-help h2{font:800 30px/1.14 'Manrope',sans-serif;letter-spacing:-1px;margin:0 0 10px}
+.install-help p{font-size:13px;line-height:1.75;color:#c8d5ca}
+.install-help .install-steps{border-left:3px solid #d7fa7c;padding:13px 15px;background:#223126;border-radius:0 8px 8px 0;color:#eef8e5;margin:20px 0}
+.install-help .install-note{font-size:11px;color:#a9b5aa}
+.install-help .primary{min-height:44px}
+@media(max-width:700px){
+  .topbar{flex-wrap:wrap;gap:9px;align-items:center;padding:9px 0;min-height:65px}
+  .topbar .search{flex:1 1 190px;width:auto;min-width:0;min-height:44px}
+  .topbar .install-cta{padding:12px 13px;font-size:11px;margin-left:auto}
+  .collection-stats{gap:7px}
+  .collection-stats>div{padding:13px 10px}
+  .collection-stats strong{font-size:26px}
+  .collection-stats span{font-size:10px}
+  .collection-panel{padding:22px 19px}
+  .install-help{padding:23px 22px}
+  .full-bottom{flex-wrap:wrap;gap:8px 15px}
+}
