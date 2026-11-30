@@ -27,6 +27,7 @@ jobs:
           node --check listen/app.js
           node --check listen/sw.js
           node --check scripts/prepare-approved-albums.cjs
+          node --check scripts/prepare-approved-batch3.cjs
           node --check scripts/verify-listen-release.cjs
           node --check scripts/verify-listen-deployment.cjs
           node --check scripts/e2e-listen.mjs
