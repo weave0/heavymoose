@@ -8,6 +8,7 @@ import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
 const {audit,parseArgs,deriveLocation,classify}=require('./audit-listen-library.cjs');
 import {restore,nextId,searchCatalog,enqueueNext,moveInQueue,extendQueue} from '../listen/player.mjs';
+import {createLibraryBackup,mergeLibraryBackup,BACKUP_FORMAT} from '../listen/library-backup.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const catalog=JSON.parse(fs.readFileSync(path.join(root,'listen/catalog.json'),'utf8'));
 test('catalog references are unique, complete and use existing local assets',()=>{
@@ -186,4 +187,86 @@ test('library scanner validates options, scores source versions and skips its ow
   assert.equal(result.counts.scannedAudio,1);
   assert.equal(result.counts.exactDuplicateGroups,0);
   assert(fs.existsSync(valid));
+});
+
+test('no-account collection backup exports only catalog IDs and merges without erasing likes',()=>{
+  const [a,b,c,d]=catalog.tracks.slice(0,4).map(t=>t.id);
+  const old=restore(JSON.stringify({
+    likes:[a],queue:[a,b],current:a,time:43,
+    playlists:[{id:'mix-original',name:'Originals',ids:[a,b]}]
+  }),catalog.tracks);
+  const fromPhone=restore(JSON.stringify({
+    likes:[b,c],queue:[c,d],current:c,time:13,
+    continuous:false,
+    playlists:[{id:'mix-road',name:'Road Mix',ids:[b,c]},{id:'mix-original',name:'Originals',ids:[b,c]}],
+    recent:[c,b]
+  }),catalog.tracks);
+  const text=createLibraryBackup(fromPhone,catalog.tracks,new Date('2026-11-30T16:00:00.000Z'));
+  const backup=JSON.parse(text);
+  assert.equal(backup.format,BACKUP_FORMAT);
+  assert.equal(backup.exportedAt,'2026-11-30T16:00:00.000Z');
+  assert(!text.includes('assets/audio'),'No audio path or music content should be included in a library backup');
+  const merged=mergeLibraryBackup(text,old,catalog.tracks);
+  assert.deepEqual(merged.state.likes,[a,b,c]);
+  assert.deepEqual(merged.state.queue,[a,b],'Existing queue must not be replaced');
+  assert.equal(merged.state.current,a);
+  assert.equal(merged.state.time,43);
+  assert.equal(merged.state.playlists.length,2);
+  assert.deepEqual(merged.state.playlists.find(p=>p.id==='mix-original').ids,[a,b,c]);
+  assert.equal(merged.summary.addedLikes,2);
+  assert.equal(merged.summary.addedPlaylists,1);
+  const newPhone=mergeLibraryBackup(text,restore(null,catalog.tracks),catalog.tracks);
+  assert.deepEqual(newPhone.state.likes,[b,c]);
+  assert.deepEqual(newPhone.state.queue,[c,d]);
+  assert.equal(newPhone.state.current,c);
+  assert.equal(newPhone.state.time,13);
+  assert.equal(newPhone.state.continuous,false);
+});
+test('collection restore rejects wrong format, oversize file and unknown track IDs',()=>{
+  const id=catalog.tracks[0].id,empty=restore(null,catalog.tracks);
+  assert.throws(()=>mergeLibraryBackup('{',empty,catalog.tracks),/not valid JSON/);
+  assert.throws(()=>mergeLibraryBackup(JSON.stringify({format:'other',version:1,collection:{likes:[],playlists:[]}}),empty,catalog.tracks),/compatible/);
+  assert.throws(()=>mergeLibraryBackup('x'.repeat(1024*1024+1),empty,catalog.tracks),/1 MB/);
+  const data=JSON.stringify({format:BACKUP_FORMAT,version:1,collection:{
+    likes:[id,'fake-track'],playlists:[{id:'mix-road',name:'Road Mix',ids:[id,'fake-track']}],
+    queue:['fake-track'],recent:['fake-track']
+  }});
+  const result=mergeLibraryBackup(data,empty,catalog.tracks);
+  assert.deepEqual(result.state.likes,[id]);
+  assert.deepEqual(result.state.queue,[]);
+  assert.deepEqual(result.state.playlists[0].ids,[id]);
+  assert.equal(result.summary.skippedUnknownTrackReferences,4);
+});
+test('PWA install has real 192/512 icons, visible entry point and noncached listening-only music',()=>{
+  const manifest=JSON.parse(fs.readFileSync(path.join(root,'listen/manifest.webmanifest'),'utf8'));
+  const icons=manifest.icons.filter(i=>i.type==='image/png');
+  for(const size of [192,512]){
+    const meta=icons.find(i=>i.sizes===size+'x'+size);
+    assert(meta,'Missing '+size+'px raster PWA icon');
+    const file=path.join(root,'listen',meta.src.replace(/^\.\//,''));
+    const bytes=fs.readFileSync(file);
+    assert.deepEqual(bytes.subarray(0,8),Buffer.from([137,80,78,71,13,10,26,10]));
+    assert.equal(bytes.readUInt32BE(16),size);
+    assert.equal(bytes.readUInt32BE(20),size);
+  }
+  const html=fs.readFileSync(path.join(root,'listen/index.html'),'utf8');
+  assert(html.includes('id="install" class="install-cta"'));
+  assert(html.includes('id="install-help"'));
+  assert(html.includes('id="backup-file"'));
+  const app=fs.readFileSync(path.join(root,'listen/app.js'),'utf8');
+  assert(app.includes('beforeinstallprompt'));
+  assert(app.includes('createLibraryBackup'));
+  assert(app.includes('mergeLibraryBackup'));
+  assert(app.includes('data-export-library'));
+  const sw=fs.readFileSync(path.join(root,'listen/sw.js'),'utf8');
+  assert(sw.includes('gfv-room-shell-v5'));
+  assert(sw.includes('library-backup.mjs'));
+  assert(!/const SHELL=[^\n]*\.(mp3|wav|m4a)/.test(sw));
+});
+test('approved-albums launcher only requests read-only inventory outside the source folder',()=>{
+  const script=fs.readFileSync(path.join(root,'scripts/run-approved-albums-audit.cmd'),'utf8');
+  assert(script.includes('C:\\Heavy Moose\\Approved Album Tracks'));
+  assert(script.includes('C:\\Heavy Moose\\Approved Album Audit'));
+  assert(script.includes('audit-listen-library.cjs'));
+  assert(!script.includes('--apply'));
 });
