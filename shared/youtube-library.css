@@ -1,92 +1,23 @@
-/* Dense, image-first presentation for the dynamic Heavy Moose YouTube library. */
-
-.video-group {
-    margin-top: 40px;
-}
-
-.video-group h2 {
-    margin: 6px 0 14px;
-    font-size: 1.15rem;
-}
-
-.video-group .section-intro {
-    margin-bottom: 18px;
-    font-size: 0.88rem;
-    line-height: 1.6;
-}
-
-.video-grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 8px;
-}
-
-.video-card-body {
-    padding: 2.05rem 0.68rem 0.52rem;
-}
-
-.video-kicker {
-    font-size: 0.54rem;
-    line-height: 1.35;
-    letter-spacing: 0.13em;
-}
-
-.video-card h2 {
-    margin-top: 5px;
-    font-size: 0.86rem;
-    line-height: 1.18;
-    letter-spacing: -0.015em;
-}
-
-.video-meta {
-    margin-top: 5px;
-    min-height: 0;
-    font-size: 0.64rem;
-    line-height: 1.35;
-}
-
-.video-card a {
-    min-height: 32px;
-    margin-top: 6px;
-    margin-right: 5px;
-    padding: 0 8px;
-    font-size: 0.64rem;
-    line-height: 1;
-}
-
-#youtube-popular .video-card-body,
-#youtube-newest .video-card-body {
-    padding-top: 2.2rem;
-}
-
-@media (max-width: 1100px) {
-    .video-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-}
-
-@media (max-width: 820px) {
-    .video-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-}
-
-@media (max-width: 580px) {
-    .video-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 6px;
-    }
-
-    .video-card-body {
-        padding: 1.8rem 0.58rem 0.42rem;
-    }
-
-    .video-card h2 {
-        font-size: 0.8rem;
-    }
-
-    .video-kicker,
-    .video-meta,
-    .video-card a {
-        font-size: 0.58rem;
-    }
-}
+/* Compact, thumbnail-first browsing; no title overlay covering the artwork. */
+.hm-video-controls{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr)) auto;gap:10px;align-items:end;margin:18px 0 12px}
+.hm-video-field{display:grid;gap:5px;min-width:0;font-size:.76rem;color:#c4c4d3}
+.hm-video-field input,.hm-video-field select,.hm-video-reset,.hm-video-more,.hm-video-close{box-sizing:border-box;width:100%;min-height:44px;border:1px solid #565362;background:#17151c;color:#f5f0fa;padding:8px 10px;font:inherit;border-radius:0}
+.hm-video-reset,.hm-video-more,.hm-video-close{cursor:pointer;font-weight:700}
+.hm-video-controls :focus-visible,.hm-video-catalog :focus-visible,.hm-video-pagination :focus-visible{outline:2px solid #d4b3ff;outline-offset:3px}
+.hm-video-status{color:#f4effa;font-size:.9rem;margin:8px 0}
+.hm-video-source{color:#b6b0c0;font-size:.78rem;line-height:1.5;margin:0 0 16px}.hm-video-source a{text-decoration:underline;color:#d4b3ff}
+.hm-video-catalog{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.hm-catalog-card{min-width:0;background:#0d0c12;display:flex;flex-direction:column}
+.hm-catalog-card .video-facade{aspect-ratio:16/9;flex:none}
+.hm-catalog-card .video-card-body{position:static;background:none;padding:10px;pointer-events:auto;display:flex;flex-direction:column;flex:1;gap:4px}
+.hm-catalog-card.is-playing .video-card-body,.hm-catalog-card.is-playing .video-card-body a{opacity:1;pointer-events:auto}
+.hm-catalog-card .hm-video-title{color:#f5f0fa;font-size:.9rem;line-height:1.3;margin:0;overflow-wrap:anywhere}
+.hm-catalog-card .video-meta{color:#b6b0c0;font-size:.73rem;margin:0;min-height:0;text-shadow:none}
+.hm-catalog-card a{font-size:.75rem;align-self:flex-start;min-height:44px;margin:0;padding:0 8px}
+.hm-video-duration{position:absolute;bottom:6px;right:6px;background:#08080deb;color:white;padding:3px 5px;font-size:.72rem;font-weight:700;z-index:2}
+.hm-video-close[hidden],.hm-video-more[hidden]{display:none!important}
+.hm-video-close{margin-top:6px}.hm-video-pagination{display:flex;justify-content:center;margin:24px 0}.hm-video-more{width:min(100%,360px);background:#d4b3ff;color:#180c23;border-color:#d4b3ff}
+.hm-video-empty{grid-column:1/-1;padding:24px 0;color:#ddd}
+@media(max-width:1100px){.hm-video-catalog{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:820px){.hm-video-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.hm-video-field:first-child{grid-column:1/-1}.hm-video-catalog{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.hm-video-catalog{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.hm-catalog-card .video-card-body{padding:8px}.hm-catalog-card .hm-video-title{font-size:.84rem}.hm-video-field input,.hm-video-field select{font-size:16px}}
