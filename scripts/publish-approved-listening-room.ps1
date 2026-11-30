@@ -76,7 +76,7 @@ try {
     Run-Step "Deploy isolated HTTPS preview (branch $PreviewBranch, not production)" 'npx' @('--yes','wrangler@4','pages','deploy','dist/listen','--project-name=heavymoose-listen',"--branch=$PreviewBranch",'--commit-dirty=true')
     $previewUrl = "https://$PreviewBranch.heavymoose-listen.pages.dev"
     Start-Sleep -Seconds 10
-    Run-Step "Verify every file and MP3 on $previewUrl" 'node' @('scripts/verify-listen-deployment.cjs','--base',$previewUrl,'--expect-tracks',"$ExpectTracks",'--out',(Join-Path $evidence 'preview-verification.json'))
+    Run-Step "Verify every file and MP3 on $previewUrl" 'node' @('scripts/verify-listen-deployment.cjs','--base',$previewUrl,'--expect-tracks',"$ExpectTracks",'--waive-pages-dev-range-200','--out',(Join-Path $evidence 'preview-verification.json'))
     Write-Host ''
     Write-Host "PREVIEW VERIFIED: $previewUrl (release $releaseId)" -ForegroundColor Green
     Write-Host 'Next: run node scripts/e2e-listen.mjs --base <preview> --expect-tracks 128, then rerun with -Publish.'
@@ -86,6 +86,7 @@ try {
   $pv = Join-Path $evidence 'preview-verification.json'
   if (!(Test-Path $pv)) { throw 'Publish refused: no preview verification. Run -Preview first. Production is unchanged.' }
   $pvs = (Get-Content -Raw $pv | ConvertFrom-Json).summary
+  if ($pvs.waiver) { Write-Host "Preview range waiver: $($pvs.waiver.type) ($($pvs.waiver.approvedBy); $($pvs.waiver.filesWaived) files)" -ForegroundColor Yellow }
   if ($pvs.releaseId -ne $releaseId -or $pvs.problems.Count -ne 0 -or $pvs.audioOk -ne $ExpectTracks) {
     throw "Publish refused: preview evidence is for release $($pvs.releaseId) with $($pvs.problems.Count) problems / $($pvs.audioOk) verified MP3s. Production is unchanged."
   }

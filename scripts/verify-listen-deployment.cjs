@@ -8,12 +8,17 @@
 // bytes from the full download. The live catalog.json must equal the built one. Exit 1 on any failure.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const root=path.resolve(__dirname,'..');
-function args(argv){const o={base:null,expect:null,out:null,manifest:path.join(root,'dist','listen-release-manifest.json'),concurrency:6};
+function args(argv){const o={base:null,expect:null,out:null,waivePagesDevRange:false,manifest:path.join(root,'dist','listen-release-manifest.json'),concurrency:6};
  for(let i=0;i<argv.length;i++){const a=argv[i],v=argv[i+1];
   if(a==='--base'){o.base=v;i++;}else if(a==='--expect-tracks'){o.expect=Number(v);i++;}else if(a==='--out'){o.out=v;i++;}
+  else if(a==='--waive-pages-dev-range-200')o.waivePagesDevRange=true;
   else if(a==='--manifest'){o.manifest=path.resolve(v);i++;}else if(a==='--concurrency'){o.concurrency=Number(v);i++;}else throw Error('Unknown option '+a);}
  if(!o.base||!/^https:\/\//.test(o.base))throw Error('Pass --base with an https:// deployment URL');
- if(!o.base.endsWith('/'))o.base+='/';return o;}
+ if(!o.base.endsWith('/'))o.base+='/';
+ // Owner waiver (2026-11-30): *.pages.dev never honours Range (always 200 + full body). Only there, and only
+ // when the 200 body is the complete, SHA-verified file, a range probe is recorded as waived instead of failed.
+ if(o.waivePagesDevRange&&!/\.pages\.dev$/.test(new URL(o.base).hostname))throw Error('--waive-pages-dev-range-200 is only valid for *.pages.dev hosts');
+ return o;}
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 async function get(url,headers={},tries=3){let err;for(let i=0;i<tries;i++){try{const r=await fetch(url,{headers:{'cache-control':'no-cache',...headers},redirect:'follow',signal:AbortSignal.timeout(180000)});const body=Buffer.from(await r.arrayBuffer());return {status:r.status,headers:r.headers,body};}catch(e){err=e;await new Promise(r=>setTimeout(r,1500*(i+1)));}}throw err;}
 async function pool(items,n,fn){const out=new Array(items.length);let i=0;await Promise.all(Array.from({length:n},async()=>{while(i<items.length){const k=i++;out[k]=await fn(items[k],k);}}));return out;}
@@ -46,10 +51,11 @@ async function main(){
     for(const [s,e] of probes){
      const p=await get(url,{range:`bytes=${s}-${e}`});
      const cr=p.headers.get('content-range');const good=p.status===206&&cr===`bytes ${s}-${e}/${f.bytes}`&&p.body.equals(full.body.subarray(s,e+1));
-     r.ranges.push({range:`${s}-${e}`,status:p.status,contentRange:cr,ok:good});
-     if(!good)r.problems.push(`range ${s}-${e}: ${p.status} ${cr}`);
+     const waived=!good&&o.waivePagesDevRange&&p.status===200&&!cr&&p.body.length===f.bytes&&sha(p.body)===f.sha256;
+     r.ranges.push({range:`${s}-${e}`,status:p.status,contentRange:cr,ok:good,waived});
+     if(waived)r.rangeWaived=true;else if(!good)r.problems.push(`range ${s}-${e}: ${p.status} ${cr}`);
     }
-    if(!/bytes/i.test(full.headers.get('accept-ranges')||''))r.problems.push('Accept-Ranges missing');
+    if(!/bytes/i.test(full.headers.get('accept-ranges')||'')&&!r.rangeWaived)r.problems.push('Accept-Ranges missing');
    }
   }catch(e){r.problems.push('fetch error: '+e.message);}
   r.ok=r.problems.length===0;
@@ -65,9 +71,9 @@ async function main(){
  if(o.expect&&m.audio.length!==o.expect)problems.push('release manifest has '+m.audio.length+' audio files, expected '+o.expect);
  const audioOk=results.filter(r=>audioPaths.has(r.path)&&r.ok).length;
  const failed=results.filter(r=>!r.ok);
- const summary={releaseId:m.releaseId,base:o.base,checkedAt:new Date().toISOString(),files:results.length,filesOk:results.length-failed.length,audio:m.audio.length,audioOk,rangeProbes:results.reduce((n,r)=>n+(r.ranges?r.ranges.length:0),0),liveTracks:liveCatalog?liveCatalog.tracks.length:null,problems:[...problems,...failed.map(f=>f.path+': '+f.problems.join('; '))]};
+ const summary={releaseId:m.releaseId,base:o.base,checkedAt:new Date().toISOString(),files:results.length,filesOk:results.length-failed.length,audio:m.audio.length,audioOk,rangeProbes:results.reduce((n,r)=>n+(r.ranges?r.ranges.length:0),0),rangeProbes206:results.reduce((n,r)=>n+(r.ranges?r.ranges.filter(x=>x.ok).length:0),0),waiver:o.waivePagesDevRange?{type:'pages.dev range 200 (full SHA-verified body) accepted for preview only',approvedBy:'owner decision t10s2, 2026-11-30',filesWaived:results.filter(r=>r.rangeWaived).length}:null,liveTracks:liveCatalog?liveCatalog.tracks.length:null,problems:[...problems,...failed.map(f=>f.path+': '+f.problems.join('; '))]};
  if(o.out)fs.writeFileSync(o.out,JSON.stringify({summary,results},null,1)+'\n');
- console.log(`AUDIO ${audioOk}/${m.audio.length} verified (200 + length + type + SHA-256 + 3 range probes each)`);
+ console.log(`AUDIO ${audioOk}/${m.audio.length} verified (200 + length + type + SHA-256 + 3 range probes each)`+(summary.waiver?` — range WAIVED on ${summary.waiver.filesWaived} files (pages.dev preview)`:''));
  console.log(`FILES ${summary.filesOk}/${summary.files} published files byte-identical; live catalog tracks: ${summary.liveTracks}`);
  if(summary.problems.length){console.error('DEPLOYMENT VERIFICATION FAILED:\n - '+summary.problems.join('\n - '));process.exitCode=1;}
  else console.log('DEPLOYMENT VERIFIED: '+o.base);
