@@ -4,7 +4,7 @@
   "short_name": "Heavy Moose",
   "description": "The Good Flippin Vibes listening room: free original albums, saved favorites, personal playlists and nonstop music. No account required.",
   "lang": "en",
-  "start_url": "./#discover",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#111414",
