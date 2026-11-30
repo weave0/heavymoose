@@ -1,16 +1,22 @@
 #!/usr/bin/env node
 'use strict';
 // Independently verify a DEPLOYED Listening Room against the local release manifest, file by file.
-//   node scripts/verify-listen-deployment.cjs --base https://<preview>.heavymoose-listen.pages.dev [--expect-tracks 128] [--out evidence.json]
+//   node scripts/verify-listen-deployment.cjs --base https://<preview>.heavymoose-listen.pages.dev [--expect-tracks 128] [--out evidence.json] [--wait-for-release 600]
+// --wait-for-release SECONDS (propagation gate): before ANY bare MP3 URL is requested, poll (unique query strings
+// only, so no cacheable bare-URL entry is created) until the live catalog.json and media-assets.json are
+// byte-identical to this release (manifest releaseId) with the expected track count, and every catalog MP3
+// answers a unique-query HEAD with 200, audio/mpeg and (when sent) the exact Content-Length. Times out with exit 1 and
+// without probing bare MP3 URLs. Prevents a CDN from caching a pre-propagation HTML fallback for new audio.
 // For every published file: HTTP 200, Content-Length, Content-Type and full-body SHA-256 must match the
 // manifest written by verify-listen-release.cjs. Every catalog MP3 must additionally answer three
 // byte-range probes (start, random middle, final bytes) with 206, a correct Content-Range and the exact
 // bytes from the full download. The live catalog.json must equal the built one. Exit 1 on any failure.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const root=path.resolve(__dirname,'..');
-function args(argv){const o={base:null,expect:null,out:null,waivePagesDevRange:false,manifest:path.join(root,'dist','listen-release-manifest.json'),concurrency:6};
+function args(argv){const o={base:null,expect:null,out:null,waitSeconds:0,waivePagesDevRange:false,manifest:path.join(root,'dist','listen-release-manifest.json'),concurrency:6};
  for(let i=0;i<argv.length;i++){const a=argv[i],v=argv[i+1];
   if(a==='--base'){o.base=v;i++;}else if(a==='--expect-tracks'){o.expect=Number(v);i++;}else if(a==='--out'){o.out=v;i++;}
+  else if(a==='--wait-for-release'){o.waitSeconds=Number(v);i++;if(!(o.waitSeconds>0))throw Error('--wait-for-release needs seconds > 0');}
   else if(a==='--waive-pages-dev-range-200')o.waivePagesDevRange=true;
   else if(a==='--manifest'){o.manifest=path.resolve(v);i++;}else if(a==='--concurrency'){o.concurrency=Number(v);i++;}else throw Error('Unknown option '+a);}
  if(!o.base||!/^https:\/\//.test(o.base))throw Error('Pass --base with an https:// deployment URL');
@@ -28,6 +34,25 @@ async function main(){
  const m=JSON.parse(fs.readFileSync(o.manifest,'utf8'));
  const audioPaths=new Set(m.audio.map(a=>a.path));
  const stamp=Date.now().toString(36);
+ if(o.waitSeconds){
+  const want=f=>m.files.find(x=>x.path===f);const cat=want('catalog.json'),med=want('media-assets.json');
+  if(!cat||!med)throw Error('manifest lacks catalog.json/media-assets.json');
+  const deadline=Date.now()+o.waitSeconds*1000;let n=0,last='';
+  const ready=async()=>{n++;const q='?propagation='+stamp+'-'+n;
+   const c=await get(urlFor(o.base,'catalog.json')+q,{},1),d=await get(urlFor(o.base,'media-assets.json')+q,{},1);
+   if(c.status!==200||sha(c.body)!==cat.sha256){let t='?';try{t=JSON.parse(c.body).tracks.length;}catch{}last='catalog.json not yet this release (status '+c.status+', tracks '+t+')';return false;}
+   const tracks=JSON.parse(c.body.toString('utf8')).tracks.length;
+   if(o.expect&&tracks!==o.expect){last='catalog has '+tracks+' tracks';return false;}
+   if(d.status!==200||sha(d.body)!==med.sha256){last='media-assets.json not yet this release';return false;}
+   const heads=await pool(m.audio,o.concurrency,async a=>{const f=m.files.find(x=>x.path===a.path);try{const r=await fetch(urlFor(o.base,a.path)+q,{method:'HEAD',headers:{'cache-control':'no-cache'},signal:AbortSignal.timeout(60000)});
+     return r.status===200&&(r.headers.get('content-type')||'').includes('audio/mpeg')&&(r.headers.get('content-length')===null||Number(r.headers.get('content-length'))===f.bytes)?null:a.path+' '+r.status+' '+r.headers.get('content-type');}catch(e){return a.path+' '+e.message;}});
+   const bad=heads.filter(Boolean);if(bad.length){last=bad.length+' MP3s not yet served as audio (e.g. '+bad[0]+')';return false;}
+   return true;};
+  console.log('Propagation gate: waiting up to '+o.waitSeconds+' s for release '+m.releaseId.slice(0,16)+' ('+(o.expect||'?')+' tracks) before probing any MP3...');
+  for(;;){if(await ready())break;if(Date.now()>deadline){console.error('DEPLOYMENT VERIFICATION FAILED: propagation gate timed out after '+o.waitSeconds+' s: '+last+'. No bare MP3 URL was requested.');process.exitCode=1;return;}
+   console.log('  not yet: '+last);await new Promise(r=>setTimeout(r,10000));}
+  console.log('Propagation gate passed after '+n+' poll(s): live catalog.json and media-assets.json match release '+m.releaseId.slice(0,16)+'; all '+m.audio.length+' MP3s served as audio.');
+ }
  // Page routes: Pages serves index.html at "/" (and redirects /index.html), so check "/" against it.
  const files=m.files.filter(f=>!['_headers','_redirects'].includes(f.path));
  const results=await pool(files,o.concurrency,async f=>{

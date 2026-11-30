@@ -68,18 +68,18 @@ try {
   New-Item -ItemType Directory -Force $evidence | Out-Null
   $releaseId = (Get-Content -Raw (Join-Path $project 'dist\listen-release-manifest.json') | ConvertFrom-Json).releaseId
   Write-Host "Release id: $releaseId"
-  & npx --yes wrangler@4 whoami *> (Join-Path $evidence 'wrangler-whoami.txt')
+  & npx --yes wrangler@4.169.1 whoami *> (Join-Path $evidence 'wrangler-whoami.txt')
   if ($LASTEXITCODE -ne 0 -or (Select-String -Quiet -Path (Join-Path $evidence 'wrangler-whoami.txt') -Pattern 'Not logged in|expired')) {
     throw 'AUTH BLOCKER: Wrangler is not signed in. Run "npx wrangler@4 login" in an interactive terminal, then rerun. Production is unchanged.'
   }
   if ($Preview) {
-    Run-Step "Deploy isolated HTTPS preview (branch $PreviewBranch, not production)" 'npx' @('--yes','wrangler@4','pages','deploy','dist/listen','--project-name=heavymoose-listen',"--branch=$PreviewBranch",'--commit-dirty=true')
+    Run-Step "Deploy isolated HTTPS preview (branch $PreviewBranch, not production)" 'npx' @('--yes','wrangler@4.169.1','pages','deploy','dist/listen','--project-name=heavymoose-listen',"--branch=$PreviewBranch",'--commit-dirty=true')
     $previewUrl = "https://$PreviewBranch.heavymoose-listen.pages.dev"
     Start-Sleep -Seconds 10
-    Run-Step "Verify every file and MP3 on $previewUrl" 'node' @('scripts/verify-listen-deployment.cjs','--base',$previewUrl,'--expect-tracks',"$ExpectTracks",'--waive-pages-dev-range-200','--out',(Join-Path $evidence 'preview-verification.json'))
+    Run-Step "Verify every file and MP3 on $previewUrl" 'node' @('scripts/verify-listen-deployment.cjs','--base',$previewUrl,'--expect-tracks',"$ExpectTracks",'--waive-pages-dev-range-200','--wait-for-release','300','--out',(Join-Path $evidence 'preview-verification.json'))
     Write-Host ''
     Write-Host "PREVIEW VERIFIED: $previewUrl (release $releaseId)" -ForegroundColor Green
-    Write-Host 'Next: run node scripts/e2e-listen.mjs --base <preview> --expect-tracks $ExpectTracks, then rerun with -Publish.'
+    Write-Host "Next: run node scripts/e2e-listen.mjs --base <preview> --expect-tracks $ExpectTracks, then rerun with -Publish."
     return
   }
   # -Publish: the identical build must already have passed the HTTPS preview gate.
@@ -93,14 +93,14 @@ try {
   Write-Host ''
   Write-Host 'Recording the current production deployment as the rollback target...' -ForegroundColor Yellow
   $rb = Join-Path $evidence 'rollback-target.json'
-  & npx --yes wrangler@4 pages deployment list --project-name=heavymoose-listen --environment=production --json > $rb
+  & npx --yes wrangler@4.169.1 pages deployment list --project-name=heavymoose-listen --environment=production --json > $rb
   if ($LASTEXITCODE -ne 0) { throw 'Could not record rollback target. Production is unchanged.' }
   $previous = (Get-Content -Raw $rb | ConvertFrom-Json) | Select-Object -First 1
   Write-Host "Rollback target: $($previous.Id) $($previous.Deployment) ($($previous.Source))"
   Write-Host 'Only the separate heavymoose-listen project will be updated.'
-  Run-Step 'Publish complete verified audio and PWA to heavymoose-listen production' 'npx' @('--yes','wrangler@4','pages','deploy','dist/listen','--project-name=heavymoose-listen','--branch=main','--commit-dirty=true')
+  Run-Step 'Publish complete verified audio and PWA to heavymoose-listen production' 'npx' @('--yes','wrangler@4.169.1','pages','deploy','dist/listen','--project-name=heavymoose-listen','--branch=main','--commit-dirty=true')
   Start-Sleep -Seconds 15
-  & node scripts/verify-listen-deployment.cjs --base https://listen.heavymoose.com --expect-tracks $ExpectTracks --out (Join-Path $evidence 'production-verification.json')
+  & node scripts/verify-listen-deployment.cjs --base https://listen.heavymoose.com --expect-tracks $ExpectTracks --wait-for-release 600 --out (Join-Path $evidence 'production-verification.json')
   if ($LASTEXITCODE -ne 0) {
     Write-Warning 'PRODUCTION VERIFICATION FAILED. Roll back now: Cloudflare dashboard > Workers & Pages > heavymoose-listen > Deployments >'
     Write-Warning "deployment $($previous.Id) > ... > Rollback to this deployment. (Main heavymoose project untouched.)"

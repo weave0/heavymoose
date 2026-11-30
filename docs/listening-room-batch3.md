@@ -9,8 +9,8 @@ The owner has clarified that track 05 was the mistaken file and should be replac
 | Album | Tracks | Current release plan |
 | --- | ---: | --- |
 | Fwomp | 11 | Published titles and durations verified against Amazon Music. All duration differences below 0.5 seconds. Ready for local verification. |
-| Nutha | 15 | Held pending authoritative title/order/duration mapping. Source filenames are working names. |
-| Pas de l'art | 24 | Corrected 05 verified; held only pending authoritative title/order/duration mapping. |
+| Nutha | 15 | Resolved: Apple Music 6820322879 titles, all 15 duration-verified (+0.024 to +0.04 s; tracks 11 and 15 are 48 kHz at -0.16 s). |
+| Pas de l'art | 24 | Resolved: Apple Music 6789486076 (iTunes lookup re-checked 2026-11-30), all 24 within 0.06 s using corrected 05 (SHA 064381b5...). Owner decision t12s2: source 02 (244.43 s) = "Sorry (kinda)" (published #18, 244.40 s); source 18 (208.85 s) = "Sorry ('bout your wall)" (published #2, 208.80 s). Audio keeps its slots, as for Argh. |
 
 Baseline: 128 tracks, 112 pinned recordings; production rollback target 14bb448b-3885-45de-acec-d6fb7036394f (reconfirm immediately before publishing). Full corrected batch adds 50 tracks for 178 total, 162 pins, subject to all release checks.
 
@@ -34,3 +34,10 @@ Use the existing feat/listening-room branch and PR #13. Do not commit MP3s or ar
 6. After live verification, commit only metadata, scripts and evidence summaries to PR #13; no MP3 or ZIP media. Do not merge or deploy incomplete albums. Document any unresolved tracks. Physical Android / Bluetooth QA remains separate.
 
 This preparation does not assert a full local release, deployment, or production verification. Live production stays at 128 until the local bot successfully publishes.
+
+## Status 2026-11-30 (CT)
+
+- Full batch staged and verified locally: 178 tracks, 162 pins, 50 new (Fwomp 11, Nutha 15, Pas de l'art 24); all 128 existing tracks and 112 pins byte-identical; new tracks downloadAllowed false. Release 6265d836143de203..., 231 published files, tests 20/20. HTTPS preview (release-preview) verified 178/178 audio, 230/230 files (pages.dev range waiver, preview only); browser suite 10/12 with only the pages.dev seek/continuous-play gates failing, as expected.
+- First production attempt (154 tracks, deployment bed54df0) failed live verification and was rolled back by redeploying the 128 release byte-identical to 14bb448b (deployment d3445fa2-5763-42be-a6a3-44d7146ef880; 128/128 audio, 384/384 seeks 206, browser 12/12). Cause: verification was started seconds after deploy, so 17 new MP3 URLs received the pre-propagation SPA HTML fallback, which the audio cache rule (public, max-age=86400) cached at the edge.
+- Gate added: verify-listen-deployment.cjs --wait-for-release SECONDS polls with unique query strings only, until live catalog.json and media-assets.json are byte-identical to the release and every MP3 answers HEAD as audio/mpeg, before any bare MP3 URL is requested. The publish script keeps its 15 s wait and uses --wait-for-release 600 (production) / 300 (preview). Wrangler pinned to 4.169.1 (4.156.0 hit repeated "Unknown internal error" on production deploys).
+- Production stays at 128 until the poisoned edge entries (fwomp 01-05, 07, 08, 10, 11; nutha 05, 07-09, 11-14) are purged by URL in the Cloudflare dashboard (free) or expire; then rerun -Publish -ExpectTracks 178. The catalog is committed only after production serves the new MP3s.
