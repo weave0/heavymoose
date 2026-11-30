@@ -1,0 +1,1239 @@
+{
+  "schemaVersion": 1,
+  "status": "STAGED_AUDIO_PENDING_DEPLOYMENT",
+  "fileCount": 103,
+  "artistId": "heavy-moose",
+  "defaultDownloadAllowed": false,
+  "sourceArchives": [
+    "1.zip",
+    "2.zip"
+  ],
+  "notes": "User-supplied approved audio. Word titles are provisional; Argh tracks 1 & 12 need audio identity review. Never commit MP3s.",
+  "albums": [
+    {
+      "id": "double-t-moose",
+      "title": "Double T. Moose",
+      "expectedTracks": 17,
+      "source": "https://music.amazon.co.uk/tracks/B0HG6X9LW1",
+      "tracks": [
+        {
+          "number": 1,
+          "title": "Wiggle Pit It",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Double T Moose/01.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/double-t-moose/01.mp3",
+          "sha256": "029246752090e9e0095572657169b37b42adc089a5e3dd8eff24428f31b8324b",
+          "bytes": 5463919,
+          "reviewFlags": []
+        },
+        {
+          "number": 2,
+          "title": "Sally (Uno Time)",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Double T Moose/02.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/double-t-moose/02.mp3",
+          "sha256": "aa46e846e54307b56c15d12ebc0b401acb86d3480216cd292e9016d4e434c75b",
+          "bytes": 4910123,
+          "reviewFlags": []
+        },
+        {
+          "number": 3,
+          "title": "Jelly (Neon Jellyfish)",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Double T Moose/03.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/double-t-moose/03.mp3",
+          "sha256": "8fba6eae117ed94bd0d327fe7f54ab1506d5aca1b532179b9b75bb2b11a27ed4",
+          "bytes": 5999952,
+          "reviewFlags": []
+        },
+        {
+          "number": 4,
+          "title": "Flippin Boss (Uno Time)",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Double T Moose/04.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/double-t-moose/04.mp3",
+          "sha256": "efecd49471f8bd89be0282b25ffc5da314177148ac0b6be98a2fe5ace87c4461",
+          "bytes": 8939250,
+          "reviewFlags": []
+        },
+        {
+          "number": 5,
+          "title": "Favorite A",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Double T Moose/05.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/double-t-moose/05.mp3",
+          "sha256": "ab317760a65f7cfc930581a2c81399994bf705444011c3f146d52d4de2ce77bc",
+          "bytes": 8121095,
+          "reviewFlags": []
+        },
+        {
+          "number": 6,
+          "title": "Stuff & Things (Uno Time)",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Double T Moose/06.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/double-t-moose/06.mp3",
+          "sha256": "dbf52c0a08fe03e4849769512daa439eaf3e9873550d225fd9d394cff91c8376",
+          "bytes": 6082499,
+          "reviewFlags": []
+        },
+        {
+          "number": 7,
+          "title": "Bein You",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Double T Moose/07.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/double-t-moose/07.mp3",
+          "sha256": "857e4590d5afb043a932fb570901c795f107dd0eda88e9d86f44bc9d9d430e99",
+          "bytes": 8263201,
+          "reviewFlags": []
+        },
+        {
+          "number": 8,
+          "title": "Fillitin (Uno Time)",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Double T Moose/08.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/double-t-moose/08.mp3",
+          "sha256": "afea476f37322053d0f9d8df8525ab6959d4353116d6a7aa35c3944f915c1d2b",
+          "bytes": 10273584,
+          "reviewFlags": []
+        },
+        {
+          "number": 9,
+          "title": "Close Enough",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Double T Moose/09.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/double-t-moose/09.mp3",
+          "sha256": "9097945fb35dd901199bba725205ce1ad37f3511565155673b05f1e39e0a57e3",
+          "bytes": 5570499,
+          "reviewFlags": []
+        },
+        {
+          "number": 10,
+          "title": "'Merican Flip",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Double T Moose/10.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/double-t-moose/10.mp3",
+          "sha256": "90e94029f23fd4d43af1e02e5594b1bd34f8ad3efe824a8556748e8af51bbd22",
+          "bytes": 5063723,
+          "reviewFlags": []
+        },
+        {
+          "number": 11,
+          "title": "Fuzzy Bear",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Double T Moose/11.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/double-t-moose/11.mp3",
+          "sha256": "8996253bf2c3658e731307491e6723decb0b658a0ace073c5efc4113321b9518",
+          "bytes": 3648931,
+          "reviewFlags": []
+        },
+        {
+          "number": 12,
+          "title": "Dang Son",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Double T Moose/12.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/double-t-moose/12.mp3",
+          "sha256": "9a7024849d17cbfa7da7cf9ad9730cb54fa001a8c22f70fc2d86cd1ba8ab8826",
+          "bytes": 4166156,
+          "reviewFlags": []
+        },
+        {
+          "number": 13,
+          "title": "Boss (Fo Yo Mind)",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Double T Moose/13.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/double-t-moose/13.mp3",
+          "sha256": "61f1eaf5eee6e2ba985f213e469f5c95d614f27df0e13c7d0d1a6d54c0af92d8",
+          "bytes": 8788784,
+          "reviewFlags": []
+        },
+        {
+          "number": 14,
+          "title": "Moose Rock (Heavy)",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Double T Moose/14.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/double-t-moose/14.mp3",
+          "sha256": "ce470e9e9aa97c19428e97dd48de5eff00f07d6743379c3fe9b1a97077029668",
+          "bytes": 11999756,
+          "reviewFlags": []
+        },
+        {
+          "number": 15,
+          "title": "Sally (Fo Yo Mind)",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Double T Moose/15.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/double-t-moose/15.mp3",
+          "sha256": "d325290ca9dc62981efef94910a095f865f46a6cf36babff9a6bbbf7c4046b4b",
+          "bytes": 5458695,
+          "reviewFlags": []
+        },
+        {
+          "number": 16,
+          "title": "Stuff & Things (Fo Yo Mind)",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Double T Moose/16.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/double-t-moose/16.mp3",
+          "sha256": "6495aecd701e92f063d167cad296c589b732712c81f68a0fc78d9464c4348f3b",
+          "bytes": 5587217,
+          "reviewFlags": []
+        },
+        {
+          "number": 17,
+          "title": "Fillitin (Fo Yo Mind)",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Double T Moose/17.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/double-t-moose/17.mp3",
+          "sha256": "a19a75d6ff2c75c2660755c84debdcbcacc17c79b4c8776457228ac16bd6fe81",
+          "bytes": 10828425,
+          "reviewFlags": []
+        }
+      ]
+    },
+    {
+      "id": "argh",
+      "title": "Argh",
+      "expectedTracks": 13,
+      "source": "https://music.amazon.co.uk/albums/B0H98J7C9V",
+      "tracks": [
+        {
+          "number": 1,
+          "title": "Cards",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Argh/01 - Cards.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/argh/01.mp3",
+          "sha256": "d367189d0a6dd1f207470fe8e29eb8c023f90b13c5935e464e099551c822f77f",
+          "bytes": 2768316,
+          "reviewFlags": [
+            "POSSIBLE_TRACK_01_12_AUDIO_SWAP_REVIEW_REQUIRED",
+            "DURATION_DIFF_OVER_3_SECONDS"
+          ]
+        },
+        {
+          "number": 2,
+          "title": "High Noon Below Deck",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Argh/02 — High Noon Below Deckeee (1).mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/argh/02.mp3",
+          "sha256": "a23887c24b978310b3cd856198bccf9d9e9c896fb6b96f98caf59656d3d14d99",
+          "bytes": 4513906,
+          "reviewFlags": []
+        },
+        {
+          "number": 3,
+          "title": "Pirate Booty",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Argh/03 Pirate Booty.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/argh/03.mp3",
+          "sha256": "c3906f7bd97bbd552d2e69327a2844be9e5a6bc9658e9a7b1a1aa502965be605",
+          "bytes": 2643940,
+          "reviewFlags": []
+        },
+        {
+          "number": 4,
+          "title": "Imma Pirate",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Argh/04 Imma Pirate.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/argh/04.mp3",
+          "sha256": "24dc2e4a341c7ad23fbf6b9e613d492b8b5e54ae4be9a5a0e92e0b5378e76e88",
+          "bytes": 3939614,
+          "reviewFlags": []
+        },
+        {
+          "number": 5,
+          "title": "Pirate Babysitter's Club",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Argh/05 Pirate Babysitter's Club.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/argh/05.mp3",
+          "sha256": "a1774bf3337119ef282241c5e7ca60567edf315a0d2ff1c37ebd4de8015a22e1",
+          "bytes": 3644895,
+          "reviewFlags": []
+        },
+        {
+          "number": 6,
+          "title": "True Story",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Argh/06 True Story.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/argh/06.mp3",
+          "sha256": "480a24366d6529e6c19f12a80c1b4463e45ccc586318ace98600eab0188e7568",
+          "bytes": 10375001,
+          "reviewFlags": []
+        },
+        {
+          "number": 7,
+          "title": "Black Salt",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Argh/07 — Black Salt.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/argh/07.mp3",
+          "sha256": "f3b9f3735adca96e3d50e86c32b1647bfc0bd37e328bc8548456a403c75e9a74",
+          "bytes": 5198040,
+          "reviewFlags": []
+        },
+        {
+          "number": 8,
+          "title": "Scurvy Ways",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Argh/08 Scurvy Ways.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/argh/08.mp3",
+          "sha256": "1ad24d4ce7754ed027a33c082e3de577c1a2ebdece7f687ea0a0132d94e552fc",
+          "bytes": 5356355,
+          "reviewFlags": []
+        },
+        {
+          "number": 9,
+          "title": "Cowperson",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Argh/09 cowperson.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/argh/09.mp3",
+          "sha256": "275bafd31020caa13f8623775b6c26ee56bddc2baf97bb2992a95da4369e48f3",
+          "bytes": 2985870,
+          "reviewFlags": []
+        },
+        {
+          "number": 10,
+          "title": "Owl Time",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Argh/10 owl time.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/argh/10.mp3",
+          "sha256": "d55505f07ebb77896136625df793856882949eb205f04cd79ff56e6dec11d2df",
+          "bytes": 4294488,
+          "reviewFlags": []
+        },
+        {
+          "number": 11,
+          "title": "Chill Song",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Argh/11 chill song (2).mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/argh/11.mp3",
+          "sha256": "5eef5e532a0bf897cc8af9794d922b32cdc7f5ad74480218ecc9242731a17b25",
+          "bytes": 3512461,
+          "reviewFlags": []
+        },
+        {
+          "number": 12,
+          "title": "Cards (Indeed)",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Argh/12 cardsssss.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/argh/12.mp3",
+          "sha256": "57af366dd0872357f8400775c41cd36be45f0ebc4aa5cacffe36d13fab4b6726",
+          "bytes": 2677958,
+          "reviewFlags": [
+            "POSSIBLE_TRACK_01_12_AUDIO_SWAP_REVIEW_REQUIRED",
+            "DURATION_DIFF_OVER_3_SECONDS"
+          ]
+        },
+        {
+          "number": 13,
+          "title": "Too Heavy",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Argh/13 Too Heavy.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/argh/13.mp3",
+          "sha256": "96f48dbe1af259e33f5939a6730b43827f4f2b1e2675dc1ebcc621d65b01ee20",
+          "bytes": 7005081,
+          "reviewFlags": []
+        }
+      ]
+    },
+    {
+      "id": "dark-cloud-circuit",
+      "title": "Dark Cloud Circuit",
+      "expectedTracks": 12,
+      "source": "https://music.amazon.com/albums/B0H5JCYCFR",
+      "tracks": [
+        {
+          "number": 1,
+          "title": "Ignition Under Purple Cloud",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Dark Cloud Circuit/01.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/dark-cloud-circuit/01.mp3",
+          "sha256": "c9a28ba3fc460c776a4b52be0005c2869170904317bb6b6b0a707e2c646e6193",
+          "bytes": 9443935,
+          "reviewFlags": []
+        },
+        {
+          "number": 2,
+          "title": "Neon Tusk Run",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Dark Cloud Circuit/02.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/dark-cloud-circuit/02.mp3",
+          "sha256": "acc4078531da9f4cc5a39caf74cbf4e03bf4411b951da47ace2c6e4ff09661fc",
+          "bytes": 8484719,
+          "reviewFlags": []
+        },
+        {
+          "number": 3,
+          "title": "Chrome Jass Chamber",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Dark Cloud Circuit/03.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/dark-cloud-circuit/03.mp3",
+          "sha256": "ea6aaa18e256b824e9bf816f6a6aaad12ad33c7e709752e691f9b0cc445cf825",
+          "bytes": 7352050,
+          "reviewFlags": []
+        },
+        {
+          "number": 4,
+          "title": "Black Glass Surf",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Dark Cloud Circuit/04.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/dark-cloud-circuit/04.mp3",
+          "sha256": "215300c542cd132895164aea9a11271439c43a62f603045fa56879141d0d1160",
+          "bytes": 19179250,
+          "reviewFlags": []
+        },
+        {
+          "number": 5,
+          "title": "Orbital Jass Furnace",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Dark Cloud Circuit/05.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/dark-cloud-circuit/05.mp3",
+          "sha256": "0fd411cb028c2e4118a3503ebf3f1622a4bc3c537509e757b7374fb3d2694344",
+          "bytes": 19179250,
+          "reviewFlags": []
+        },
+        {
+          "number": 6,
+          "title": "Rusty Halo Deez Step",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Dark Cloud Circuit/06.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/dark-cloud-circuit/06.mp3",
+          "sha256": "64229adeb3207f8acd9698b4bcb777af57bc8b20a52c9120095ccf07378985c5",
+          "bytes": 7743886,
+          "reviewFlags": []
+        },
+        {
+          "number": 7,
+          "title": "Deep Cloud Drifty",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Dark Cloud Circuit/07.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/dark-cloud-circuit/07.mp3",
+          "sha256": "c301b353fdbf4cd8fd6b4383f658d1674f41f918b4479d45252e6cdafcaa6f5c",
+          "bytes": 9557829,
+          "reviewFlags": []
+        },
+        {
+          "number": 8,
+          "title": "Spherical Engine Garden",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Dark Cloud Circuit/08.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/dark-cloud-circuit/08.mp3",
+          "sha256": "f707718414cac390139e4c4630b318babad115cfb0929e36aba5f8abf1daee0d",
+          "bytes": 10199397,
+          "reviewFlags": []
+        },
+        {
+          "number": 9,
+          "title": "Rainbow Pulsar",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Dark Cloud Circuit/09.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/dark-cloud-circuit/09.mp3",
+          "sha256": "bf6e3cd303ae3780fa10651849ef019ecefda5fcbe8240d40ee02e2feb6e3cc0",
+          "bytes": 7846286,
+          "reviewFlags": []
+        },
+        {
+          "number": 10,
+          "title": "Mars Backflash",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Dark Cloud Circuit/10.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/dark-cloud-circuit/10.mp3",
+          "sha256": "3a2f256de15fe4db79f74248093f3f64c2093f09c0eaaa61e0a9fe3f7598e156",
+          "bytes": 11328931,
+          "reviewFlags": []
+        },
+        {
+          "number": 11,
+          "title": "Lounge Souldron Collider",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Dark Cloud Circuit/11.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/dark-cloud-circuit/11.mp3",
+          "sha256": "b8bb1691def097584d7930b95748d248754d38f9319bb3ee2fcc3c5749cad6e5",
+          "bytes": 19179250,
+          "reviewFlags": []
+        },
+        {
+          "number": 12,
+          "title": "Uranus Return Cloud",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "Dark Cloud Circuit/12.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/dark-cloud-circuit/12.mp3",
+          "sha256": "d72b304fdb102c19d035d2fe44fc4d9ae6b6b2f2ecc74d7c3cdcff73512eccd8",
+          "bytes": 11802270,
+          "reviewFlags": []
+        }
+      ]
+    },
+    {
+      "id": "december-in-july",
+      "title": "December in July",
+      "expectedTracks": 10,
+      "source": "https://music.amazon.ca/tracks/B0HJPMJR5R",
+      "tracks": [
+        {
+          "number": 1,
+          "title": "Right it",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "December in July/01.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/december-in-july/01.mp3",
+          "sha256": "d9a32ec2e3fc3de6e64858c924fd8e9d00327de6d9f9a0dc0e6d5b8791a53b71",
+          "bytes": 4239299,
+          "reviewFlags": []
+        },
+        {
+          "number": 2,
+          "title": "Biggle Bop",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "December in July/02.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/december-in-july/02.mp3",
+          "sha256": "81300709a2a0240ff5e9eb94811434aed7bbe327d18c106f9c6be33d4c5a7dc7",
+          "bytes": 6463886,
+          "reviewFlags": []
+        },
+        {
+          "number": 3,
+          "title": "Back In The Day",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "December in July/03.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/december-in-july/03.mp3",
+          "sha256": "7044681ddcb7243d10638d24fceb4912e907652002cb5f60d385de33d2a7b982",
+          "bytes": 5184931,
+          "reviewFlags": []
+        },
+        {
+          "number": 4,
+          "title": "Git",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "December in July/04.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/december-in-july/04.mp3",
+          "sha256": "aa9a5507ed847e74da7694904a29a8e76726a4ece35de953804507c418f2ea9a",
+          "bytes": 8530695,
+          "reviewFlags": []
+        },
+        {
+          "number": 5,
+          "title": "Member",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "December in July/05.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/december-in-july/05.mp3",
+          "sha256": "02c52d8b292bd0f96211c06507529923954b593f9fffb5faf2586a5200da075b",
+          "bytes": 8738629,
+          "reviewFlags": []
+        },
+        {
+          "number": 6,
+          "title": "Honer Champ",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "December in July/06.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/december-in-july/06.mp3",
+          "sha256": "cb3c9e2e7b56884bd5c3610a31ed532af421d02c4103f89bddeddfc2859d05b2",
+          "bytes": 6045927,
+          "reviewFlags": []
+        },
+        {
+          "number": 7,
+          "title": "Accepted",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "December in July/07.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/december-in-july/07.mp3",
+          "sha256": "0e4eab7e602916e4bb0b23853a925f4c9b0e529583160d5b8e651d22498e9379",
+          "bytes": 10286123,
+          "reviewFlags": []
+        },
+        {
+          "number": 8,
+          "title": "Ballroom",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "December in July/08.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/december-in-july/08.mp3",
+          "sha256": "414b65ab79c5f58bec60c359bbe6a5e876c0cc3592566da7938f942cf2e0c06b",
+          "bytes": 8322760,
+          "reviewFlags": []
+        },
+        {
+          "number": 9,
+          "title": "Tell 'em",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "December in July/09.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/december-in-july/09.mp3",
+          "sha256": "66a0d758c644b36f7736107cae6710e397c06d23edd101bc81f09b388102fc53",
+          "bytes": 7305029,
+          "reviewFlags": []
+        },
+        {
+          "number": 10,
+          "title": "Cloud",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "1.zip",
+          "sourceFile": "December in July/10.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/december-in-july/10.mp3",
+          "sha256": "b49f02d65b7b6b1fc4543e9c0f8c45b9486fa2d41e007799b6f029f55ef1e806",
+          "bytes": 11362368,
+          "reviewFlags": []
+        }
+      ]
+    },
+    {
+      "id": "nebulous-breakfast",
+      "title": "Nebulous Breakfast",
+      "expectedTracks": 15,
+      "source": "https://music.amazon.ca/tracks/B0H8KX4CZR",
+      "tracks": [
+        {
+          "number": 1,
+          "title": "Stardust Flapjack",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Nebulous Breakfast/01.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/nebulous-breakfast/01.mp3",
+          "sha256": "76b4acb43c778f14a8fcd2fab329ba71197eefaf721597c0ff1ba10ff6247ea4",
+          "bytes": 8839439,
+          "reviewFlags": []
+        },
+        {
+          "number": 2,
+          "title": "Comet Toast",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Nebulous Breakfast/02.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/nebulous-breakfast/02.mp3",
+          "sha256": "83e1478a8bc6b4e9356a55dd663de52c187fab58e692183598c40e8dd070b266",
+          "bytes": 7389121,
+          "reviewFlags": []
+        },
+        {
+          "number": 3,
+          "title": "Moose Fruit Salad",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Nebulous Breakfast/03.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/nebulous-breakfast/03.mp3",
+          "sha256": "65fca6479a614686343e6f923bf4eb7f51e5f005b0366ecbe985161cd27edb43",
+          "bytes": 7822753,
+          "reviewFlags": []
+        },
+        {
+          "number": 4,
+          "title": "Nova Grits",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Nebulous Breakfast/04.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/nebulous-breakfast/04.mp3",
+          "sha256": "10a6274073427d6c307ef70b4df6266e5d384aa965f0e349b78c558089436bdd",
+          "bytes": 7611684,
+          "reviewFlags": []
+        },
+        {
+          "number": 5,
+          "title": "Orbit Waffle",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Nebulous Breakfast/05.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/nebulous-breakfast/05.mp3",
+          "sha256": "5cc4df92f74b604414dd29d2506f8b2dbf11a230eda8abda4c834ec6e1f37d1a",
+          "bytes": 8023374,
+          "reviewFlags": []
+        },
+        {
+          "number": 6,
+          "title": "Quasar Hash",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Nebulous Breakfast/06.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/nebulous-breakfast/06.mp3",
+          "sha256": "cdf56badc8fbf4e30064fbb62de22909af001d1443ef0c5335c9a648a694bd89",
+          "bytes": 10872811,
+          "reviewFlags": []
+        },
+        {
+          "number": 7,
+          "title": "Eclipse Jam",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Nebulous Breakfast/07.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/nebulous-breakfast/07.mp3",
+          "sha256": "2006f113f3ebad392ed557d3f4a0e67abbaab9f054e8473534b5660d23cb85ad",
+          "bytes": 4644174,
+          "reviewFlags": []
+        },
+        {
+          "number": 8,
+          "title": "Meteor Oats",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Nebulous Breakfast/08.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/nebulous-breakfast/08.mp3",
+          "sha256": "9da16be9de21b7ae624234f4e8db0b56f174232543dec1f1128778f3e550c899",
+          "bytes": 10354541,
+          "reviewFlags": []
+        },
+        {
+          "number": 9,
+          "title": "Nebul-yogurt",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Nebulous Breakfast/09.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/nebulous-breakfast/09.mp3",
+          "sha256": "99ea629db9b83947ea92236396f446afe9252c66fc7b0c073c9ed015ca2f028e",
+          "bytes": 8920941,
+          "reviewFlags": []
+        },
+        {
+          "number": 10,
+          "title": "Solsticicle Cereal",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Nebulous Breakfast/10.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/nebulous-breakfast/10.mp3",
+          "sha256": "999d6c5a27a1f210baba684f286524877c5557dbca2a5d09469f8dfeceb00071",
+          "bytes": 9246949,
+          "reviewFlags": []
+        },
+        {
+          "number": 11,
+          "title": "Chaos Gravy",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Nebulous Breakfast/11.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/nebulous-breakfast/11.mp3",
+          "sha256": "c20a786a59f23e5f28c038f3a633ec40797b264d61194a23779c30bf0ba99b36",
+          "bytes": 7375537,
+          "reviewFlags": []
+        },
+        {
+          "number": 12,
+          "title": "Saturn Scramble",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Nebulous Breakfast/12.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/nebulous-breakfast/12.mp3",
+          "sha256": "c09460d2b7f23edc032267a77efc5616af2bcfbaa10e9fd5372d85cc0c3a0a9a",
+          "bytes": 10409921,
+          "reviewFlags": []
+        },
+        {
+          "number": 13,
+          "title": "Space Waffle Seconds",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Nebulous Breakfast/13.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/nebulous-breakfast/13.mp3",
+          "sha256": "bf6efc931243a30e96b2d436e7b07c4360bcbfdcea8710cb3616250a230b2d8f",
+          "bytes": 7312843,
+          "reviewFlags": []
+        },
+        {
+          "number": 14,
+          "title": "Moon Biscuit",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Nebulous Breakfast/14.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/nebulous-breakfast/14.mp3",
+          "sha256": "6fe721f225987d62faf20b27dffc331988df538f0588c090e883e43b30382455",
+          "bytes": 7378672,
+          "reviewFlags": []
+        },
+        {
+          "number": 15,
+          "title": "Aurora Syrup",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Nebulous Breakfast/15.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/nebulous-breakfast/15.mp3",
+          "sha256": "7d3e15bc2dfe0e71608df76a23d7ccd59f09df66fca51c19baa5f03d80a38622",
+          "bytes": 9554149,
+          "reviewFlags": []
+        }
+      ]
+    },
+    {
+      "id": "yippee-ki-yay",
+      "title": "Yippee Ki-Yay",
+      "expectedTracks": 21,
+      "source": "https://music.amazon.com.br/tracks/B0HCBN9KGT",
+      "tracks": [
+        {
+          "number": 1,
+          "title": "Hello (Moon)",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Yippee Ki Yay/01 Hello Moon.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/yippee-ki-yay/01.mp3",
+          "sha256": "0facd5408f1796fe84d49757dfd2307c0a0cbde6345dec47c466669054ece3b1",
+          "bytes": 6774221,
+          "reviewFlags": []
+        },
+        {
+          "number": 2,
+          "title": "Yippee",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Yippee Ki Yay/02 Yippee.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/yippee-ki-yay/02.mp3",
+          "sha256": "82fa16d41170553e2f47b6d255715d1d6bf2dcfff308263e441d2d46cae1e355",
+          "bytes": 4229895,
+          "reviewFlags": []
+        },
+        {
+          "number": 3,
+          "title": "MF Dream",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Yippee Ki Yay/03 MF Dream.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/yippee-ki-yay/03.mp3",
+          "sha256": "e7a73b6c258378c62d5695933c3bbfadf72c04d32a6b0cffab3d9680959218e1",
+          "bytes": 6506727,
+          "reviewFlags": []
+        },
+        {
+          "number": 4,
+          "title": "Dance (Or Don't)",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Yippee Ki Yay/04 Dance (Or Don't).mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/yippee-ki-yay/04.mp3",
+          "sha256": "f009890c456fd3c2e8859094b07c0450f8ec2725aed80cf5bad67d0a262e7e54",
+          "bytes": 9310189,
+          "reviewFlags": []
+        },
+        {
+          "number": 5,
+          "title": "Do It Live (Kinda Care)",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Yippee Ki Yay/05 Do It Live.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/yippee-ki-yay/05.mp3",
+          "sha256": "aa92fc917619d29219c6908bcb380c8a2beb021d52cc0dcd897768c0532966ae",
+          "bytes": 7781503,
+          "reviewFlags": []
+        },
+        {
+          "number": 6,
+          "title": "Good On Tuna",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Yippee Ki Yay/06 Good On Tuna.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/yippee-ki-yay/06.mp3",
+          "sha256": "9116286624fdfafb8f7dbeeb4eda7cd828e72b6ee3421ea2de5968f9df4ce972",
+          "bytes": 3330237,
+          "reviewFlags": []
+        },
+        {
+          "number": 7,
+          "title": "Oven Swang",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Yippee Ki Yay/07 Oven Swang.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/yippee-ki-yay/07.mp3",
+          "sha256": "f9ef73c6967bb9f034e53648d4ae27074b57b27aaf06f6f225ff94266742ee7d",
+          "bytes": 7482662,
+          "reviewFlags": []
+        },
+        {
+          "number": 8,
+          "title": "Reasons Disappear",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Yippee Ki Yay/08 Reasons Dissappear.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/yippee-ki-yay/08.mp3",
+          "sha256": "7170a8b7e6fc782fa7c9d25d9e0e03fad9e6dd8cb9281afa2a1ef3cac3242b16",
+          "bytes": 6097127,
+          "reviewFlags": []
+        },
+        {
+          "number": 9,
+          "title": "Walkin Trip",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Yippee Ki Yay/09 Walkin' Trip.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/yippee-ki-yay/09.mp3",
+          "sha256": "e75694245816abd6d3a30766dd4f18f21eb077d2b7107892f66399d8fd776b3b",
+          "bytes": 5392866,
+          "reviewFlags": []
+        },
+        {
+          "number": 10,
+          "title": "Borrowed Nothin'",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Yippee Ki Yay/10 Borrowed Nuthin'.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/yippee-ki-yay/10.mp3",
+          "sha256": "adf6639cb224465149643013f389346df353752f5b746f61c2c28dbe17a54b8b",
+          "bytes": 3849552,
+          "reviewFlags": []
+        },
+        {
+          "number": 11,
+          "title": "Yes",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Yippee Ki Yay/11 Yes.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/yippee-ki-yay/11.mp3",
+          "sha256": "3efbd8a6546065d55a982d720cd43e780de0e0453f21c80b79a1c5661c8dcc40",
+          "bytes": 7136801,
+          "reviewFlags": []
+        },
+        {
+          "number": 12,
+          "title": "Yippee (Rock)",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Yippee Ki Yay/12 Yippee (rock).mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/yippee-ki-yay/12.mp3",
+          "sha256": "835f46e43de9863175af4d8a30d45ee182d2c0f64b80de797cad9125a44612be",
+          "bytes": 5681258,
+          "reviewFlags": []
+        },
+        {
+          "number": 13,
+          "title": "Displace Yo Face",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Yippee Ki Yay/13 Displace Yo Face.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/yippee-ki-yay/13.mp3",
+          "sha256": "b5c21952e7df9c3d612d46cc916269efe614ddd7930d2e7eea4730f8d6cd26d5",
+          "bytes": 5180752,
+          "reviewFlags": []
+        },
+        {
+          "number": 14,
+          "title": "Moose Swang",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Yippee Ki Yay/14 Moose Swang.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/yippee-ki-yay/14.mp3",
+          "sha256": "59bcc148ec87bcc3f1800abe658e046e8ab9ebcf1aea006f06586857e546d011",
+          "bytes": 8263201,
+          "reviewFlags": []
+        },
+        {
+          "number": 15,
+          "title": "Sneaky Sneaks",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Yippee Ki Yay/15 Sneaky Sneaks.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/yippee-ki-yay/15.mp3",
+          "sha256": "f6fd32ef4e65404e5f3a6b302b342942b925ae9172d2e067c1971e8072c7858a",
+          "bytes": 12707152,
+          "reviewFlags": []
+        },
+        {
+          "number": 16,
+          "title": "Meh",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Yippee Ki Yay/16 Meh.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/yippee-ki-yay/16.mp3",
+          "sha256": "9df8555ca58fde85e327123ab90256c95b1a8039c1d07b18b7123ef3af09d7e7",
+          "bytes": 6298793,
+          "reviewFlags": []
+        },
+        {
+          "number": 17,
+          "title": "Que Tal (Sun)",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Yippee Ki Yay/17 Que Tal (Sun).mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/yippee-ki-yay/17.mp3",
+          "sha256": "97d01209639cfa6a23a396f012f15a027a0879e94185d56d099c751995b9e395",
+          "bytes": 8942384,
+          "reviewFlags": []
+        },
+        {
+          "number": 18,
+          "title": "Spankin Nuggets",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Yippee Ki Yay/18 Spankin Nuggets.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/yippee-ki-yay/18.mp3",
+          "sha256": "489f2ed591a1ff573f62a931bf1827409cc4129ea6f00a83e2ba549f65457683",
+          "bytes": 10400017,
+          "reviewFlags": []
+        },
+        {
+          "number": 19,
+          "title": "I Got Soul (I Think)",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Yippee Ki Yay/19 I Got Soul (I Think).mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/yippee-ki-yay/19.mp3",
+          "sha256": "c2fc6671e74aa0e6518f0216c02e5987738c2c93e48cbf4115ad39d028beccc3",
+          "bytes": 8962237,
+          "reviewFlags": []
+        },
+        {
+          "number": 20,
+          "title": "MF Dream (w/cheese)",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Yippee Ki Yay/20 MF Dream (with cheese).mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/yippee-ki-yay/20.mp3",
+          "sha256": "442828d208636e21b7d6b973742dab8a26ac0621d3ddc0e16838a7a86383b555",
+          "bytes": 7250695,
+          "reviewFlags": []
+        },
+        {
+          "number": 21,
+          "title": "Yippee (Spooky)",
+          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Yippee Ki Yay/21 Yippee (Spooky).mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/yippee-ki-yay/21.mp3",
+          "sha256": "191246da1759afc9d8ae432f13c0389af590f47f361af517a1e01cfa09ef471b",
+          "bytes": 10289258,
+          "reviewFlags": []
+        }
+      ]
+    },
+    {
+      "id": "word",
+      "title": "Word",
+      "expectedTracks": 15,
+      "source": "https://music.amazon.com/albums/B0H4L6M4HW",
+      "tracks": [
+        {
+          "number": 1,
+          "title": "Word (Title)",
+          "titleStatus": "FILENAME_INFERRED_NOT_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Word/V01-13_word_word_Title.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/word/01.mp3",
+          "sha256": "3f759d5957dcd0f9e92cc0338ba3208bcf474d979ebf96d0cfe4d223865d4069",
+          "bytes": 19179250,
+          "reviewFlags": [
+            "OFFICIAL_TITLE_UNVERIFIED"
+          ]
+        },
+        {
+          "number": 2,
+          "title": "Flipcupyawhat",
+          "titleStatus": "FILENAME_INFERRED_NOT_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Word/V02-09_flipcupyawhat_Flipcupyawhat.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/word/02.mp3",
+          "sha256": "5963724d736450f84f88b64f6cf2f9bae0310155445578d9862ef63c5ed2cb35",
+          "bytes": 11741666,
+          "reviewFlags": [
+            "OFFICIAL_TITLE_UNVERIFIED"
+          ]
+        },
+        {
+          "number": 3,
+          "title": "Dance Yo Pants",
+          "titleStatus": "FILENAME_INFERRED_NOT_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Word/V03-06_dance-yo_Dance_yo_pants.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/word/03.mp3",
+          "sha256": "7bec3135215a111fe793141264980122e2fef3d7de91364306b1a4533c9a1a58",
+          "bytes": 11599560,
+          "reviewFlags": [
+            "OFFICIAL_TITLE_UNVERIFIED"
+          ]
+        },
+        {
+          "number": 4,
+          "title": "Baby Yoda (Fast)",
+          "titleStatus": "FILENAME_INFERRED_NOT_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Word/V04-01_baby-yoda-fast_Baby_Yoda_fast_1.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/word/04.mp3",
+          "sha256": "3e2ba381643d108ae6482bc4b42d6f4fa96f09141ca3120b14694aa7eff0006b",
+          "bytes": 11385356,
+          "reviewFlags": [
+            "OFFICIAL_TITLE_UNVERIFIED"
+          ]
+        },
+        {
+          "number": 5,
+          "title": "Word",
+          "titleStatus": "FILENAME_INFERRED_NOT_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Word/V05-12_word_word_1.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/word/05.mp3",
+          "sha256": "db157198d980504d4f716d3b3d0471e1c0fe790d58d21dcb60b19a43112230bc",
+          "bytes": 19179250,
+          "reviewFlags": [
+            "OFFICIAL_TITLE_UNVERIFIED"
+          ]
+        },
+        {
+          "number": 6,
+          "title": "BF",
+          "titleStatus": "FILENAME_INFERRED_NOT_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Word/V06-02_bf_BF_1.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/word/06.mp3",
+          "sha256": "e552368bf8a8a96857744fe8f94641cb96ad7b833136292f9e0531d486fa244e",
+          "bytes": 19179250,
+          "reviewFlags": [
+            "OFFICIAL_TITLE_UNVERIFIED"
+          ]
+        },
+        {
+          "number": 7,
+          "title": "Eh",
+          "titleStatus": "FILENAME_INFERRED_NOT_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Word/V07_eh_eh__1_TAIL-TREATED.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/word/07.mp3",
+          "sha256": "59b9585293d25d9d9b1be59d078cfb87408f0af64755eeafe16d92463cdb495c",
+          "bytes": 19258662,
+          "reviewFlags": [
+            "OFFICIAL_TITLE_UNVERIFIED"
+          ]
+        },
+        {
+          "number": 8,
+          "title": "BF",
+          "titleStatus": "FILENAME_INFERRED_NOT_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Word/V08-03_bf_BF.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/word/08.mp3",
+          "sha256": "cf07c8c9e025544ede224f905c0f3e9da05143f2eddf5ebcbaa4dcecce59a006",
+          "bytes": 12127233,
+          "reviewFlags": [
+            "OFFICIAL_TITLE_UNVERIFIED"
+          ]
+        },
+        {
+          "number": 9,
+          "title": "Dance Yo (Huher)",
+          "titleStatus": "FILENAME_INFERRED_NOT_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Word/V09-05_dance-yo_Dance_yo_huher.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/word/09.mp3",
+          "sha256": "6aa7d2aeef3bd155aae0e8f03e534d794cb599ffffda5cd02617b4ebcf114cc1",
+          "bytes": 12482499,
+          "reviewFlags": [
+            "OFFICIAL_TITLE_UNVERIFIED"
+          ]
+        },
+        {
+          "number": 10,
+          "title": "Word",
+          "titleStatus": "FILENAME_INFERRED_NOT_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Word/V10-15_word_word2.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/word/10.mp3",
+          "sha256": "aab3fd84707d6c661f8c7f60b7424ae564985ed3493c1cf90a80d214450a3827",
+          "bytes": 19179250,
+          "reviewFlags": [
+            "OFFICIAL_TITLE_UNVERIFIED"
+          ]
+        },
+        {
+          "number": 11,
+          "title": "BF",
+          "titleStatus": "FILENAME_INFERRED_NOT_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Word/V11-04_bf_BFstew.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/word/11.mp3",
+          "sha256": "324ad6cf5ea6fa0336c9bfa720a85cd82e3fc12cbd14d419ba7c18d3909476e8",
+          "bytes": 19179250,
+          "reviewFlags": [
+            "OFFICIAL_TITLE_UNVERIFIED"
+          ]
+        },
+        {
+          "number": 12,
+          "title": "Eh",
+          "titleStatus": "FILENAME_INFERRED_NOT_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Word/V12-08_eh_eh_.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/word/12.mp3",
+          "sha256": "c779884e12a412a3f1dd465462d733e1a767a30776177c1359228e14e30aa68a",
+          "bytes": 11735397,
+          "reviewFlags": [
+            "OFFICIAL_TITLE_UNVERIFIED"
+          ]
+        },
+        {
+          "number": 13,
+          "title": "Baby Yoda (Fast)",
+          "titleStatus": "FILENAME_INFERRED_NOT_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Word/V13-10_baby-yoda-fast_Heavy_Moose_ft._DJ_Shariff_-_Baby_Yoda_fast.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/word/13.mp3",
+          "sha256": "b85b9d48d0e2fbff71827ac3698638f852517936f1c06950b05e12639f73deeb",
+          "bytes": 11253699,
+          "reviewFlags": [
+            "OFFICIAL_TITLE_UNVERIFIED"
+          ]
+        },
+        {
+          "number": 14,
+          "title": "Kevin Bacon Steve",
+          "titleStatus": "FILENAME_INFERRED_NOT_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Word/V14-11_kevin-bacon-steve_Kevin_Bacon_Steve.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/word/14.mp3",
+          "sha256": "10d39a15d8221a8a6af353f04ac61cf4cc05176bedc9d170c1a1dc8cbad92a94",
+          "bytes": 7983168,
+          "reviewFlags": [
+            "OFFICIAL_TITLE_UNVERIFIED"
+          ]
+        },
+        {
+          "number": 15,
+          "title": "Word",
+          "titleStatus": "FILENAME_INFERRED_NOT_VERIFIED",
+          "archive": "2.zip",
+          "sourceFile": "Word/V15-14_word_word.mp3",
+          "relativeTarget": "assets/audio/listen/heavy-moose/word/15.mp3",
+          "sha256": "b27866f8525c21a57f158cb41f5de46a05d906071dee51938cdeae41e3a8dad4",
+          "bytes": 19179250,
+          "reviewFlags": [
+            "OFFICIAL_TITLE_UNVERIFIED"
+          ]
+        }
+      ]
+    }
+  ]
+}
