@@ -111,7 +111,7 @@ async function planImport(source){
     const previous=pins.get(t.relativeTarget);
     if(previous.sha256!==t.sha256||previous.bytes!==t.bytes)throw Error('Existing media pin disagrees: '+id);
    }else pins.set(t.relativeTarget,{path:t.relativeTarget,bytes:t.bytes,sha256:t.sha256});
-   const review=t.reviewFlags.length>0?'provisional':['PUBLISHED_SOURCE_VERIFIED','PUBLISHED_DURATION_VERIFIED'].includes(t.titleStatus)?'published':'provisional';
+   const review=t.reviewFlags.length>0?'provisional':['PUBLISHED_SOURCE_VERIFIED','PUBLISHED_DURATION_VERIFIED','OWNER_CONFIRMED'].includes(t.titleStatus)?'published':'provisional';
    if(review==='provisional')warnings.push({id,reason:t.reviewFlags});
    resolved.push({id,albumId:album.id,artistId:'heavy-moose',title:t.title,src:'./'+t.relativeTarget,
     downloadAllowed:false,metadataStatus:review});
@@ -147,7 +147,12 @@ async function applyImport(plan){
    current.tracks=album.tracks.map(t=>album.id+'-'+String(t.number).padStart(2,'0'));
   }
   const ids=new Set(plan.catalog.tracks.map(t=>t.id));
-  for(const entry of plan.resolved){if(!ids.has(entry.id)){plan.catalog.tracks.push(entry);ids.add(entry.id);}}
+  for(const entry of plan.resolved){
+   if(!ids.has(entry.id)){plan.catalog.tracks.push(entry);ids.add(entry.id);continue;}
+   // Same id and same pinned media: refresh display metadata (title/status) from the approval manifest.
+   const existing=plan.catalog.tracks.find(t=>t.id===entry.id);
+   if(existing.src===entry.src){existing.title=entry.title;existing.metadataStatus=entry.metadataStatus;}
+  }
   const tmpCatalog=catalogFile+'.tmp',tmpPins=pinsFile+'.tmp';
   await fsp.writeFile(tmpCatalog,JSON.stringify(plan.catalog,null,2)+'\n');
   await fsp.writeFile(tmpPins,JSON.stringify(plan.pins,null,2)+'\n');

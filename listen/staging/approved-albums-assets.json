@@ -8,7 +8,7 @@
     "1.zip",
     "2.zip"
   ],
-  "notes": "User-supplied approved audio. Word titles resolved from the published Apple Music track list by approved position (duration-verified where lengths are distinctive; identical 7:59 lengths remain flagged). Argh 1 & 12 evidence indicates the two source files sit in each other's published positions; left unchanged pending owner review. Never commit MP3s.",
+  "notes": "User-supplied approved audio. Word titles owner-confirmed 2026-11-30 from the Amazon Music track list (by track number). Argh 1 and 12: titles swapped to match the audio per owner decision 2026-11-30; audio positions unchanged. Never commit MP3s.",
   "albums": [
     {
       "id": "double-t-moose",
@@ -213,17 +213,14 @@
       "tracks": [
         {
           "number": 1,
-          "title": "Cards",
-          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "title": "Cards (Indeed)",
+          "titleStatus": "OWNER_CONFIRMED",
           "archive": "1.zip",
           "sourceFile": "Argh/01 - Cards.mp3",
           "relativeTarget": "assets/audio/listen/heavy-moose/argh/01.mp3",
           "sha256": "d367189d0a6dd1f207470fe8e29eb8c023f90b13c5935e464e099551c822f77f",
           "bytes": 2768316,
-          "reviewFlags": [
-            "POSSIBLE_TRACK_01_12_AUDIO_SWAP_REVIEW_REQUIRED",
-            "DURATION_DIFF_OVER_3_SECONDS"
-          ],
+          "reviewFlags": [],
           "identityEvidence": {
             "sourceSeconds": 115.8,
             "published": {
@@ -236,7 +233,11 @@
                 "seconds": 115.96
               }
             },
-            "finding": "Source file duration matches the OTHER published position (every other Argh file is 0.15-0.17 s shorter than published); both files carry ID3 title \"cardsssss\". Audio left at the approved source position pending owner decision."
+            "finding": "Source file duration matches the OTHER published position (every other Argh file is 0.15-0.17 s shorter than published); both files carry ID3 title \"cardsssss\". Audio left at the approved source position pending owner decision.",
+            "ownerDecision": {
+              "date": "2026-11-30",
+              "decision": "Titles swapped to match audio by duration; audio files stay at their approved source positions (owner decision t9u)."
+            }
           }
         },
         {
@@ -351,17 +352,14 @@
         },
         {
           "number": 12,
-          "title": "Cards (Indeed)",
-          "titleStatus": "PUBLISHED_SOURCE_VERIFIED",
+          "title": "Cards",
+          "titleStatus": "OWNER_CONFIRMED",
           "archive": "1.zip",
           "sourceFile": "Argh/12 cardsssss.mp3",
           "relativeTarget": "assets/audio/listen/heavy-moose/argh/12.mp3",
           "sha256": "57af366dd0872357f8400775c41cd36be45f0ebc4aa5cacffe36d13fab4b6726",
           "bytes": 2677958,
-          "reviewFlags": [
-            "POSSIBLE_TRACK_01_12_AUDIO_SWAP_REVIEW_REQUIRED",
-            "DURATION_DIFF_OVER_3_SECONDS"
-          ],
+          "reviewFlags": [],
           "identityEvidence": {
             "sourceSeconds": 111.07,
             "published": {
@@ -374,7 +372,11 @@
                 "seconds": 115.96
               }
             },
-            "finding": "Source file duration matches the OTHER published position (every other Argh file is 0.15-0.17 s shorter than published); both files carry ID3 title \"cardsssss\". Audio left at the approved source position pending owner decision."
+            "finding": "Source file duration matches the OTHER published position (every other Argh file is 0.15-0.17 s shorter than published); both files carry ID3 title \"cardsssss\". Audio left at the approved source position pending owner decision.",
+            "ownerDecision": {
+              "date": "2026-11-30",
+              "decision": "Titles swapped to match audio by duration; audio files stay at their approved source positions (owner decision t9u)."
+            }
           }
         },
         {
@@ -1069,15 +1071,13 @@
         {
           "number": 1,
           "title": "Word (Hi)",
-          "titleStatus": "PUBLISHED_POSITION_ONLY",
+          "titleStatus": "OWNER_CONFIRMED",
           "archive": "2.zip",
           "sourceFile": "Word/V01-13_word_word_Title.mp3",
           "relativeTarget": "assets/audio/listen/heavy-moose/word/01.mp3",
           "sha256": "3f759d5957dcd0f9e92cc0338ba3208bcf474d979ebf96d0cfe4d223865d4069",
           "bytes": 19179250,
-          "reviewFlags": [
-            "DURATION_NOT_DISTINCTIVE_POSITION_ONLY_TITLE"
-          ],
+          "reviewFlags": [],
           "workingTitle": "Word (Title)",
           "titleEvidence": {
             "source": "Apple Music album 6779770887 (iTunes lookup API, 2026-11-30)",
@@ -1091,13 +1091,20 @@
               10,
               11,
               15
-            ]
-          }
+            ],
+            "ownerConfirmation": {
+              "date": "2026-11-30",
+              "source": "Owner-supplied Amazon Music track list screenshot (owner decision t9u)",
+              "trackNumber": 1,
+              "shownLength": "7:59"
+            }
+          },
+          "appleMusicTitle": "Word (Hi)"
         },
         {
           "number": 2,
           "title": "Flipcupyawhat",
-          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "titleStatus": "OWNER_CONFIRMED",
           "archive": "2.zip",
           "sourceFile": "Word/V02-09_flipcupyawhat_Flipcupyawhat.mp3",
           "relativeTarget": "assets/audio/listen/heavy-moose/word/02.mp3",
@@ -1112,13 +1119,20 @@
             "sourceSeconds": 293.51,
             "publishedTracksWithinPoint1s": [
               2
-            ]
-          }
+            ],
+            "ownerConfirmation": {
+              "date": "2026-11-30",
+              "source": "Owner-supplied Amazon Music track list screenshot (owner decision t9u)",
+              "trackNumber": 2,
+              "shownLength": "4:54"
+            }
+          },
+          "appleMusicTitle": "Flipcupyawhat"
         },
         {
           "number": 3,
           "title": "You Said What?",
-          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "titleStatus": "OWNER_CONFIRMED",
           "archive": "2.zip",
           "sourceFile": "Word/V03-06_dance-yo_Dance_yo_pants.mp3",
           "relativeTarget": "assets/audio/listen/heavy-moose/word/03.mp3",
@@ -1133,13 +1147,20 @@
             "sourceSeconds": 289.96,
             "publishedTracksWithinPoint1s": [
               3
-            ]
-          }
+            ],
+            "ownerConfirmation": {
+              "date": "2026-11-30",
+              "source": "Owner-supplied Amazon Music track list screenshot (owner decision t9u)",
+              "trackNumber": 3,
+              "shownLength": "4:50"
+            }
+          },
+          "appleMusicTitle": "You Said What?"
         },
         {
           "number": 4,
-          "title": "Ray Iota (feat. DJ Shariff)",
-          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "title": "Ray Iota",
+          "titleStatus": "OWNER_CONFIRMED",
           "archive": "2.zip",
           "sourceFile": "Word/V04-01_baby-yoda-fast_Baby_Yoda_fast_1.mp3",
           "relativeTarget": "assets/audio/listen/heavy-moose/word/04.mp3",
@@ -1154,21 +1175,31 @@
             "sourceSeconds": 284.6,
             "publishedTracksWithinPoint1s": [
               4
-            ]
+            ],
+            "ownerConfirmation": {
+              "date": "2026-11-30",
+              "source": "Owner-supplied Amazon Music track list screenshot (owner decision t9u)",
+              "trackNumber": 4,
+              "shownLength": "4:45"
+            }
+          },
+          "appleMusicTitle": "Ray Iota (feat. DJ Shariff)",
+          "featuredArtist": {
+            "artistId": "dj-shariff",
+            "name": "DJ Shariff",
+            "credit": "Heavy Moose feat. DJ Shariff"
           }
         },
         {
           "number": 5,
           "title": "Word (Almost Forgot)",
-          "titleStatus": "PUBLISHED_POSITION_ONLY",
+          "titleStatus": "OWNER_CONFIRMED",
           "archive": "2.zip",
           "sourceFile": "Word/V05-12_word_word_1.mp3",
           "relativeTarget": "assets/audio/listen/heavy-moose/word/05.mp3",
           "sha256": "db157198d980504d4f716d3b3d0471e1c0fe790d58d21dcb60b19a43112230bc",
           "bytes": 19179250,
-          "reviewFlags": [
-            "DURATION_NOT_DISTINCTIVE_POSITION_ONLY_TITLE"
-          ],
+          "reviewFlags": [],
           "workingTitle": "Word",
           "titleEvidence": {
             "source": "Apple Music album 6779770887 (iTunes lookup API, 2026-11-30)",
@@ -1182,21 +1213,26 @@
               10,
               11,
               15
-            ]
-          }
+            ],
+            "ownerConfirmation": {
+              "date": "2026-11-30",
+              "source": "Owner-supplied Amazon Music track list screenshot (owner decision t9u)",
+              "trackNumber": 5,
+              "shownLength": "7:59"
+            }
+          },
+          "appleMusicTitle": "Word (Almost Forgot)"
         },
         {
           "number": 6,
           "title": "Your Fluff Can Strut",
-          "titleStatus": "PUBLISHED_POSITION_ONLY",
+          "titleStatus": "OWNER_CONFIRMED",
           "archive": "2.zip",
           "sourceFile": "Word/V06-02_bf_BF_1.mp3",
           "relativeTarget": "assets/audio/listen/heavy-moose/word/06.mp3",
           "sha256": "e552368bf8a8a96857744fe8f94641cb96ad7b833136292f9e0531d486fa244e",
           "bytes": 19179250,
-          "reviewFlags": [
-            "DURATION_NOT_DISTINCTIVE_POSITION_ONLY_TITLE"
-          ],
+          "reviewFlags": [],
           "workingTitle": "BF",
           "titleEvidence": {
             "source": "Apple Music album 6779770887 (iTunes lookup API, 2026-11-30)",
@@ -1210,13 +1246,20 @@
               10,
               11,
               15
-            ]
-          }
+            ],
+            "ownerConfirmation": {
+              "date": "2026-11-30",
+              "source": "Owner-supplied Amazon Music track list screenshot (owner decision t9u)",
+              "trackNumber": 6,
+              "shownLength": "7:59"
+            }
+          },
+          "appleMusicTitle": "Your Fluff Can Strut"
         },
         {
           "number": 7,
           "title": "Whose Dog is That? (Boots Boots Boots)",
-          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "titleStatus": "OWNER_CONFIRMED",
           "archive": "2.zip",
           "sourceFile": "Word/V07_eh_eh__1_TAIL-TREATED.mp3",
           "relativeTarget": "assets/audio/listen/heavy-moose/word/07.mp3",
@@ -1231,13 +1274,20 @@
             "sourceSeconds": 481.44,
             "publishedTracksWithinPoint1s": [
               7
-            ]
-          }
+            ],
+            "ownerConfirmation": {
+              "date": "2026-11-30",
+              "source": "Owner-supplied Amazon Music track list screenshot (owner decision t9u)",
+              "trackNumber": 7,
+              "shownLength": "8:01"
+            }
+          },
+          "appleMusicTitle": "Whose Dog is That? (Boots Boots Boots)"
         },
         {
           "number": 8,
           "title": "SkipSlap Yo Hat",
-          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "titleStatus": "OWNER_CONFIRMED",
           "archive": "2.zip",
           "sourceFile": "Word/V08-03_bf_BF.mp3",
           "relativeTarget": "assets/audio/listen/heavy-moose/word/08.mp3",
@@ -1252,13 +1302,20 @@
             "sourceSeconds": 303.15,
             "publishedTracksWithinPoint1s": [
               8
-            ]
-          }
+            ],
+            "ownerConfirmation": {
+              "date": "2026-11-30",
+              "source": "Owner-supplied Amazon Music track list screenshot (owner decision t9u)",
+              "trackNumber": 8,
+              "shownLength": "5:03"
+            }
+          },
+          "appleMusicTitle": "SkipSlap Yo Hat"
         },
         {
           "number": 9,
           "title": "Run it",
-          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "titleStatus": "OWNER_CONFIRMED",
           "archive": "2.zip",
           "sourceFile": "Word/V09-05_dance-yo_Dance_yo_huher.mp3",
           "relativeTarget": "assets/audio/listen/heavy-moose/word/09.mp3",
@@ -1273,21 +1330,26 @@
             "sourceSeconds": 312.03,
             "publishedTracksWithinPoint1s": [
               9
-            ]
-          }
+            ],
+            "ownerConfirmation": {
+              "date": "2026-11-30",
+              "source": "Owner-supplied Amazon Music track list screenshot (owner decision t9u)",
+              "trackNumber": 9,
+              "shownLength": "5:12"
+            }
+          },
+          "appleMusicTitle": "Run it"
         },
         {
           "number": 10,
           "title": "Word (Oh, yeah)",
-          "titleStatus": "PUBLISHED_POSITION_ONLY",
+          "titleStatus": "OWNER_CONFIRMED",
           "archive": "2.zip",
           "sourceFile": "Word/V10-15_word_word2.mp3",
           "relativeTarget": "assets/audio/listen/heavy-moose/word/10.mp3",
           "sha256": "aab3fd84707d6c661f8c7f60b7424ae564985ed3493c1cf90a80d214450a3827",
           "bytes": 19179250,
-          "reviewFlags": [
-            "DURATION_NOT_DISTINCTIVE_POSITION_ONLY_TITLE"
-          ],
+          "reviewFlags": [],
           "workingTitle": "Word",
           "titleEvidence": {
             "source": "Apple Music album 6779770887 (iTunes lookup API, 2026-11-30)",
@@ -1301,21 +1363,26 @@
               10,
               11,
               15
-            ]
-          }
+            ],
+            "ownerConfirmation": {
+              "date": "2026-11-30",
+              "source": "Owner-supplied Amazon Music track list screenshot (owner decision t9u)",
+              "trackNumber": 10,
+              "shownLength": "7:59"
+            }
+          },
+          "appleMusicTitle": "Word (Oh, yeah)"
         },
         {
           "number": 11,
           "title": "Yikes",
-          "titleStatus": "PUBLISHED_POSITION_ONLY",
+          "titleStatus": "OWNER_CONFIRMED",
           "archive": "2.zip",
           "sourceFile": "Word/V11-04_bf_BFstew.mp3",
           "relativeTarget": "assets/audio/listen/heavy-moose/word/11.mp3",
           "sha256": "324ad6cf5ea6fa0336c9bfa720a85cd82e3fc12cbd14d419ba7c18d3909476e8",
           "bytes": 19179250,
-          "reviewFlags": [
-            "DURATION_NOT_DISTINCTIVE_POSITION_ONLY_TITLE"
-          ],
+          "reviewFlags": [],
           "workingTitle": "BF",
           "titleEvidence": {
             "source": "Apple Music album 6779770887 (iTunes lookup API, 2026-11-30)",
@@ -1329,13 +1396,20 @@
               10,
               11,
               15
-            ]
-          }
+            ],
+            "ownerConfirmation": {
+              "date": "2026-11-30",
+              "source": "Owner-supplied Amazon Music track list screenshot (owner decision t9u)",
+              "trackNumber": 11,
+              "shownLength": "7:59"
+            }
+          },
+          "appleMusicTitle": "Yikes"
         },
         {
           "number": 12,
           "title": "Whose Dog is That? (Boots w/the Fluff)",
-          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "titleStatus": "OWNER_CONFIRMED",
           "archive": "2.zip",
           "sourceFile": "Word/V12-08_eh_eh_.mp3",
           "relativeTarget": "assets/audio/listen/heavy-moose/word/12.mp3",
@@ -1350,13 +1424,20 @@
             "sourceSeconds": 293.36,
             "publishedTracksWithinPoint1s": [
               12
-            ]
-          }
+            ],
+            "ownerConfirmation": {
+              "date": "2026-11-30",
+              "source": "Owner-supplied Amazon Music track list screenshot (owner decision t9u)",
+              "trackNumber": 12,
+              "shownLength": "4:53"
+            }
+          },
+          "appleMusicTitle": "Whose Dog is That? (Boots w/the Fluff)"
         },
         {
           "number": 13,
           "title": "Ray Iota (mmhmm)",
-          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "titleStatus": "OWNER_CONFIRMED",
           "archive": "2.zip",
           "sourceFile": "Word/V13-10_baby-yoda-fast_Heavy_Moose_ft._DJ_Shariff_-_Baby_Yoda_fast.mp3",
           "relativeTarget": "assets/audio/listen/heavy-moose/word/13.mp3",
@@ -1371,13 +1452,20 @@
             "sourceSeconds": 281.31,
             "publishedTracksWithinPoint1s": [
               13
-            ]
-          }
+            ],
+            "ownerConfirmation": {
+              "date": "2026-11-30",
+              "source": "Owner-supplied Amazon Music track list screenshot (owner decision t9u)",
+              "trackNumber": 13,
+              "shownLength": "4:41"
+            }
+          },
+          "appleMusicTitle": "Ray Iota (mmhmm)"
         },
         {
           "number": 14,
           "title": "Not Kevin Bacon",
-          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "titleStatus": "OWNER_CONFIRMED",
           "archive": "2.zip",
           "sourceFile": "Word/V14-11_kevin-bacon-steve_Kevin_Bacon_Steve.mp3",
           "relativeTarget": "assets/audio/listen/heavy-moose/word/14.mp3",
@@ -1392,21 +1480,26 @@
             "sourceSeconds": 199.55,
             "publishedTracksWithinPoint1s": [
               14
-            ]
-          }
+            ],
+            "ownerConfirmation": {
+              "date": "2026-11-30",
+              "source": "Owner-supplied Amazon Music track list screenshot (owner decision t9u)",
+              "trackNumber": 14,
+              "shownLength": "3:20"
+            }
+          },
+          "appleMusicTitle": "Not Kevin Bacon"
         },
         {
           "number": 15,
           "title": "Word (oh)",
-          "titleStatus": "PUBLISHED_POSITION_ONLY",
+          "titleStatus": "OWNER_CONFIRMED",
           "archive": "2.zip",
           "sourceFile": "Word/V15-14_word_word.mp3",
           "relativeTarget": "assets/audio/listen/heavy-moose/word/15.mp3",
           "sha256": "b27866f8525c21a57f158cb41f5de46a05d906071dee51938cdeae41e3a8dad4",
           "bytes": 19179250,
-          "reviewFlags": [
-            "DURATION_NOT_DISTINCTIVE_POSITION_ONLY_TITLE"
-          ],
+          "reviewFlags": [],
           "workingTitle": "Word",
           "titleEvidence": {
             "source": "Apple Music album 6779770887 (iTunes lookup API, 2026-11-30)",
@@ -1420,8 +1513,15 @@
               10,
               11,
               15
-            ]
-          }
+            ],
+            "ownerConfirmation": {
+              "date": "2026-11-30",
+              "source": "Owner-supplied Amazon Music track list screenshot (owner decision t9u)",
+              "trackNumber": 15,
+              "shownLength": "7:59"
+            }
+          },
+          "appleMusicTitle": "Word (oh)"
         }
       ]
     }
