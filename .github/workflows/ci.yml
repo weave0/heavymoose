@@ -26,5 +26,10 @@ jobs:
             - name: Lint HTML
               run: npm run lint:html
 
+            - name: Validate YouTube catalog
+              run: |
+                  node --check shared/youtube-library.js
+                  node --test scripts/test-youtube-library.cjs
+
             - name: Check cache-bust is current
               run: node scripts/update-cache-bust.js
