@@ -1,1 +1,42 @@
-{"id":"./","name":"Good Flippin Vibes — The Listening Room","short_name":"Listening Room","start_url":"./","scope":"./","display":"standalone","background_color":"#111414","theme_color":"#111414","icons":[{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"},{"src":"./assets/favicon/apple-touch-icon.png","sizes":"180x180","type":"image/png","purpose":"any"}]}
+{
+  "id": "./",
+  "name": "Heavy Moose — The Listening Room",
+  "short_name": "Heavy Moose",
+  "description": "The Good Flippin Vibes listening room: free original albums, saved favorites, personal playlists and nonstop music. No account required.",
+  "lang": "en",
+  "start_url": "./#discover",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#111414",
+  "theme_color": "#111414",
+  "categories": [
+    "music",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/favicon/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
