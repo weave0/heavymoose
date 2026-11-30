@@ -1,0 +1,187 @@
+{
+  "version": 1,
+  "status": "metadata-only; NOT imported or deployed",
+  "created": "2026-11-30",
+  "artistId": "heavy-moose",
+  "downloadAllowed": false,
+  "sourcePolicy": "Published Amazon Music tracklists where accessible, original approved archive order, no audio uploaded to GitHub",
+  "summary": {
+    "albums": 7,
+    "mp3s": 103,
+    "officialTitlesVerified": 88,
+    "unverifiedTitles": 15,
+    "requiresAudioIdentityReview": [
+      "argh:1",
+      "argh:12"
+    ]
+  },
+  "albums": [
+    {
+      "id": "double-t-moose",
+      "archive": "1.zip",
+      "folder": "Double T Moose",
+      "source": "https://music.amazon.co.uk/tracks/B0HG6X9LW1",
+      "titles": [
+        "Wiggle Pit It",
+        "Sally (Uno Time)",
+        "Jelly (Neon Jellyfish)",
+        "Flippin Boss (Uno Time)",
+        "Favorite A",
+        "Stuff & Things (Uno Time)",
+        "Bein You",
+        "Fillitin (Uno Time)",
+        "Close Enough",
+        "'Merican Flip",
+        "Fuzzy Bear",
+        "Dang Son",
+        "Boss (Fo Yo Mind)",
+        "Moose Rock (Heavy)",
+        "Sally (Fo Yo Mind)",
+        "Stuff & Things (Fo Yo Mind)",
+        "Fillitin (Fo Yo Mind)"
+      ]
+    },
+    {
+      "id": "argh",
+      "archive": "1.zip",
+      "folder": "Argh",
+      "source": "https://music.amazon.co.uk/albums/B0H98J7C9V",
+      "titles": [
+        "Cards",
+        "High Noon Below Deck",
+        "Pirate Booty",
+        "Imma Pirate",
+        "Pirate Babysitter's Club",
+        "True Story",
+        "Black Salt",
+        "Scurvy Ways",
+        "Cowperson",
+        "Owl Time",
+        "Chill Song",
+        "Cards (Indeed)",
+        "Too Heavy"
+      ],
+      "reviewTrackNumbers": [
+        1,
+        12
+      ],
+      "reviewNote": "Source track 1 is ~1:56 whereas the published track 1 is 1:51, and source track 12 is ~1:51 whereas published track 12 is 1:56. Verify if their audio was swapped before publishing."
+    },
+    {
+      "id": "dark-cloud-circuit",
+      "archive": "1.zip",
+      "folder": "Dark Cloud Circuit",
+      "source": "https://music.amazon.com/albums/B0H5JCYCFR",
+      "titles": [
+        "Ignition Under Purple Cloud",
+        "Neon Tusk Run",
+        "Chrome Jass Chamber",
+        "Black Glass Surf",
+        "Orbital Jass Furnace",
+        "Rusty Halo Deez Step",
+        "Deep Cloud Drifty",
+        "Spherical Engine Garden",
+        "Rainbow Pulsar",
+        "Mars Backflash",
+        "Lounge Souldron Collider",
+        "Uranus Return Cloud"
+      ]
+    },
+    {
+      "id": "december-in-july",
+      "archive": "1.zip",
+      "folder": "December in July",
+      "source": "https://music.amazon.ca/tracks/B0HJPMJR5R",
+      "titles": [
+        "Right it",
+        "Biggle Bop",
+        "Back In The Day",
+        "Git",
+        "Member",
+        "Honer Champ",
+        "Accepted",
+        "Ballroom",
+        "Tell 'em",
+        "Cloud"
+      ]
+    },
+    {
+      "id": "nebulous-breakfast",
+      "archive": "2.zip",
+      "folder": "Nebulous Breakfast",
+      "source": "https://music.amazon.ca/tracks/B0H8KX4CZR",
+      "titles": [
+        "Stardust Flapjack",
+        "Comet Toast",
+        "Moose Fruit Salad",
+        "Nova Grits",
+        "Orbit Waffle",
+        "Quasar Hash",
+        "Eclipse Jam",
+        "Meteor Oats",
+        "Nebul-yogurt",
+        "Solsticicle Cereal",
+        "Chaos Gravy",
+        "Saturn Scramble",
+        "Space Waffle Seconds",
+        "Moon Biscuit",
+        "Aurora Syrup"
+      ]
+    },
+    {
+      "id": "word",
+      "archive": "2.zip",
+      "folder": "Word",
+      "source": null,
+      "albumLink": "https://music.amazon.com/albums/B0H4L6M4HW",
+      "appleLink": "https://music.apple.com/us/album/word/6779770887",
+      "titles": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "reviewNote": "The source files are arranged V01 to V15, but public track titles and mapping were not reliably retrievable. Preserve numbered filenames and require authoritative title review."
+    },
+    {
+      "id": "yippee-ki-yay",
+      "archive": "2.zip",
+      "folder": "Yippee Ki Yay",
+      "source": "https://music.amazon.com.br/tracks/B0HCBN9KGT",
+      "titles": [
+        "Hello (Moon)",
+        "Yippee",
+        "MF Dream",
+        "Dance (Or Don't)",
+        "Do It Live (Kinda Care)",
+        "Good On Tuna",
+        "Oven Swang",
+        "Reasons Disappear",
+        "Walkin Trip",
+        "Borrowed Nothin'",
+        "Yes",
+        "Yippee (Rock)",
+        "Displace Yo Face",
+        "Moose Swang",
+        "Sneaky Sneaks",
+        "Meh",
+        "Que Tal (Sun)",
+        "Spankin Nuggets",
+        "I Got Soul (I Think)",
+        "MF Dream (w/cheese)",
+        "Yippee (Spooky)"
+      ]
+    }
+  ]
+}
