@@ -11,6 +11,8 @@ const catalog=JSON.parse(fs.readFileSync(path.join(root,'listen/catalog.json'),'
 const pins=JSON.parse(fs.readFileSync(path.join(root,'listen/media-assets.json'),'utf8'));
 const approved=JSON.parse(fs.readFileSync(path.join(root,'listen/staging/approved-albums-assets.json'),'utf8'));
 const requireApproved=process.argv.includes('--require-approved');
+const argValue=n=>{const i=process.argv.indexOf(n);return i>0?Number(process.argv[i+1]):null;};
+const expectTracks=argValue('--expect-tracks'),expectPins=argValue('--expect-pins');
 const limit=25*1024*1024;
 function verifyFile(p){
  if(typeof p!=='string'||!p.startsWith('./assets/'))throw Error('Unsafe asset URL: '+p);
@@ -115,6 +117,8 @@ function main(){
  fs.writeFileSync(manifestOut,JSON.stringify({releaseId,generated:new Date().toISOString(),tracks:catalog.tracks.length,audio,files:published},null,1)+'\n');
  console.log('VERIFIED: '+published.length+' published files (limit 20,000), each under 25 MiB; '+audio.length+' catalog audio files byte-identical to source; '+audio.filter(a=>a.pinned).length+' match approval pins.');
  console.log('Release manifest (not deployed): '+path.relative(root,manifestOut)+' releaseId '+releaseId.slice(0,16));
+ if(expectTracks!==null&&catalog.tracks.length!==expectTracks)throw Error('Expected exactly '+expectTracks+' playable songs, found '+catalog.tracks.length);
+ if(expectPins!==null&&pins.length!==expectPins)throw Error('Expected exactly '+expectPins+' checksum pins, found '+pins.length);
  console.log('VERIFIED: '+catalog.tracks.length+' playable songs in '+catalog.albums.length+' release entries.');
  console.log('VERIFIED: '+pins.length+' checksum-pinned media files; '+(totalAudio/1024**2).toFixed(1)+' MiB catalog audio.');
  console.log('VERIFIED: PWA icons, offline app shell, audio range/no-cache guard and download restrictions.');

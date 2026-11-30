@@ -55,7 +55,7 @@ try {
   Run-Step 'Test the listening controls, artwork, queue, no-login storage and source importer' 'node' @('--test','scripts/test-listen.mjs')
   Run-Step 'Validate application syntax' 'node' @('--check','listen/app.js')
   Run-Step 'Build isolated static Listening Room' 'node' @('scripts/build-listen.cjs')
-  Run-Step 'Require all 128+ playable files, correct app icons and every media checksum' 'node' @('scripts/verify-listen-release.cjs','--require-approved')
+  Run-Step "Require exactly $ExpectTracks playable files, correct app icons and every media checksum" 'node' @('scripts/verify-listen-release.cjs','--require-approved','--expect-tracks',"$ExpectTracks")
   if (-not ($Preview -or $Publish)) {
     Write-Host ''
     Write-Host 'Verified release created in dist/listen. Nothing published.' -ForegroundColor Green
@@ -79,7 +79,7 @@ try {
     Run-Step "Verify every file and MP3 on $previewUrl" 'node' @('scripts/verify-listen-deployment.cjs','--base',$previewUrl,'--expect-tracks',"$ExpectTracks",'--waive-pages-dev-range-200','--out',(Join-Path $evidence 'preview-verification.json'))
     Write-Host ''
     Write-Host "PREVIEW VERIFIED: $previewUrl (release $releaseId)" -ForegroundColor Green
-    Write-Host 'Next: run node scripts/e2e-listen.mjs --base <preview> --expect-tracks 128, then rerun with -Publish.'
+    Write-Host 'Next: run node scripts/e2e-listen.mjs --base <preview> --expect-tracks $ExpectTracks, then rerun with -Publish.'
     return
   }
   # -Publish: the identical build must already have passed the HTTPS preview gate.
