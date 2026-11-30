@@ -328,3 +328,35 @@ test('whole-library listening is configured for repeat-all after one no-repeat c
   assert(app.includes("t.metadataStatus==='provisional'"));
   assert(app.includes('Nonstop Shuffle All:'));
 });
+
+
+test('batch 3 staging accepts only reviewed full albums and preserves the baseline',()=>{
+  const {validatePlan}=require('./prepare-approved-batch3.cjs');
+  const read=name=>JSON.parse(fs.readFileSync(path.join(root,'listen',name),'utf8'));
+  const source=read('staging/approved-batch3-audit.json'), release=read('staging/approved-batch3-release.json'), pins=read('media-assets.json');
+  assert.equal(source.albums.reduce((n,a)=>n+a.tracks.length,0),50);
+  assert.equal(new Set(source.albums.flatMap(a=>a.tracks.map(t=>t.sha256))).size,49);
+  const pas=source.albums.find(a=>a.id==='pas-de-l-art');
+  assert.equal(pas.tracks[3].sha256,pas.tracks[4].sha256);
+  const before=JSON.stringify([catalog,pins]);
+  const p=validatePlan(source,release,catalog,pins,['fwomp']);
+  assert.equal(p.tracks.length,11);
+  assert.equal(JSON.stringify([catalog,pins]),before);
+  assert.throws(()=>validatePlan(source,release,catalog,pins,['unknown-album']),/held/);
+  assert.throws(()=>validatePlan(source,release,catalog,pins,['fwomp','fwomp']),/repeated/);
+  const changed=structuredClone(release);
+  changed.albums.find(a=>a.id==='fwomp').tracks[0].title=null;
+  assert.throws(()=>validatePlan(source,changed,catalog,pins,['fwomp']),/Unresolved/);
+  const substitute=structuredClone(release);
+  substitute.albums.find(a=>a.id==='fwomp').tracks[0].sha256='f'.repeat(64);
+  assert.throws(()=>validatePlan(source,substitute,catalog,pins,['fwomp']),/documented owner approval/);
+  const duplicate=structuredClone(release),fw=duplicate.albums.find(a=>a.id==='fwomp');
+  fw.tracks[1].sha256=fw.tracks[0].sha256;
+  fw.tracks[1].bytes=fw.tracks[0].bytes;
+  fw.tracks[1].replacementApproval={approvedByOwner:true,evidence:'test fixture'};
+  // The duplicate must be rejected either by the pin-preservation gate or duplicate gate.
+  assert.throws(()=>validatePlan(source,duplicate,catalog,pins,['fwomp']),/Duplicate audio|Existing media pin|Existing track/);
+  const held=structuredClone(release);
+  held.albums=held.albums.filter(a=>a.id!=='pas-de-l-art');
+  assert.throws(()=>validatePlan(source,held,catalog,pins,['pas-de-l-art']),/held/);
+});
