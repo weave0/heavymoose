@@ -6,6 +6,8 @@ if(!out.startsWith(root+path.sep) || path.relative(root,out)!==path.join('dist',
 fs.rmSync(out,{recursive:true,force:true});
 fs.mkdirSync(out,{recursive:true});
 fs.cpSync(path.join(root,'listen'),out,{recursive:true});
+// Ingestion manifests contain original source filenames/hashes; keep them out of the public app bundle.
+fs.rmSync(path.join(out,'staging'),{recursive:true,force:true});
 const catalog = JSON.parse(fs.readFileSync(path.join(root,'listen/catalog.json'),'utf8'));
 const files = new Set(['assets/favicon/apple-touch-icon.png',...catalog.artists.map(a=>a.image),...catalog.albums.map(a=>a.cover),...catalog.tracks.map(t=>t.src)]);
 for(const url of files) {
