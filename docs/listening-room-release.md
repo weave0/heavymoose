@@ -1,5 +1,5 @@
 # Heavy Moose Listening Room — zero-cost launch playbook
-**Updated November 30, 2026. Current state: code is in draft PR #13, NOT deployed.**
+**Updated November 30, 2026 (release run). Current state: full 128-song bundle built and verified on WeaverASUS; NOT deployed — Wrangler sign-in on WeaverASUS has expired (see "Release run status").**
 
 The website already has a separate Cloudflare Pages project called \`heavymoose-listen\` and its verified custom domain \`https://listen.heavymoose.com\`. The main \`heavymoose\` Pages project and \`heavymoose.com\` homepage must never be modified by this release.
 
@@ -8,7 +8,7 @@ The website already has a separate Cloudflare Pages project called \`heavymoose-
 - Installable, standalone, dark mobile PWA with real 192/512px app icons, a visible **Get the app** control, and Android/iOS installation instructions.
 - One HTML5 audio player, enlarged full-screen mobile controls, media session artwork/transport, queue, favorites, recent, playlists, Shuffle Everything, repeat modes and nonstop Play All. Likes/playlists persist in the device's browser without a login. Export/import collection backup supports transferring saved selections to a new device.
 - The existing manifest includes 38 catalog releases and 25 playable recordings. The user supplied two approved archives (1.zip and 2.zip): **103 additional MP3s across seven existing albums**, 898,125,610 source bytes (856.5 MiB), no exact SHA duplicates, all audio files decoded without errors in the original audit.
-- Six approved releases have 88 titles matched to published track lists. The 15 tracks of **Word** use explicitly provisional names derived from filename metadata; the two **Argh** source files numbered 1 and 12 retain their approved source positions and display a review flag instead of silently exchanging audio. All new recordings are listening-only with download/offline permission false.
+- Six approved releases have 88 titles matched to published track lists. **Word** titles now come from the published Apple Music track list (album 6779770887) by approved position: 9 positions are confirmed by distinctive durations (source within 0.05 s of published); positions 1, 5, 6, 10, 11 and 15 are all 7:59 recordings, so their titles rest on position only and keep the "working title" flag. The two **Argh** source files numbered 1 and 12 keep their approved source positions and review flag: their durations match each other's published positions (source 01 = 115.80 s ≈ published #12 "Cards (Indeed)" 115.96 s; source 12 = 111.07 s ≈ published #1 "Cards" 111.24 s), which needs an owner decision rather than a silent swap. All new recordings are listening-only with download/offline permission false.
 - All 103 expected MP3 byte lengths and SHA-256 hashes are pinned in \`listen/staging/approved-albums-assets.json\`. The repo does NOT store MP3s. All required new files are smaller than Pages' 25 MiB per-asset limit.
 - A local copy/ingestion test against the actual 103 recordings succeeded with 103 catalog entries and no source file modifications. Automated GitHub CI independently tests the importer using a synthetic source fixture.
 
@@ -34,21 +34,34 @@ Optional preview:
 
 Open \`http://127.0.0.1:3001\` to play songs on your PC. For phone testing on the same Wi-Fi, use a secure tunnel or a temporary HTTPS preview; do not assume an HTTP LAN host qualifies as installable PWA on another phone.
 
-**3. Publish only when the complete bundle is ready and you are signed into Cloudflare:**
+**3. Isolated HTTPS preview (never production), after `npx wrangler@4 login`:**
 
-    npx wrangler@4 login
+    powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\publish-approved-listening-room.ps1 -Preview
+
+Re-runs the whole preflight, deploys `dist/listen` to the `release-preview` branch of **heavymoose-listen** (`https://release-preview.heavymoose-listen.pages.dev`), then runs `scripts/verify-listen-deployment.cjs`: every published file must return 200 with the exact Content-Length, Content-Type and SHA-256 from `dist/listen-release-manifest.json`, and every MP3 must answer three byte-range probes (start, random middle, last 1 KiB) with 206, a correct Content-Range and identical bytes. Evidence: `dist/release-evidence/preview-verification.json`. Then run the browser gates against the preview:
+
+    npm i --no-save playwright-core
+    node scripts/e2e-listen.mjs --base https://release-preview.heavymoose-listen.pages.dev/ --expect-tracks 128 --chrome "C:\Program Files\Google\Chrome\Application\chrome.exe" --out dist/release-evidence/preview-e2e.json --shots dist/release-evidence/shots
+
+Gates: every MP3 decodes in Chrome, Shuffle everything plays, seek (HTTP 206), continuous play across a track end, next/previous, favorites survive reload, playlist create/add, collection export then import on a fresh profile, 412x915 touch layout without sideways scrolling, and Chrome's own PWA installability check (manifest, 192/512 icons, service worker control, no cached MP3s).
+
+**4. Production, only when the identical build passed step 3:**
+
     powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\publish-approved-listening-room.ps1 -Publish
 
-Wrangler uploads ONLY \`dist/listen\` to \`heavymoose-listen\`, on its production branch \`main\`. No \`heavymoose\` homepage deployment, DNS edit, paid API, separate database, app-store registration or source MP3 upload to public GitHub is involved.
+Refuses unless `preview-verification.json` has the same release id, zero problems and 128/128 MP3s. Records the current production deployment (`wrangler pages deployment list --project-name=heavymoose-listen --environment=production --json` → `dist/release-evidence/rollback-target.json`), deploys to branch `main` of **heavymoose-listen** only, then re-runs the per-file verifier on `https://listen.heavymoose.com` (`production-verification.json`).
 
-**4. Verify the public experience before declaring the release complete:**
+**Rollback:** Cloudflare dashboard → Workers & Pages → heavymoose-listen → Deployments → the recorded rollback deployment → ⋯ → *Rollback to this deployment* (free, instant). Equivalent API: `POST /accounts/{account_id}/pages/projects/heavymoose-listen/deployments/{deployment_id}/rollback`. Never touch the `heavymoose` project.
 
-- Open \`https://listen.heavymoose.com\` and inspect \`catalog.json\`: it should have **at least 128 playable songs** (the original 25 plus the 103 new ones).
-- Test audio byte ranges with \`curl -I\` and \`curl -H "Range: bytes=0-4095" -I\` for randomly chosen tracks from each new album, especially large 7:59 tracks, and verify playback and seeking over cellular.
-- On Android Chrome, select **Get the app**, follow the OS prompt or manual-install instructions and launch from the home screen. Confirm standalone title/icon, keyboard-free navigation, shuffle-all, favorites, saved playlists, queue restore, export/import JSON, and background/lock-screen media controls where browser support allows.
-- Use a Bluetooth headset or a parked car to validate playback start, pause, track-next, navigation interruption, Bluetooth disconnect/reconnect and recovery. A PWA **does not** provide a native Android Auto music-browser interface.
-- Confirm streaming works, playlists survive refresh and app restart, source masters did not change, and no restricted recordings expose download/offline controls.
-- If the domain fails, roll back in the **heavymoose-listen** Cloudflare Pages dashboard to the previous verified deployment. Do not touch the main homepage project.
+**5. Physical Android check:** follow [listening-room-android-qa.md](listening-room-android-qa.md) on the preview and again on production.
+
+## Release run status (November 30, 2026)
+
+- Source: 103/103 MP3s in `C:\Heavy Moose\Approved Album Tracks` match their pinned SHA-256 and byte length; durations probed read-only.
+- `-Prepare` on WeaverASUS (worktree `Z:\HeavyMoose.worktrees\listening-room-release`): 19/19 unit tests; 181 published files (≤ 25 MiB each, far under 20,000); 128/128 catalog MP3s byte-identical to source, 112/112 pins matched; release id `f25cee2298dd71a5…`.
+- Browser gates against the local range-capable preview with all 128 real recordings: 12/12 passed (128 decoded, 473 minutes).
+- Blocked: `wrangler whoami` → "Not logged in. Your auth token has expired and could not be refreshed". Steps 3–4 need `npx wrangler@4 login` on WeaverASUS. Production still serves the older 25-song build.
+- `listen/catalog.json` / `listen/media-assets.json` with 128 songs are generated in the worktree but deliberately not committed until production serves the new MP3s (CI hydrates pinned media from the live site).
 
 ## GitHub, production sync and future recovery
 
