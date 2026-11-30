@@ -41,6 +41,30 @@ The 12 Temper MP3s, 13 Floor Witness MP3s and `conus/missed-some-80s.mp3` in the
 
 `scripts/seed-listen-catalog.cjs` records the original migration logic. Do not rerun it after manual catalog edits or imports: it rebuilds the catalog from the original source and would omit later additions.
 
+## Approved albums, installable player and no-account backups (November 30, 2026)
+
+**New source of truth for the next import:** C:\Heavy Moose\Approved Album Tracks. This curated folder supersedes the broad E-drive library as the **preferred next source**, but the original E-drive audit remains available for future discovery. Albums inside the new folder may have varying subfolder structures, ID3 tags and missing release metadata. Never silently invent titles, artist credits, dates, release order or streaming rights. Reconcile with existing catalog IDs and, when required, verify release metadata from the artist's own release information or other authoritative sources. The artist's organized track order takes precedence over uncertain filename guesses.
+
+For a **read-only approved-album inventory**, use the Windows launcher:
+
+    scripts\run-approved-albums-audit.cmd
+
+It scans only:
+
+    C:\Heavy Moose\Approved Album Tracks
+
+and writes inventory/review documents outside the source, at:
+
+    C:\Heavy Moose\Approved Album Audit
+
+Send the resulting `summary.md`, `inventory.csv` and `album-suggestions.json` to continue reconciliation, or upload one or more of the approved album folders as ZIPs so the audio itself can be inspected and ingested. A Windows path supplied in chat does not grant this remote environment access to the Windows drive. The public GitHub repository must not contain raw audio masters or private inventory reports. The audit itself never imports or publishes recordings. Streams and optional downloads must be approved independently, even for an album stored in a folder named "Approved Album Tracks."
+
+The app now has a prominent **Get the app** control. When Chrome or a compatible browser offers a native PWA install prompt, the control opens it; otherwise, it opens concise Android/iOS/desktop instructions. Correct 192x192 and 512x512 PNG app icons have been added, and the standalone display/scope and stable start URL are preserved. No Android app store membership or fee is required. Native Android Auto browsing is **not** included.
+
+**Your collection** (`#library`) now provides **Export collection** and **Import backup**. Export creates a local JSON file containing catalog song IDs, liked songs, playlists, queue, recent history, the selected track and playback preferences, **not audio content or passwords**. Import validates the backup, discards unavailable song IDs and merges favorites and playlists without deleting the current collection. No login, cloud account or data synchronization service is introduced. Browser storage remains device/browser-local; users should export before clearing browser storage or changing phones. The shell is cached; copyrighted/restricted audio is **not cached**.
+
+**Deployment gate:** The upgraded app is in draft PR #13 and should not replace the live Cloudflare Pages `heavymoose-listen` project until the old and newly approved audio sources are correctly hydrated, checks pass, and the bundle is verified in a real Android browser. No changes to the primary Heavy Moose homepage or DNS are necessary.
+
 ## Bulk-source audit: existing Heavy Moose collection on E: (preferred)
 
 **Source library:** E:\art\MUSIC\Heavy Moose. The folder can contain album subfolders, original downloads, WAV/FLAC masters, MP3 reference masters, alternates, and other nested layouts. **Do not reorganize or rename it.** Existing audio masters are never modified by the audit.
