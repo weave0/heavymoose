@@ -107,7 +107,7 @@ test('mobile controls, explicit all-library actions and restricted audio safegua
   const sw=fs.readFileSync(path.join(root,'listen/sw.js'),'utf8');
   for(const value of ['id="full-player"','id="full-seek"','id="full-like"','id="save-dialog"','#playlists','#recent'])assert(html.includes(value),value);
   for(const value of ['data-shuffle-all','data-playlist-start','data-save-queue','setPositionState','seekbackward','seekforward','state.continuous'])assert(app.includes(value),value);
-  assert(css.includes('min-width:44px'));assert(sw.includes('gfv-room-shell-v4'));
+  assert(css.includes('min-width:44px'));assert(sw.includes('gfv-room-shell-v5'));
   assert(!/const SHELL=[^\n]*\.(mp3|wav|m4a)/.test(sw));
   assert(catalog.tracks.filter(t=>t.albumId==='80s-maybe-included').every(t=>t.downloadAllowed===false));
 });
