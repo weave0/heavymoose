@@ -1,8 +1,16 @@
 name: Deploy to Cloudflare Pages
 
+# Runs on human pushes/merges to main. Scheduled media refreshes deploy from
+# youtube-library-sync.yml, because pushes made with GITHUB_TOKEN do not start
+# other workflows. Both jobs share one concurrency group so deploys never overlap.
 on:
     push:
         branches: [ main ]
+    workflow_dispatch:
+
+concurrency:
+    group: heavymoose-pages-production
+    cancel-in-progress: false
 
 jobs:
     deploy:
@@ -11,15 +19,25 @@ jobs:
         permissions:
             contents: read
             deployments: write
+        env:
+            CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+            CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
         steps:
+            - name: Skip when Cloudflare credentials are not configured
+              if: ${{ env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == '' }}
+              run: echo "::notice::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID not configured; skipping automatic Pages deploy."
+
             - name: Checkout
+              if: ${{ env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' }}
               uses: actions/checkout@v4
 
             - name: Update cache bust
+              if: ${{ env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' }}
               run: node scripts/update-cache-bust.js
 
             - name: Publish to Cloudflare Pages
+              if: ${{ env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' }}
               uses: cloudflare/wrangler-action@v4
               with:
                   apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -28,5 +46,6 @@ jobs:
                   gitHubToken: ${{ secrets.GITHUB_TOKEN }}
 
             - name: Verify production markers
+              if: ${{ env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' }}
               shell: pwsh
               run: ./scripts/verify-production.ps1

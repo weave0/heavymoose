@@ -10,6 +10,7 @@ on:
             - "scripts/sync-youtube-library.js"
             - "scripts/sync-release-state.js"
             - "scripts/bake-catalog-html.js"
+            - "scripts/bake-video-html.js"
             - "shared/youtube-library.js"
             - "shared/youtube-library.css"
             - "shared/catalog-cards.css"
@@ -28,6 +29,8 @@ jobs:
     refresh:
         runs-on: ubuntu-latest
         name: Refresh releases and channel library
+        outputs:
+            changed: ${{ steps.commit.outputs.changed }}
         env:
             YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
 
@@ -52,6 +55,9 @@ jobs:
               if: ${{ env.YOUTUBE_API_KEY != '' }}
               run: npm run youtube:sync
 
+            - name: Bake video fallbacks into homepage and Videos page
+              run: node scripts/bake-video-html.js
+
             - name: Report missing YouTube API credential
               if: ${{ env.YOUTUBE_API_KEY == '' }}
               run: echo "YOUTUBE_API_KEY is not configured; release data refreshed but YouTube library remains last-known-good."
@@ -64,18 +70,79 @@ jobs:
                   node --check scripts/bake-catalog-html.js
                   node --check shared/youtube-library.js
                   node --check shared/heavy-moose-nav.js
+                  node --check scripts/bake-video-html.js
+                  node --test scripts/test-youtube-library.cjs
+                  node scripts/bake-video-html.js --check
                   git diff --check
 
             - name: Commit refreshed media state when changed
+              id: commit
               shell: bash
               run: |
-                  CHANGES="$(git status --porcelain -- assets/data/music-catalog.json assets/data/media-library.json assets/images/releases index.html music.html)"
+                  CHANGES="$(git status --porcelain -- assets/data/music-catalog.json assets/data/media-library.json assets/images/releases index.html music.html videos.html)"
                   if [ -z "$CHANGES" ]; then
                     echo "Heavy Moose media state is already current."
+                    echo "changed=false" >> "$GITHUB_OUTPUT"
                     exit 0
                   fi
                   git config user.name "heavy-moose-library-bot"
                   git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-                  git add assets/data/music-catalog.json assets/data/media-library.json assets/images/releases index.html music.html
+                  git add assets/data/music-catalog.json assets/data/media-library.json assets/images/releases index.html music.html videos.html
                   git commit -m "chore: refresh Heavy Moose media"
                   git push origin "HEAD:${GITHUB_REF_NAME}"
+                  echo "changed=true" >> "$GITHUB_OUTPUT"
+
+    # Pushes made with GITHUB_TOKEN do not trigger deploy.yml, so publish the
+    # refreshed snapshot here. Skips cleanly until CLOUDFLARE_API_TOKEN and
+    # CLOUDFLARE_ACCOUNT_ID repository secrets exist.
+    deploy:
+        needs: refresh
+        if: ${{ needs.refresh.outputs.changed == 'true' && github.ref == 'refs/heads/main' }}
+        runs-on: ubuntu-latest
+        name: Publish refreshed media to heavymoose.com
+        concurrency:
+            group: heavymoose-pages-production
+            cancel-in-progress: false
+        permissions:
+            contents: read
+            deployments: write
+        env:
+            CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+            CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+        steps:
+            - name: Skip when Cloudflare credentials are not configured
+              if: ${{ env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == '' }}
+              run: echo "::notice::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID not configured; refreshed media is committed but not published."
+
+            - name: Checkout refreshed main
+              if: ${{ env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' }}
+              uses: actions/checkout@v4
+              with:
+                  ref: main
+
+            - name: Update cache bust
+              if: ${{ env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' }}
+              run: node scripts/update-cache-bust.js
+
+            - name: Publish to Cloudflare Pages
+              if: ${{ env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' }}
+              uses: cloudflare/wrangler-action@v4
+              with:
+                  apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+                  accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+                  command: pages deploy . --project-name=heavymoose --branch=main
+                  gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+
+            - name: Verify production markers and video snapshot
+              if: ${{ env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' }}
+              shell: pwsh
+              run: |
+                  ./scripts/verify-production.ps1
+                  $expected = (Get-Content assets/data/media-library.json -Raw | ConvertFrom-Json).latestUploadVideoId
+                  for ($i = 1; $i -le 6; $i++) {
+                    $live = (Invoke-RestMethod "https://heavymoose.com/assets/data/media-library.json?verify=$([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds())").latestUploadVideoId
+                    if ($live -eq $expected) { Write-Host "[PASS] live latest upload $live"; exit 0 }
+                    Start-Sleep -Seconds 10
+                  }
+                  throw "Live media-library.json latest upload '$live' does not match '$expected'"

@@ -2433,6 +2433,20 @@
     </style>
     <link rel="stylesheet" href="shared/catalog-cards.css?v=2026-08-28-heroalign">
     <link rel="stylesheet" href="shared/facade-play.css?v=2026-08-28-heroalign">
+<style>
+.hm-direct-listen{background:#d4b3ff!important;border-color:#d4b3ff!important;color:#180c23!important}
+.hm-recent-videos{margin:32px 0 20px;padding:20px 0;border-block:1px solid rgba(255,255,255,.15)}
+.hm-recent-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.hm-recent-heading h2{font-size:clamp(1.2rem,2vw,1.8rem);line-height:1.15}
+.hm-recent-heading a{flex:none;min-height:44px}
+.hm-recent-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.hm-recent-video{min-width:0;display:block;color:#eeeef2;font-size:.84rem;font-weight:700;line-height:1.35}
+.hm-recent-video img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block;margin-bottom:6px}
+.hm-recent-video span{display:block;overflow-wrap:anywhere}.hm-recent-video:focus-visible{outline:2px solid #d4b3ff;outline-offset:3px}
+.hm-recent-note{margin-top:12px;font-size:.78rem;color:#b6b0c0}.hm-recent-note a{text-decoration:underline}
+@media(max-width:900px){.hm-recent-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.hm-recent-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hm-recent-heading{align-items:flex-start;flex-wrap:wrap}}
+</style>
 </head>
 
 <body>
@@ -2616,15 +2630,15 @@
                 <p class="now-lede">Newest work first. Then videos. Then history.</p>
                 <div class="now-grid">
                     <article class="now-video" aria-labelledby="showcase-title">
-                        <button type="button" class="now-facade" id="showcase-facade" data-embed="https://www.youtube-nocookie.com/embed/_AlTynB84dE" aria-label="Play Wiggle Pit It">
-                            <img src="https://i.ytimg.com/vi/_AlTynB84dE/hqdefault.jpg" alt="" width="480" height="360">
+                        <button type="button" class="now-facade" id="showcase-facade" data-embed="https://www.youtube-nocookie.com/embed/YaSYfBoMBF0" aria-label="Play Poofs for Blazin">
+                            <img src="https://i.ytimg.com/vi/YaSYfBoMBF0/hqdefault.jpg" alt="" width="480" height="360">
                             <span class="now-play" aria-hidden="true"></span>
                         </button>
                         <div class="now-copy">
                             <p class="section-label" id="showcase-label">Official video</p>
-                            <h2 id="showcase-title">Wiggle Pit It</h2>
-                            <p id="showcase-copy">Newest official music video on the Heavy Moose channel.</p>
-                            <a id="showcase-link" href="https://www.youtube.com/watch?v=_AlTynB84dE" target="_blank" rel="noopener noreferrer">Watch on YouTube</a>
+                            <h2 id="showcase-title">Poofs for Blazin</h2>
+                            <p id="showcase-copy">Latest verified channel upload · 2026-11-27.</p>
+                            <a id="showcase-link" href="https://www.youtube.com/watch?v=YaSYfBoMBF0" target="_blank" rel="noopener noreferrer">Watch on YouTube</a>
                         </div>
                     </article>
                     <article class="now-release" aria-labelledby="conus-signal-title">
@@ -2642,10 +2656,23 @@
                     </article>
                 </div>
                 <div class="listen-row" aria-label="Listen">
+                    <a class="btn btn-primary hm-direct-listen" href="https://listen.heavymoose.com/">Listen free / Get the app</a>
                     <a class="btn btn-primary" id="latest-release-link" href="https://music.apple.com/us/album/pledge-single/6805803272" target="_blank" rel="noopener noreferrer">Apple Music</a>
                     <a class="btn btn-outline" id="latest-release-amazon" href="https://music.amazon.com/artists/B0GYLK4RWC/heavy-moose" target="_blank" rel="noopener noreferrer">Amazon Music</a>
                     <a class="btn btn-outline" href="https://www.youtube.com/@HeavyMoose?sub_confirmation=1" target="_blank" rel="noopener noreferrer">YouTube</a>
                 </div>
+                <section class="hm-recent-videos" aria-labelledby="hm-recent-videos-title">
+                    <div class="hm-recent-heading"><div><p class="section-label">Heavy Moose on YouTube</p><h2 id="hm-recent-videos-title">Latest videos</h2></div><a class="btn btn-outline" href="videos.html">Browse all videos</a></div>
+                    <div class="hm-recent-grid" id="hm-recent-grid"><!-- hm:recent-videos:start -->
+                        <a class="hm-recent-video" href="https://www.youtube.com/watch?v=YaSYfBoMBF0" target="_blank" rel="noopener noreferrer"><img src="https://i.ytimg.com/vi/YaSYfBoMBF0/hqdefault.jpg" alt="" width="480" height="360" loading="lazy"><span>Poofs for Blazin</span></a>
+                        <a class="hm-recent-video" href="https://www.youtube.com/watch?v=GQViMh3OgX0" target="_blank" rel="noopener noreferrer"><img src="https://i.ytimg.com/vi/GQViMh3OgX0/hqdefault.jpg" alt="" width="480" height="360" loading="lazy"><span>Home</span></a>
+                        <a class="hm-recent-video" href="https://www.youtube.com/watch?v=jSXszgr4yN0" target="_blank" rel="noopener noreferrer"><img src="https://i.ytimg.com/vi/jSXszgr4yN0/hqdefault.jpg" alt="" width="480" height="360" loading="lazy"><span>Mooseium Catitude</span></a>
+                        <a class="hm-recent-video" href="https://www.youtube.com/watch?v=VgqSm5g4v4Y" target="_blank" rel="noopener noreferrer"><img src="https://i.ytimg.com/vi/VgqSm5g4v4Y/hqdefault.jpg" alt="" width="480" height="360" loading="lazy"><span>Cloudy Fluff</span></a>
+                        <a class="hm-recent-video" href="https://www.youtube.com/watch?v=Argcj4Iz7VA" target="_blank" rel="noopener noreferrer"><img src="https://i.ytimg.com/vi/Argcj4Iz7VA/hqdefault.jpg" alt="" width="480" height="360" loading="lazy"><span>Dis Stroke Id</span></a>
+                        <a class="hm-recent-video" href="https://www.youtube.com/watch?v=sk8gKckygOk" target="_blank" rel="noopener noreferrer"><img src="https://i.ytimg.com/vi/sk8gKckygOk/hqdefault.jpg" alt="" width="480" height="360" loading="lazy"><span>Plucked Your Dad</span></a>
+                    <!-- hm:recent-videos:end --></div>
+                    <p class="hm-recent-note" id="hm-recent-note">Verified channel snapshot: 2026-11-30. <a href="https://www.youtube.com/@HeavyMoose/videos">Check YouTube for the latest.</a></p>
+                </section>
                 <p class="now-next">Then the <a href="#albums">current catalog</a>. Origin history sits below.</p>
             </div>
         </section>
@@ -2998,6 +3025,32 @@
             var latestReleaseMeta = document.getElementById('latest-release-meta');
             var latestReleaseDesc = document.getElementById('latest-release-desc');
 
+            function renderRecentVideos(mediaLibrary) {
+                var grid = document.getElementById('hm-recent-grid');
+                var note = document.getElementById('hm-recent-note');
+                if (!grid) return;
+                var seen = new Set();
+                var records = (Array.isArray(mediaLibrary.videos) ? mediaLibrary.videos : []).filter(function(v) {
+                    if (!v || v.inChannelUploads !== true || !/^[A-Za-z0-9_-]{11}$/.test(v.videoId || '') || seen.has(v.videoId)) return false;
+                    seen.add(v.videoId); return true;
+                }).sort(function(a,b) { return (Date.parse(b.publishedAt)||0)-(Date.parse(a.publishedAt)||0); });
+                if (!records.length) return;
+                var fragment = document.createDocumentFragment();
+                records.slice(0,6).forEach(function(v) {
+                    var a = document.createElement('a'); a.className='hm-recent-video'; a.href='https://www.youtube.com/watch?v='+v.videoId; a.target='_blank'; a.rel='noopener noreferrer';
+                    var img = document.createElement('img'); img.src='https://i.ytimg.com/vi/'+v.videoId+'/hqdefault.jpg'; img.alt=''; img.width=480; img.height=360; img.loading='lazy';
+                    var title = document.createElement('span'); title.textContent=v.title || v.rawTitle || v.videoId;
+                    a.append(img,title); fragment.append(a);
+                });
+                grid.replaceChildren(fragment);
+                if(note) {
+                    var stamp = mediaLibrary.youtubeMetricsUpdatedAt || mediaLibrary.videosUpdatedAt;
+                    var date = new Date(stamp);
+                    note.textContent=Number.isNaN(date.getTime())?'Catalog refresh time unavailable. ':'Verified channel snapshot: '+date.toISOString().slice(0,10)+'. ';
+                    var link = document.createElement('a'); link.href='https://www.youtube.com/@HeavyMoose/videos'; link.textContent='Check YouTube for the latest.'; note.append(link);
+                }
+            }
+
             function pickFeaturedVideo(mediaLibrary) {
                 var videos = (mediaLibrary && mediaLibrary.videos) || [];
                 var featuredId = mediaLibrary.latestUploadVideoId || mediaLibrary.latestMusicVideoId;
@@ -3036,7 +3089,7 @@
             bindNowFacade(showcaseFacade);
 
             if (window.fetch) {
-                Promise.all([
+                Promise.allSettled([
                     fetch('assets/data/music-catalog.json', { cache: 'no-store' }).then(function (response) {
                         if (!response.ok) throw new Error('Catalog unavailable');
                         return response.json();
@@ -3046,8 +3099,9 @@
                         return response.json();
                     })
                 ]).then(function (results) {
-                    var catalog = results[0];
-                    var mediaLibrary = results[1];
+                    var catalog = results[0].status === 'fulfilled' ? results[0].value : {releases:[]};
+                    var mediaLibrary = results[1].status === 'fulfilled' ? results[1].value : {videos:[]};
+                    renderRecentVideos(mediaLibrary);
                     var latestRelease = catalog.releases[0];
                     var latestVideo = pickFeaturedVideo(mediaLibrary);
 
@@ -3100,7 +3154,7 @@
                         }
                         if (showcaseTitle) showcaseTitle.textContent = latestVideo.title;
                         if (showcaseCopy) {
-                            showcaseCopy.textContent = 'Newest official music video on the Heavy Moose channel.';
+                            showcaseCopy.textContent = 'Latest verified channel upload' + (latestVideo.publishedAt ? ' · ' + latestVideo.publishedAt.slice(0,10) : '') + '.';
                         }
                         if (showcaseLink) {
                             showcaseLink.href = latestVideo.watchUrl;
