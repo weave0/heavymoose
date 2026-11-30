@@ -1,5 +1,5 @@
 # Heavy Moose Listening Room — zero-cost launch playbook
-**Updated November 30, 2026 (release run). Current state: full 128-song bundle built and verified on WeaverASUS; NOT deployed — Wrangler sign-in on WeaverASUS has expired (see "Release run status").**
+**Updated November 30, 2026, 4:30 PM CT. LIVE: release `96ce167021d12de2…` (128 songs) is production deployment `14bb448b-3885-45de-acec-d6fb7036394f` on heavymoose-listen. Rollback target: `96dbe38a-cc48-4611-a382-be01362140e8` (previous 25-song build).**
 
 The website already has a separate Cloudflare Pages project called \`heavymoose-listen\` and its verified custom domain \`https://listen.heavymoose.com\`. The main \`heavymoose\` Pages project and \`heavymoose.com\` homepage must never be modified by this release.
 
@@ -57,11 +57,12 @@ Refuses unless `preview-verification.json` has the same release id, zero problem
 
 ## Release run status (November 30, 2026)
 
-- Source: 103/103 MP3s in `C:\Heavy Moose\Approved Album Tracks` match their pinned SHA-256 and byte length; durations probed read-only.
-- `-Prepare` on WeaverASUS (worktree `Z:\HeavyMoose.worktrees\listening-room-release`): 19/19 unit tests; 181 published files (≤ 25 MiB each, far under 20,000); 128/128 catalog MP3s byte-identical to source, 112/112 pins matched; release id `f25cee2298dd71a5…`.
-- Browser gates against the local range-capable preview with all 128 real recordings: 12/12 passed (128 decoded, 473 minutes).
-- Blocked: `wrangler whoami` → "Not logged in. Your auth token has expired and could not be refreshed". Steps 3–4 need `npx wrangler@4 login` on WeaverASUS. Production still serves the older 25-song build.
-- `listen/catalog.json` / `listen/media-assets.json` with 128 songs are generated in the worktree but deliberately not committed until production serves the new MP3s (CI hydrates pinned media from the live site).
+- Source: 103/103 approved MP3s match their pinned SHA-256; originals re-hashed after every run, 0 changes.
+- Metadata: Word titles owner-confirmed by track number (Amazon Music list); Argh 1/12 titles swapped to match audio by owner decision. 0 tracks flagged.
+- Preview `5f68a4d1-56b4-46ae-8ea8-ab6b7218e757` (https://release-preview.heavymoose-listen.pages.dev): 180/180 files and 128/128 MP3s SHA-256 verified. `*.pages.dev` never honours Range (always 200 + full body), so seek could not be proven there; owner approved a narrow waiver (`--waive-pages-dev-range-200`, pages.dev hosts only, full SHA-verified body required), recorded in the evidence.
+- Production `14bb448b-3885-45de-acec-d6fb7036394f` (branch `main`): `verify-listen-deployment.cjs` on https://listen.heavymoose.com — 180/180 files, 128/128 MP3s (200, length, type, SHA-256) and 384/384 range probes returning 206; confirmed again from a second network. Browser gates on production: 12/12 (128 decoded, seek via 206, continuous, shuffle, favorites, playlists, backup, mobile, PWA installability).
+- Rollback: dashboard → heavymoose-listen → Deployments → `96dbe38a-cc48-4611-a382-be01362140e8` → Rollback to this deployment.
+- Remaining: physical Android checklist in [listening-room-android-qa.md](listening-room-android-qa.md).
 
 ## GitHub, production sync and future recovery
 
