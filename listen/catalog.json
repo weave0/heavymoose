@@ -91,7 +91,18 @@
       "genre": "Dance",
       "cover": "./assets/images/releases/december-in-july.jpg",
       "expectedTracks": 10,
-      "tracks": []
+      "tracks": [
+        "december-in-july-01",
+        "december-in-july-02",
+        "december-in-july-03",
+        "december-in-july-04",
+        "december-in-july-05",
+        "december-in-july-06",
+        "december-in-july-07",
+        "december-in-july-08",
+        "december-in-july-09",
+        "december-in-july-10"
+      ]
     },
     {
       "id": "why",
@@ -124,7 +135,25 @@
       "genre": "Hip-Hop/Rap",
       "cover": "./assets/images/releases/double-t-moose.jpg",
       "expectedTracks": 17,
-      "tracks": []
+      "tracks": [
+        "double-t-moose-01",
+        "double-t-moose-02",
+        "double-t-moose-03",
+        "double-t-moose-04",
+        "double-t-moose-05",
+        "double-t-moose-06",
+        "double-t-moose-07",
+        "double-t-moose-08",
+        "double-t-moose-09",
+        "double-t-moose-10",
+        "double-t-moose-11",
+        "double-t-moose-12",
+        "double-t-moose-13",
+        "double-t-moose-14",
+        "double-t-moose-15",
+        "double-t-moose-16",
+        "double-t-moose-17"
+      ]
     },
     {
       "id": "fine",
@@ -157,7 +186,29 @@
       "genre": "Dance",
       "cover": "./assets/images/releases/yippee-ki-yay.jpg",
       "expectedTracks": 21,
-      "tracks": []
+      "tracks": [
+        "yippee-ki-yay-01",
+        "yippee-ki-yay-02",
+        "yippee-ki-yay-03",
+        "yippee-ki-yay-04",
+        "yippee-ki-yay-05",
+        "yippee-ki-yay-06",
+        "yippee-ki-yay-07",
+        "yippee-ki-yay-08",
+        "yippee-ki-yay-09",
+        "yippee-ki-yay-10",
+        "yippee-ki-yay-11",
+        "yippee-ki-yay-12",
+        "yippee-ki-yay-13",
+        "yippee-ki-yay-14",
+        "yippee-ki-yay-15",
+        "yippee-ki-yay-16",
+        "yippee-ki-yay-17",
+        "yippee-ki-yay-18",
+        "yippee-ki-yay-19",
+        "yippee-ki-yay-20",
+        "yippee-ki-yay-21"
+      ]
     },
     {
       "id": "whisp",
@@ -190,7 +241,21 @@
       "genre": "Dance",
       "cover": "./assets/images/releases/argh.jpg",
       "expectedTracks": 13,
-      "tracks": []
+      "tracks": [
+        "argh-01",
+        "argh-02",
+        "argh-03",
+        "argh-04",
+        "argh-05",
+        "argh-06",
+        "argh-07",
+        "argh-08",
+        "argh-09",
+        "argh-10",
+        "argh-11",
+        "argh-12",
+        "argh-13"
+      ]
     },
     {
       "id": "nebulous-breakfast",
@@ -201,7 +266,23 @@
       "genre": "New Age",
       "cover": "./assets/images/releases/nebulous-breakfast.jpg",
       "expectedTracks": 15,
-      "tracks": []
+      "tracks": [
+        "nebulous-breakfast-01",
+        "nebulous-breakfast-02",
+        "nebulous-breakfast-03",
+        "nebulous-breakfast-04",
+        "nebulous-breakfast-05",
+        "nebulous-breakfast-06",
+        "nebulous-breakfast-07",
+        "nebulous-breakfast-08",
+        "nebulous-breakfast-09",
+        "nebulous-breakfast-10",
+        "nebulous-breakfast-11",
+        "nebulous-breakfast-12",
+        "nebulous-breakfast-13",
+        "nebulous-breakfast-14",
+        "nebulous-breakfast-15"
+      ]
     },
     {
       "id": "pas-de-l-art",
@@ -245,7 +326,20 @@
       "genre": "Hardcore",
       "cover": "./assets/images/releases/dark-cloud-circuit.jpg",
       "expectedTracks": 12,
-      "tracks": []
+      "tracks": [
+        "dark-cloud-circuit-01",
+        "dark-cloud-circuit-02",
+        "dark-cloud-circuit-03",
+        "dark-cloud-circuit-04",
+        "dark-cloud-circuit-05",
+        "dark-cloud-circuit-06",
+        "dark-cloud-circuit-07",
+        "dark-cloud-circuit-08",
+        "dark-cloud-circuit-09",
+        "dark-cloud-circuit-10",
+        "dark-cloud-circuit-11",
+        "dark-cloud-circuit-12"
+      ]
     },
     {
       "id": "word",
@@ -256,7 +350,23 @@
       "genre": "Jungle/Drum'n'bass",
       "cover": "./assets/images/releases/word.jpg",
       "expectedTracks": 15,
-      "tracks": []
+      "tracks": [
+        "word-01",
+        "word-02",
+        "word-03",
+        "word-04",
+        "word-05",
+        "word-06",
+        "word-07",
+        "word-08",
+        "word-09",
+        "word-10",
+        "word-11",
+        "word-12",
+        "word-13",
+        "word-14",
+        "word-15"
+      ]
     },
     {
       "id": "merican-moose-hugs",
@@ -665,6 +775,933 @@
       "title": "80's Close",
       "src": "./assets/audio/listen/heavy-moose/80s-maybe-included/09.mp3",
       "downloadAllowed": false
+    },
+    {
+      "id": "double-t-moose-01",
+      "albumId": "double-t-moose",
+      "artistId": "heavy-moose",
+      "title": "Wiggle Pit It",
+      "src": "./assets/audio/listen/heavy-moose/double-t-moose/01.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "double-t-moose-02",
+      "albumId": "double-t-moose",
+      "artistId": "heavy-moose",
+      "title": "Sally (Uno Time)",
+      "src": "./assets/audio/listen/heavy-moose/double-t-moose/02.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "double-t-moose-03",
+      "albumId": "double-t-moose",
+      "artistId": "heavy-moose",
+      "title": "Jelly (Neon Jellyfish)",
+      "src": "./assets/audio/listen/heavy-moose/double-t-moose/03.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "double-t-moose-04",
+      "albumId": "double-t-moose",
+      "artistId": "heavy-moose",
+      "title": "Flippin Boss (Uno Time)",
+      "src": "./assets/audio/listen/heavy-moose/double-t-moose/04.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "double-t-moose-05",
+      "albumId": "double-t-moose",
+      "artistId": "heavy-moose",
+      "title": "Favorite A",
+      "src": "./assets/audio/listen/heavy-moose/double-t-moose/05.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "double-t-moose-06",
+      "albumId": "double-t-moose",
+      "artistId": "heavy-moose",
+      "title": "Stuff & Things (Uno Time)",
+      "src": "./assets/audio/listen/heavy-moose/double-t-moose/06.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "double-t-moose-07",
+      "albumId": "double-t-moose",
+      "artistId": "heavy-moose",
+      "title": "Bein You",
+      "src": "./assets/audio/listen/heavy-moose/double-t-moose/07.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "double-t-moose-08",
+      "albumId": "double-t-moose",
+      "artistId": "heavy-moose",
+      "title": "Fillitin (Uno Time)",
+      "src": "./assets/audio/listen/heavy-moose/double-t-moose/08.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "double-t-moose-09",
+      "albumId": "double-t-moose",
+      "artistId": "heavy-moose",
+      "title": "Close Enough",
+      "src": "./assets/audio/listen/heavy-moose/double-t-moose/09.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "double-t-moose-10",
+      "albumId": "double-t-moose",
+      "artistId": "heavy-moose",
+      "title": "'Merican Flip",
+      "src": "./assets/audio/listen/heavy-moose/double-t-moose/10.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "double-t-moose-11",
+      "albumId": "double-t-moose",
+      "artistId": "heavy-moose",
+      "title": "Fuzzy Bear",
+      "src": "./assets/audio/listen/heavy-moose/double-t-moose/11.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "double-t-moose-12",
+      "albumId": "double-t-moose",
+      "artistId": "heavy-moose",
+      "title": "Dang Son",
+      "src": "./assets/audio/listen/heavy-moose/double-t-moose/12.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "double-t-moose-13",
+      "albumId": "double-t-moose",
+      "artistId": "heavy-moose",
+      "title": "Boss (Fo Yo Mind)",
+      "src": "./assets/audio/listen/heavy-moose/double-t-moose/13.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "double-t-moose-14",
+      "albumId": "double-t-moose",
+      "artistId": "heavy-moose",
+      "title": "Moose Rock (Heavy)",
+      "src": "./assets/audio/listen/heavy-moose/double-t-moose/14.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "double-t-moose-15",
+      "albumId": "double-t-moose",
+      "artistId": "heavy-moose",
+      "title": "Sally (Fo Yo Mind)",
+      "src": "./assets/audio/listen/heavy-moose/double-t-moose/15.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "double-t-moose-16",
+      "albumId": "double-t-moose",
+      "artistId": "heavy-moose",
+      "title": "Stuff & Things (Fo Yo Mind)",
+      "src": "./assets/audio/listen/heavy-moose/double-t-moose/16.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "double-t-moose-17",
+      "albumId": "double-t-moose",
+      "artistId": "heavy-moose",
+      "title": "Fillitin (Fo Yo Mind)",
+      "src": "./assets/audio/listen/heavy-moose/double-t-moose/17.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "argh-01",
+      "albumId": "argh",
+      "artistId": "heavy-moose",
+      "title": "Cards (Indeed)",
+      "src": "./assets/audio/listen/heavy-moose/argh/01.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "argh-02",
+      "albumId": "argh",
+      "artistId": "heavy-moose",
+      "title": "High Noon Below Deck",
+      "src": "./assets/audio/listen/heavy-moose/argh/02.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "argh-03",
+      "albumId": "argh",
+      "artistId": "heavy-moose",
+      "title": "Pirate Booty",
+      "src": "./assets/audio/listen/heavy-moose/argh/03.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "argh-04",
+      "albumId": "argh",
+      "artistId": "heavy-moose",
+      "title": "Imma Pirate",
+      "src": "./assets/audio/listen/heavy-moose/argh/04.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "argh-05",
+      "albumId": "argh",
+      "artistId": "heavy-moose",
+      "title": "Pirate Babysitter's Club",
+      "src": "./assets/audio/listen/heavy-moose/argh/05.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "argh-06",
+      "albumId": "argh",
+      "artistId": "heavy-moose",
+      "title": "True Story",
+      "src": "./assets/audio/listen/heavy-moose/argh/06.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "argh-07",
+      "albumId": "argh",
+      "artistId": "heavy-moose",
+      "title": "Black Salt",
+      "src": "./assets/audio/listen/heavy-moose/argh/07.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "argh-08",
+      "albumId": "argh",
+      "artistId": "heavy-moose",
+      "title": "Scurvy Ways",
+      "src": "./assets/audio/listen/heavy-moose/argh/08.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "argh-09",
+      "albumId": "argh",
+      "artistId": "heavy-moose",
+      "title": "Cowperson",
+      "src": "./assets/audio/listen/heavy-moose/argh/09.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "argh-10",
+      "albumId": "argh",
+      "artistId": "heavy-moose",
+      "title": "Owl Time",
+      "src": "./assets/audio/listen/heavy-moose/argh/10.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "argh-11",
+      "albumId": "argh",
+      "artistId": "heavy-moose",
+      "title": "Chill Song",
+      "src": "./assets/audio/listen/heavy-moose/argh/11.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "argh-12",
+      "albumId": "argh",
+      "artistId": "heavy-moose",
+      "title": "Cards",
+      "src": "./assets/audio/listen/heavy-moose/argh/12.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "argh-13",
+      "albumId": "argh",
+      "artistId": "heavy-moose",
+      "title": "Too Heavy",
+      "src": "./assets/audio/listen/heavy-moose/argh/13.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "dark-cloud-circuit-01",
+      "albumId": "dark-cloud-circuit",
+      "artistId": "heavy-moose",
+      "title": "Ignition Under Purple Cloud",
+      "src": "./assets/audio/listen/heavy-moose/dark-cloud-circuit/01.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "dark-cloud-circuit-02",
+      "albumId": "dark-cloud-circuit",
+      "artistId": "heavy-moose",
+      "title": "Neon Tusk Run",
+      "src": "./assets/audio/listen/heavy-moose/dark-cloud-circuit/02.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "dark-cloud-circuit-03",
+      "albumId": "dark-cloud-circuit",
+      "artistId": "heavy-moose",
+      "title": "Chrome Jass Chamber",
+      "src": "./assets/audio/listen/heavy-moose/dark-cloud-circuit/03.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "dark-cloud-circuit-04",
+      "albumId": "dark-cloud-circuit",
+      "artistId": "heavy-moose",
+      "title": "Black Glass Surf",
+      "src": "./assets/audio/listen/heavy-moose/dark-cloud-circuit/04.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "dark-cloud-circuit-05",
+      "albumId": "dark-cloud-circuit",
+      "artistId": "heavy-moose",
+      "title": "Orbital Jass Furnace",
+      "src": "./assets/audio/listen/heavy-moose/dark-cloud-circuit/05.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "dark-cloud-circuit-06",
+      "albumId": "dark-cloud-circuit",
+      "artistId": "heavy-moose",
+      "title": "Rusty Halo Deez Step",
+      "src": "./assets/audio/listen/heavy-moose/dark-cloud-circuit/06.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "dark-cloud-circuit-07",
+      "albumId": "dark-cloud-circuit",
+      "artistId": "heavy-moose",
+      "title": "Deep Cloud Drifty",
+      "src": "./assets/audio/listen/heavy-moose/dark-cloud-circuit/07.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "dark-cloud-circuit-08",
+      "albumId": "dark-cloud-circuit",
+      "artistId": "heavy-moose",
+      "title": "Spherical Engine Garden",
+      "src": "./assets/audio/listen/heavy-moose/dark-cloud-circuit/08.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "dark-cloud-circuit-09",
+      "albumId": "dark-cloud-circuit",
+      "artistId": "heavy-moose",
+      "title": "Rainbow Pulsar",
+      "src": "./assets/audio/listen/heavy-moose/dark-cloud-circuit/09.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "dark-cloud-circuit-10",
+      "albumId": "dark-cloud-circuit",
+      "artistId": "heavy-moose",
+      "title": "Mars Backflash",
+      "src": "./assets/audio/listen/heavy-moose/dark-cloud-circuit/10.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "dark-cloud-circuit-11",
+      "albumId": "dark-cloud-circuit",
+      "artistId": "heavy-moose",
+      "title": "Lounge Souldron Collider",
+      "src": "./assets/audio/listen/heavy-moose/dark-cloud-circuit/11.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "dark-cloud-circuit-12",
+      "albumId": "dark-cloud-circuit",
+      "artistId": "heavy-moose",
+      "title": "Uranus Return Cloud",
+      "src": "./assets/audio/listen/heavy-moose/dark-cloud-circuit/12.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "december-in-july-01",
+      "albumId": "december-in-july",
+      "artistId": "heavy-moose",
+      "title": "Right it",
+      "src": "./assets/audio/listen/heavy-moose/december-in-july/01.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "december-in-july-02",
+      "albumId": "december-in-july",
+      "artistId": "heavy-moose",
+      "title": "Biggle Bop",
+      "src": "./assets/audio/listen/heavy-moose/december-in-july/02.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "december-in-july-03",
+      "albumId": "december-in-july",
+      "artistId": "heavy-moose",
+      "title": "Back In The Day",
+      "src": "./assets/audio/listen/heavy-moose/december-in-july/03.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "december-in-july-04",
+      "albumId": "december-in-july",
+      "artistId": "heavy-moose",
+      "title": "Git",
+      "src": "./assets/audio/listen/heavy-moose/december-in-july/04.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "december-in-july-05",
+      "albumId": "december-in-july",
+      "artistId": "heavy-moose",
+      "title": "Member",
+      "src": "./assets/audio/listen/heavy-moose/december-in-july/05.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "december-in-july-06",
+      "albumId": "december-in-july",
+      "artistId": "heavy-moose",
+      "title": "Honer Champ",
+      "src": "./assets/audio/listen/heavy-moose/december-in-july/06.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "december-in-july-07",
+      "albumId": "december-in-july",
+      "artistId": "heavy-moose",
+      "title": "Accepted",
+      "src": "./assets/audio/listen/heavy-moose/december-in-july/07.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "december-in-july-08",
+      "albumId": "december-in-july",
+      "artistId": "heavy-moose",
+      "title": "Ballroom",
+      "src": "./assets/audio/listen/heavy-moose/december-in-july/08.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "december-in-july-09",
+      "albumId": "december-in-july",
+      "artistId": "heavy-moose",
+      "title": "Tell 'em",
+      "src": "./assets/audio/listen/heavy-moose/december-in-july/09.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "december-in-july-10",
+      "albumId": "december-in-july",
+      "artistId": "heavy-moose",
+      "title": "Cloud",
+      "src": "./assets/audio/listen/heavy-moose/december-in-july/10.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "nebulous-breakfast-01",
+      "albumId": "nebulous-breakfast",
+      "artistId": "heavy-moose",
+      "title": "Stardust Flapjack",
+      "src": "./assets/audio/listen/heavy-moose/nebulous-breakfast/01.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "nebulous-breakfast-02",
+      "albumId": "nebulous-breakfast",
+      "artistId": "heavy-moose",
+      "title": "Comet Toast",
+      "src": "./assets/audio/listen/heavy-moose/nebulous-breakfast/02.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "nebulous-breakfast-03",
+      "albumId": "nebulous-breakfast",
+      "artistId": "heavy-moose",
+      "title": "Moose Fruit Salad",
+      "src": "./assets/audio/listen/heavy-moose/nebulous-breakfast/03.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "nebulous-breakfast-04",
+      "albumId": "nebulous-breakfast",
+      "artistId": "heavy-moose",
+      "title": "Nova Grits",
+      "src": "./assets/audio/listen/heavy-moose/nebulous-breakfast/04.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "nebulous-breakfast-05",
+      "albumId": "nebulous-breakfast",
+      "artistId": "heavy-moose",
+      "title": "Orbit Waffle",
+      "src": "./assets/audio/listen/heavy-moose/nebulous-breakfast/05.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "nebulous-breakfast-06",
+      "albumId": "nebulous-breakfast",
+      "artistId": "heavy-moose",
+      "title": "Quasar Hash",
+      "src": "./assets/audio/listen/heavy-moose/nebulous-breakfast/06.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "nebulous-breakfast-07",
+      "albumId": "nebulous-breakfast",
+      "artistId": "heavy-moose",
+      "title": "Eclipse Jam",
+      "src": "./assets/audio/listen/heavy-moose/nebulous-breakfast/07.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "nebulous-breakfast-08",
+      "albumId": "nebulous-breakfast",
+      "artistId": "heavy-moose",
+      "title": "Meteor Oats",
+      "src": "./assets/audio/listen/heavy-moose/nebulous-breakfast/08.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "nebulous-breakfast-09",
+      "albumId": "nebulous-breakfast",
+      "artistId": "heavy-moose",
+      "title": "Nebul-yogurt",
+      "src": "./assets/audio/listen/heavy-moose/nebulous-breakfast/09.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "nebulous-breakfast-10",
+      "albumId": "nebulous-breakfast",
+      "artistId": "heavy-moose",
+      "title": "Solsticicle Cereal",
+      "src": "./assets/audio/listen/heavy-moose/nebulous-breakfast/10.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "nebulous-breakfast-11",
+      "albumId": "nebulous-breakfast",
+      "artistId": "heavy-moose",
+      "title": "Chaos Gravy",
+      "src": "./assets/audio/listen/heavy-moose/nebulous-breakfast/11.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "nebulous-breakfast-12",
+      "albumId": "nebulous-breakfast",
+      "artistId": "heavy-moose",
+      "title": "Saturn Scramble",
+      "src": "./assets/audio/listen/heavy-moose/nebulous-breakfast/12.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "nebulous-breakfast-13",
+      "albumId": "nebulous-breakfast",
+      "artistId": "heavy-moose",
+      "title": "Space Waffle Seconds",
+      "src": "./assets/audio/listen/heavy-moose/nebulous-breakfast/13.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "nebulous-breakfast-14",
+      "albumId": "nebulous-breakfast",
+      "artistId": "heavy-moose",
+      "title": "Moon Biscuit",
+      "src": "./assets/audio/listen/heavy-moose/nebulous-breakfast/14.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "nebulous-breakfast-15",
+      "albumId": "nebulous-breakfast",
+      "artistId": "heavy-moose",
+      "title": "Aurora Syrup",
+      "src": "./assets/audio/listen/heavy-moose/nebulous-breakfast/15.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "yippee-ki-yay-01",
+      "albumId": "yippee-ki-yay",
+      "artistId": "heavy-moose",
+      "title": "Hello (Moon)",
+      "src": "./assets/audio/listen/heavy-moose/yippee-ki-yay/01.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "yippee-ki-yay-02",
+      "albumId": "yippee-ki-yay",
+      "artistId": "heavy-moose",
+      "title": "Yippee",
+      "src": "./assets/audio/listen/heavy-moose/yippee-ki-yay/02.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "yippee-ki-yay-03",
+      "albumId": "yippee-ki-yay",
+      "artistId": "heavy-moose",
+      "title": "MF Dream",
+      "src": "./assets/audio/listen/heavy-moose/yippee-ki-yay/03.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "yippee-ki-yay-04",
+      "albumId": "yippee-ki-yay",
+      "artistId": "heavy-moose",
+      "title": "Dance (Or Don't)",
+      "src": "./assets/audio/listen/heavy-moose/yippee-ki-yay/04.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "yippee-ki-yay-05",
+      "albumId": "yippee-ki-yay",
+      "artistId": "heavy-moose",
+      "title": "Do It Live (Kinda Care)",
+      "src": "./assets/audio/listen/heavy-moose/yippee-ki-yay/05.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "yippee-ki-yay-06",
+      "albumId": "yippee-ki-yay",
+      "artistId": "heavy-moose",
+      "title": "Good On Tuna",
+      "src": "./assets/audio/listen/heavy-moose/yippee-ki-yay/06.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "yippee-ki-yay-07",
+      "albumId": "yippee-ki-yay",
+      "artistId": "heavy-moose",
+      "title": "Oven Swang",
+      "src": "./assets/audio/listen/heavy-moose/yippee-ki-yay/07.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "yippee-ki-yay-08",
+      "albumId": "yippee-ki-yay",
+      "artistId": "heavy-moose",
+      "title": "Reasons Disappear",
+      "src": "./assets/audio/listen/heavy-moose/yippee-ki-yay/08.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "yippee-ki-yay-09",
+      "albumId": "yippee-ki-yay",
+      "artistId": "heavy-moose",
+      "title": "Walkin Trip",
+      "src": "./assets/audio/listen/heavy-moose/yippee-ki-yay/09.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "yippee-ki-yay-10",
+      "albumId": "yippee-ki-yay",
+      "artistId": "heavy-moose",
+      "title": "Borrowed Nothin'",
+      "src": "./assets/audio/listen/heavy-moose/yippee-ki-yay/10.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "yippee-ki-yay-11",
+      "albumId": "yippee-ki-yay",
+      "artistId": "heavy-moose",
+      "title": "Yes",
+      "src": "./assets/audio/listen/heavy-moose/yippee-ki-yay/11.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "yippee-ki-yay-12",
+      "albumId": "yippee-ki-yay",
+      "artistId": "heavy-moose",
+      "title": "Yippee (Rock)",
+      "src": "./assets/audio/listen/heavy-moose/yippee-ki-yay/12.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "yippee-ki-yay-13",
+      "albumId": "yippee-ki-yay",
+      "artistId": "heavy-moose",
+      "title": "Displace Yo Face",
+      "src": "./assets/audio/listen/heavy-moose/yippee-ki-yay/13.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "yippee-ki-yay-14",
+      "albumId": "yippee-ki-yay",
+      "artistId": "heavy-moose",
+      "title": "Moose Swang",
+      "src": "./assets/audio/listen/heavy-moose/yippee-ki-yay/14.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "yippee-ki-yay-15",
+      "albumId": "yippee-ki-yay",
+      "artistId": "heavy-moose",
+      "title": "Sneaky Sneaks",
+      "src": "./assets/audio/listen/heavy-moose/yippee-ki-yay/15.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "yippee-ki-yay-16",
+      "albumId": "yippee-ki-yay",
+      "artistId": "heavy-moose",
+      "title": "Meh",
+      "src": "./assets/audio/listen/heavy-moose/yippee-ki-yay/16.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "yippee-ki-yay-17",
+      "albumId": "yippee-ki-yay",
+      "artistId": "heavy-moose",
+      "title": "Que Tal (Sun)",
+      "src": "./assets/audio/listen/heavy-moose/yippee-ki-yay/17.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "yippee-ki-yay-18",
+      "albumId": "yippee-ki-yay",
+      "artistId": "heavy-moose",
+      "title": "Spankin Nuggets",
+      "src": "./assets/audio/listen/heavy-moose/yippee-ki-yay/18.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "yippee-ki-yay-19",
+      "albumId": "yippee-ki-yay",
+      "artistId": "heavy-moose",
+      "title": "I Got Soul (I Think)",
+      "src": "./assets/audio/listen/heavy-moose/yippee-ki-yay/19.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "yippee-ki-yay-20",
+      "albumId": "yippee-ki-yay",
+      "artistId": "heavy-moose",
+      "title": "MF Dream (w/cheese)",
+      "src": "./assets/audio/listen/heavy-moose/yippee-ki-yay/20.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "yippee-ki-yay-21",
+      "albumId": "yippee-ki-yay",
+      "artistId": "heavy-moose",
+      "title": "Yippee (Spooky)",
+      "src": "./assets/audio/listen/heavy-moose/yippee-ki-yay/21.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "word-01",
+      "albumId": "word",
+      "artistId": "heavy-moose",
+      "title": "Word (Hi)",
+      "src": "./assets/audio/listen/heavy-moose/word/01.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "word-02",
+      "albumId": "word",
+      "artistId": "heavy-moose",
+      "title": "Flipcupyawhat",
+      "src": "./assets/audio/listen/heavy-moose/word/02.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "word-03",
+      "albumId": "word",
+      "artistId": "heavy-moose",
+      "title": "You Said What?",
+      "src": "./assets/audio/listen/heavy-moose/word/03.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "word-04",
+      "albumId": "word",
+      "artistId": "heavy-moose",
+      "title": "Ray Iota",
+      "src": "./assets/audio/listen/heavy-moose/word/04.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "word-05",
+      "albumId": "word",
+      "artistId": "heavy-moose",
+      "title": "Word (Almost Forgot)",
+      "src": "./assets/audio/listen/heavy-moose/word/05.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "word-06",
+      "albumId": "word",
+      "artistId": "heavy-moose",
+      "title": "Your Fluff Can Strut",
+      "src": "./assets/audio/listen/heavy-moose/word/06.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "word-07",
+      "albumId": "word",
+      "artistId": "heavy-moose",
+      "title": "Whose Dog is That? (Boots Boots Boots)",
+      "src": "./assets/audio/listen/heavy-moose/word/07.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "word-08",
+      "albumId": "word",
+      "artistId": "heavy-moose",
+      "title": "SkipSlap Yo Hat",
+      "src": "./assets/audio/listen/heavy-moose/word/08.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "word-09",
+      "albumId": "word",
+      "artistId": "heavy-moose",
+      "title": "Run it",
+      "src": "./assets/audio/listen/heavy-moose/word/09.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "word-10",
+      "albumId": "word",
+      "artistId": "heavy-moose",
+      "title": "Word (Oh, yeah)",
+      "src": "./assets/audio/listen/heavy-moose/word/10.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "word-11",
+      "albumId": "word",
+      "artistId": "heavy-moose",
+      "title": "Yikes",
+      "src": "./assets/audio/listen/heavy-moose/word/11.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "word-12",
+      "albumId": "word",
+      "artistId": "heavy-moose",
+      "title": "Whose Dog is That? (Boots w/the Fluff)",
+      "src": "./assets/audio/listen/heavy-moose/word/12.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "word-13",
+      "albumId": "word",
+      "artistId": "heavy-moose",
+      "title": "Ray Iota (mmhmm)",
+      "src": "./assets/audio/listen/heavy-moose/word/13.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "word-14",
+      "albumId": "word",
+      "artistId": "heavy-moose",
+      "title": "Not Kevin Bacon",
+      "src": "./assets/audio/listen/heavy-moose/word/14.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "word-15",
+      "albumId": "word",
+      "artistId": "heavy-moose",
+      "title": "Word (oh)",
+      "src": "./assets/audio/listen/heavy-moose/word/15.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
     }
   ],
   "feature": {
