@@ -32,5 +32,8 @@ jobs:
                   node --test scripts/test-youtube-library.cjs
                   node scripts/bake-video-html.js --check
 
+            - name: Test Pages worker routing
+              run: node --test scripts/test-pages-worker.mjs
+
             - name: Check cache-bust is current
               run: node scripts/update-cache-bust.js

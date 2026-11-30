@@ -33,22 +33,47 @@ nav.hm-masthead{position:sticky;top:0}
 const restrictedFeature="<section class=\"hm-restricted-feature\" aria-labelledby=\"hm-restricted-title\" id=\"restricted\"><div class=\"hm-restricted-heading\"><p>HEAVY MOOSE / RESTRICTED</p><h2 id=\"hm-restricted-title\">We're doing it anyway.</h2><span>The record. The video. The sound stays ours.</span></div><div class=\"hm-restricted-grid\"><article class=\"hm-restricted-card\"><img src=\"https://listen.heavymoose.com/assets/images/listen/80s-maybe-included.png\" alt=\"Cosmic Moose Sentinel album cover\" width=\"160\" height=\"160\"><div><p>THE ALBUM / 9 TRACKS</p><h3>80s Maybe Included</h3><span>In full. In order. Free to listen.</span><a href=\"https://listen.heavymoose.com/#album/80s-maybe-included\">LISTEN TO THE ALBUM <span aria-hidden=\"true\">↗</span></a></div></article><article class=\"hm-restricted-card hm-restricted-video\"><a class=\"hm-restricted-poster\" href=\"https://www.youtube.com/watch?v=mde4tAc-s9o\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Watch Bat Attack on YouTube\"><img src=\"https://i.ytimg.com/vi/mde4tAc-s9o/hqdefault.jpg\" alt=\"Bat Attack video\" width=\"240\" height=\"135\"><span aria-hidden=\"true\">▶</span></a><div><p>RESTRICTED / THE VIDEO</p><h3>Bat Attack</h3><span>Track 03. Turn it up.</span><a href=\"https://www.youtube.com/watch?v=mde4tAc-s9o\" target=\"_blank\" rel=\"noopener noreferrer\">WATCH ON YOUTUBE <span aria-hidden=\"true\">↗</span></a></div></article></div></section>";
 const restrictedCss=".hm-restricted-feature{background:linear-gradient(135deg,#171120,#08090c);padding:32px max(22px,calc((100% - 1240px)/2)) 38px;color:#f4f0f8;scroll-margin-top:220px;border-bottom:1px solid #392a45}.hm-restricted-heading{margin-bottom:24px}.hm-restricted-heading>p,.hm-restricted-card div>p{font:700 10px/1.4 ui-monospace,monospace;letter-spacing:.14em;color:#c39be9;margin:0 0 9px}.hm-restricted-heading h2{font:800 clamp(28px,3vw,42px)/1.1 system-ui,sans-serif;letter-spacing:-.04em;margin:0 0 10px}.hm-restricted-heading>span,.hm-restricted-card div>span{font:400 13px/1.6 system-ui,sans-serif;color:#b9afc3}.hm-restricted-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}.hm-restricted-card{display:flex;align-items:center;gap:22px;background:#ffffff04;border:1px solid #45314f;padding:20px}.hm-restricted-card>img{width:135px;height:135px;object-fit:cover}.hm-restricted-card h3{font:700 clamp(20px,2vw,27px)/1.15 system-ui,sans-serif;margin:0 0 8px;letter-spacing:-.03em}.hm-restricted-card div>a{display:table;margin-top:17px;padding:11px 14px;background:#cfa6f3;color:#160e1b;font:800 10px/1.3 system-ui,sans-serif;letter-spacing:.07em;text-decoration:none}.hm-restricted-card a:focus-visible{outline:2px solid #fff;outline-offset:4px}.hm-restricted-poster{position:relative;width:180px;flex-shrink:0}.hm-restricted-poster img{width:100%;aspect-ratio:16/9;object-fit:cover}.hm-restricted-poster>span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#cfa6f3;color:#160e1b;border-radius:50%;width:40px;height:40px;display:grid;place-items:center}@media(max-width:1000px){.hm-restricted-grid{grid-template-columns:1fr}}@media(max-width:560px){.hm-restricted-feature{padding:25px 18px 28px}.hm-restricted-card{padding:15px;gap:15px}.hm-restricted-card>img{width:90px;height:90px}.hm-restricted-poster{width:120px}.hm-restricted-card h3{font-size:20px}.hm-restricted-card div>span{font-size:11px}.hm-restricted-card div>a{font-size:9px;padding:10px}.hm-restricted-heading>span{font-size:12px}}";
 const feature = listenFeature + restrictedFeature + notice;
+// Marker header: set once the promo has been applied, so a second layer
+// (the Pages _worker.js plus this route Worker) never inserts it twice.
+export const PROMO_HEADER = 'x-hm-homepage-promo';
+
+export function isHomepagePath(pathname) {
+  return pathname === '/' || pathname === '/index.html';
+}
+
+// Applies the homepage promo to an HTML response. Query strings are irrelevant:
+// callers decide by pathname only. Non-HTML, non-2xx and already-promoted
+// responses are returned unchanged.
+export function applyHomepagePromo(upstream) {
+  const type = upstream.headers.get('content-type') || '';
+  if (!upstream.ok || !type.includes('text/html') || upstream.headers.has(PROMO_HEADER)) return upstream;
+  const inserted = {done:false, nav:false, menu:false};
+  const rewritten = new HTMLRewriter()
+    .on('head', {element(e) {e.append('<style id="hm-distribution-alert-css">'+css+restrictedCss+'</style>', {html:true});}})
+    .on('nav.hm-masthead .hm-brand', {element(e) {if(!inserted.nav){e.after(mastheadLink,{html:true});inserted.nav=true;}}})
+    .on('#hm-site-explore-title', {element(e) {if(!inserted.menu){e.after(menuLink,{html:true});inserted.menu=true;}}})
+    .on('nav.hm-masthead', {element(e) {if(!inserted.done){e.after(feature,{html:true});inserted.done=true;}}})
+    .on('main', {element(e) {if(!inserted.done){e.before(feature,{html:true});inserted.done=true;}}})
+    .transform(upstream);
+  const out = new Response(rewritten.body, rewritten);
+  out.headers.set(PROMO_HEADER, '1');
+  // The body differs from the static asset, so its validators no longer apply.
+  out.headers.delete('content-length');
+  out.headers.delete('etag');
+  return out;
+}
+
+// Standalone route Worker (heavymoose-release-notice). The Pages _worker.js now
+// applies the same promo for every query-string variant; this Worker passes
+// responses that already carry PROMO_HEADER straight through, and still applies
+// the promo itself if Pages is rolled back to a build without it.
 export default {
   async fetch(req) {
     const u = new URL(req.url);
     const preview = u.pathname === '/hm-notice-preview';
-    if (!preview && u.pathname !== '/' && u.pathname !== '/index.html') return fetch(req);
+    if (!preview && !isHomepagePath(u.pathname)) return fetch(req);
     if (preview) u.pathname = '/';
     const upstream = await fetch(preview ? new Request(u.toString(), req) : req);
-    const type = upstream.headers.get('content-type') || '';
-    if (!upstream.ok || !type.includes('text/html')) return upstream;
-    const inserted = {done:false, nav:false, menu:false};
-    return new HTMLRewriter()
-      .on('head', {element(e) {e.append('<style id="hm-distribution-alert-css">'+css+restrictedCss+'</style>', {html:true});}})
-      .on('nav.hm-masthead .hm-brand', {element(e) {if(!inserted.nav){e.after(mastheadLink,{html:true});inserted.nav=true;}}})
-      .on('#hm-site-explore-title', {element(e) {if(!inserted.menu){e.after(menuLink,{html:true});inserted.menu=true;}}})
-      .on('nav.hm-masthead', {element(e) {if(!inserted.done){e.after(feature,{html:true});inserted.done=true;}}})
-      .on('main', {element(e) {if(!inserted.done){e.before(feature,{html:true});inserted.done=true;}}})
-      .transform(upstream);
+    return applyHomepagePromo(upstream);
   }
 };
