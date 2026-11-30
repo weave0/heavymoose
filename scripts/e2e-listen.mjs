@@ -39,7 +39,14 @@ const pageErrors=[];page.on('pageerror',e=>pageErrors.push(e.message));
 const ranged=[];page.on('response',r=>{if(/\.mp3(\?|$)/.test(r.url()))ranged.push({url:r.url(),status:r.status(),range:r.request().headers().range||null});});
 const state=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('gfv-listening-room-v1')||'{}'));
 const audio=()=>page.evaluate(()=>{const a=document.querySelector('#audio');return {src:a.currentSrc,t:a.currentTime,d:a.duration,paused:a.paused,ended:a.ended,err:a.error&&a.error.code};});
-const waitAudio=(pred,arg,ms=30000)=>page.waitForFunction(([p,x])=>{const a=document.querySelector('#audio');return new Function('a','x','return '+p)(a,x);},[pred,arg],{timeout:ms});
+// Predicates are real functions (not strings): the app's CSP forbids eval, so string predicates fail on Pages.
+const AUDIO_WAITS={
+ playing15:()=>{const a=document.querySelector('#audio');return !a.paused&&a.currentTime>1.5;},
+ playing1:()=>{const a=document.querySelector('#audio');return !a.paused&&a.currentTime>1;},
+ playing05:()=>{const a=document.querySelector('#audio');return !a.paused&&a.currentTime>0.5;},
+ seeked58:()=>{const a=document.querySelector('#audio');return a.currentTime>a.duration*0.58&&!a.paused&&!a.seeking;}
+};
+const waitAudio=(name,_arg,ms=30000)=>page.waitForFunction(AUDIO_WAITS[name],null,{timeout:ms});
 let catalog;
 await gate('app shell loads over '+new URL(opt.base).protocol+' with catalog',async()=>{
  const r=await page.goto(opt.base,{waitUntil:'networkidle'});assert(r.ok(),'status '+r.status());
@@ -60,7 +67,7 @@ if(opt.decodeAll)await gate('every catalog MP3 decodes in the browser (loadedmet
 });
 await gate('shuffle everything starts real playback',async()=>{
  await page.click('[data-shuffle-all]');
- await waitAudio('!a.paused&&a.currentTime>1.5',null,45000);
+ await waitAudio('playing15',null,45000);
  const s=await state();assert(s.shuffle===true,'shuffle not on');assert(s.repeat==='all','repeat not all');
  assert(await page.getAttribute('#shuffle','aria-pressed')==='true','shuffle button not pressed');
  const a=await audio();return {current:s.current,t:+a.t.toFixed(1),duration:+a.d.toFixed(1)};
@@ -68,7 +75,7 @@ await gate('shuffle everything starts real playback',async()=>{
 await gate('seeking jumps via HTTP byte ranges and keeps playing',async()=>{
  const before=ranged.length;
  await page.$eval('#seek',el=>{el.value='60';el.dispatchEvent(new Event('input',{bubbles:true}));});
- await waitAudio('a.currentTime>a.duration*0.58&&!a.paused&&!a.seeking',null,30000);
+ await waitAudio('seeked58',null,30000);
  const t1=(await audio()).t;await page.waitForTimeout(2000);const a=await audio();
  assert(a.t>t1+0.5,'playback did not advance after seek');
  const partial=ranged.filter(r=>r.status===206).length;assert(partial>0,'no 206 responses for audio');
@@ -78,13 +85,13 @@ await gate('continuous listening advances automatically at track end',async()=>{
  const s0=(await state()).current;
  await page.evaluate(()=>{const a=document.querySelector('#audio');a.currentTime=Math.max(0,a.duration-2.5);});
  await page.waitForFunction(id=>JSON.parse(localStorage.getItem('gfv-listening-room-v1')).current!==id,s0,{timeout:30000});
- await waitAudio('!a.paused&&a.currentTime>1',null,45000);
+ await waitAudio('playing1',null,45000);
  const s1=(await state()).current;assert(s1&&s1!==s0,'did not advance');return {from:s0,to:s1};
 });
 await gate('next and previous transport',async()=>{
  const a0=(await state()).current;await page.click('#next');
  await page.waitForFunction(id=>JSON.parse(localStorage.getItem('gfv-listening-room-v1')).current!==id,a0,{timeout:15000});
- await waitAudio('!a.paused&&a.currentTime>0.5',null,45000);
+ await waitAudio('playing05',null,45000);
  const a1=(await state()).current;await page.click('#previous');
  await page.waitForFunction(id=>JSON.parse(localStorage.getItem('gfv-listening-room-v1')).current!==id,a1,{timeout:15000});
  return {next:a1,previous:(await state()).current};
