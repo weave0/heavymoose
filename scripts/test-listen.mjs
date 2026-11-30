@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
 const {audit,parseArgs,deriveLocation,classify}=require('./audit-listen-library.cjs');
@@ -269,4 +270,52 @@ test('approved-albums launcher only requests read-only inventory outside the sou
   assert(script.includes('C:\\Heavy Moose\\Approved Album Audit'));
   assert(script.includes('audit-listen-library.cjs'));
   assert(!script.includes('--apply'));
+});
+
+
+test('approved source importer is read-only by default, SHA-pinned, idempotent, and refuses tampered media',()=>{
+  fs.mkdirSync(path.join(root,'dist'),{recursive:true});
+  const fixture=fs.mkdtempSync(path.join(root,'dist/approved-import-fixture-'));
+  const source=path.join(fixture,'my-originals');
+  fs.mkdirSync(source,{recursive:true});
+  fs.mkdirSync(path.join(fixture,'scripts'),{recursive:true});
+  fs.mkdirSync(path.join(fixture,'listen/staging'),{recursive:true});
+  const mp3=path.join(source,'approved.mp3');
+  const bytes=Buffer.from([0x49,0x44,0x33,0x04,0x00,0x00,0x00,0x00,0x00,0x00,0x11,0x11]);
+  fs.writeFileSync(mp3,bytes);
+  const hash=createHash('sha256').update(bytes).digest('hex');
+  fs.copyFileSync(path.join(root,'scripts/prepare-approved-albums.cjs'),path.join(fixture,'scripts/prepare-approved-albums.cjs'));
+  const albums=[['double-t-moose',17],['argh',13],['dark-cloud-circuit',12],['december-in-july',10],['nebulous-breakfast',15],['yippee-ki-yay',21],['word',15]];
+  const metadata={
+    schemaVersion:1,fileCount:103,artistId:'heavy-moose',
+    albums:albums.map(([id,n])=>({id,title:id,expectedTracks:n,tracks:Array.from({length:n},(_,i)=>({
+      number:i+1,title:'Track '+(i+1),titleStatus:id==='word'?'FILENAME_INFERRED_NOT_VERIFIED':'PUBLISHED_SOURCE_VERIFIED',
+      relativeTarget:'assets/audio/listen/heavy-moose/'+id+'/'+String(i+1).padStart(2,'0')+'.mp3',
+      sha256:hash,bytes:bytes.length,reviewFlags:id==='word'?['OFFICIAL_TITLE_UNVERIFIED']:[]
+    }))}))
+  };
+  fs.writeFileSync(path.join(fixture,'listen/staging/approved-albums-assets.json'),JSON.stringify(metadata));
+  fs.writeFileSync(path.join(fixture,'listen/catalog.json'),JSON.stringify({
+    artists:[{id:'heavy-moose',name:'Heavy Moose'}],
+    albums:albums.map(([id,n])=>({id,artistId:'heavy-moose',expectedTracks:n,tracks:[]})),
+    tracks:[]
+  }));
+  fs.writeFileSync(path.join(fixture,'listen/media-assets.json'),'[]');
+  const run=(apply=false)=>spawnSync(process.execPath,[path.join(fixture,'scripts/prepare-approved-albums.cjs'),'--source',source,...(apply?['--apply']:[])],{encoding:'utf8',timeout:30000});
+  assert.equal(run(false).status,0);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(fixture,'listen/catalog.json'))).tracks.length,0,'Dry run modified catalog');
+  assert.equal(run(true).status,0,'Apply must succeed without modifying originals');
+  const saved=JSON.parse(fs.readFileSync(path.join(fixture,'listen/catalog.json')));
+  const pins=JSON.parse(fs.readFileSync(path.join(fixture,'listen/media-assets.json')));
+  assert.equal(saved.tracks.length,103);assert.equal(pins.length,103);
+  assert.equal(saved.tracks.filter(t=>t.metadataStatus==='provisional').length,15);
+  assert(saved.tracks.every(t=>t.downloadAllowed===false));
+  assert.deepEqual(fs.readFileSync(mp3),bytes,'Source music changed');
+  assert.equal(run(true).status,0,'Repeated import must be idempotent');
+  const target=path.join(fixture,metadata.albums[0].tracks[0].relativeTarget);
+  fs.writeFileSync(target,'tampered');
+  const refused=run(true);
+  assert.notEqual(refused.status,0);
+  assert.match(refused.stderr,/different recording/);
+  assert.equal(fs.readFileSync(target,'utf8'),'tampered','Importer must not overwrite conflicting media');
 });
