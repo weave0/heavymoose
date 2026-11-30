@@ -1,4 +1,5 @@
 import {restore,nextId,searchCatalog,enqueueNext,moveInQueue,extendQueue} from './player.mjs';
+import {createLibraryBackup,mergeLibraryBackup} from './library-backup.mjs';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const audio=$('#audio'), main=$('#content');
@@ -145,6 +146,12 @@ function render(){
     main.innerHTML=`<a class="eyebrow" href="#playlists">← MY PLAYLISTS</a><h1 class="page-title">${esc(p.name)}</h1><p class="intro">${p.ids.length} songs, saved only in this browser.</p><div class="quick-buttons"><button class="primary" data-playlist-start="${esc(p.id)}" ${!p.ids.length?'disabled':''}>▶ Play playlist</button><button class="secondary" data-shuffle-playlist="${esc(p.id)}" ${!p.ids.length?'disabled':''}>⤨ Shuffle playlist</button><button class="secondary" data-delete-playlist="${esc(p.id)}">Delete playlist</button></div>${songTable(p.ids)}`;
   }else if(route==='queue'){
     main.innerHTML=`<span class="eyebrow">COMING THROUGH THE SPEAKERS</span><h1 class="page-title">Your queue.</h1><p class="intro">${state.queue.length} tracks. Use ↑ and ↓ to reorder. Shuffle ${state.shuffle?'on':'off'} · Repeat ${state.repeat}.</p><div class="quick-buttons"><button class="primary" data-start="queue" ${!state.queue.length?'disabled':''}>▶ Play queue</button><button class="secondary" data-shuffle-all>⤨ Shuffle everything</button><button class="secondary" data-clear="queue" ${!state.queue.length?'disabled':''}>Clear queue</button></div><label class="setting-row"><input id="continuous" type="checkbox" ${state.continuous?'checked':''}><span><strong>Keep the music going</strong><small>After this queue ends, continue through the rest of the available library. Repeat All keeps the current queue looping instead.</small></span></label>${songTable(state.queue,{queue:true})}`;
+  }else if(route==='library'){
+    main.innerHTML='<span class="eyebrow">YOURS. NO ACCOUNT NECESSARY.</span><h1 class="page-title">Your collection, your rules.</h1>'
+      +'<p class="intro">Your likes, playlists and queue are saved privately on this device. Export a small backup file to bring them to another phone or protect them if your browser storage is cleared.</p>'
+      +'<div class="collection-stats"><div><strong>'+state.likes.length+'</strong><span>Liked songs</span></div><div><strong>'+state.playlists.length+'</strong><span>Playlists</span></div><div><strong>'+state.queue.length+'</strong><span>Queued tracks</span></div></div>'
+      +'<section class="collection-panel"><div><span class="eyebrow">KEEP YOUR MUSIC COLLECTION</span><h2>Back it up. Bring it along.</h2><p>Download your saved selections as a JSON file, then import it here on another device. Import merges favorites and playlists without deleting what is already saved.</p><div class="quick-buttons"><button class="primary" data-export-library>↓ Export collection</button><button class="secondary" data-import-library>↑ Import backup</button></div><p class="collection-small">The backup contains song IDs, playlist names, queue and preferences—not MP3s, passwords, or browser data. Music still streams over the internet.</p></div></section>'
+      +'<section class="collection-panel"><span class="eyebrow">LISTEN ANYWHERE</span><h2>One tap from your home screen.</h2><p>Add the Listening Room to your phone for an app-like launch. No app store, no subscription, and no sign-in.</p><div class="quick-buttons"><button class="secondary" data-open-install>Get the app ↗</button></div><p class="collection-small">Installed web apps and normal browser tabs may use different storage depending on the browser; export your collection before switching browsers or phones. Android Auto catalog browsing still needs a native app.</p></section>';
   }else if(route==='about'){
     main.innerHTML=`<article class="about"><span class="eyebrow">WELCOME IN</span><h1 class="page-title">A room for the music.</h1><p>The Heavy Moose / Good Flippin Vibes listening room brings independent artists together. Free listening. No subscriptions or advertisements.</p><h2>Take your music further</h2><p>Play or shuffle the entire available catalog, make playlists, like songs, reorder your queue and continue into the next release automatically. These settings, your recent tracks and playback position are saved in this browser. Clearing browser data removes them; they do not sync between devices.</p><h2>On your phone or in the car</h2><p>Install from your browser’s Add to Home Screen option. Bluetooth and lock-screen playback controls use the browser’s Media Session support, which varies with device and Android version. A web app cannot provide native Android Auto album browsing or guarantee uninterrupted background playback, so test your phone and vehicle. Reopen the app and press Play if playback is interrupted.</p><h2>Listening-only recordings</h2><p>The app shell can load without a connection after your first visit, but streaming requires internet. Restricted recordings are not cached or available for offline downloads. A permitted download button appears only if an artist explicitly enables it.</p><p><a href="https://heavymoose.com" target="_blank" rel="noopener">Heavy Moose ↗</a> · <a href="https://goodflippinvibes.com" target="_blank" rel="noopener">Good Flippin Vibes ↗</a></p></article>`;
   }else{
@@ -170,6 +177,48 @@ function openPlaylistSave(id){
 function setMediaPosition(){
   if('mediaSession' in navigator && typeof navigator.mediaSession.setPositionState==='function' && Number.isFinite(audio.duration) && audio.duration>0){
     try{navigator.mediaSession.setPositionState({duration:audio.duration,playbackRate:audio.playbackRate,position:Math.min(audio.duration,Math.max(0,audio.currentTime))});}catch{}
+  }
+}
+function exportCollection(){
+  const data=createLibraryBackup(state,catalog.tracks);
+  const blob=new Blob([data],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');
+  link.href=url;
+  link.download='HeavyMoose-Listening-Collection-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(link);
+  link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+  toast('Collection backup saved. No music files were included.');
+}
+function isStandalone(){
+  return !!(window.matchMedia?.('(display-mode: standalone)').matches||navigator.standalone===true);
+}
+function installInstructions(){
+  const ua=navigator.userAgent||'';
+  if(/iphone|ipad|ipod/i.test(ua))
+    return 'On iPhone or iPad: open this page in Safari, tap Share, choose Add to Home Screen, then Add. Select Open as Web App when offered.';
+  if(/android/i.test(ua))
+    return 'On Android: open this page in Chrome or Samsung Internet, tap the browser menu (⋮), choose Install app or Add to Home screen, and confirm.';
+  return 'In Chrome or Edge, open the browser menu and choose Install Listening Room (or Install app). On other browsers, add this page to your bookmarks or home screen.';
+}
+function openInstallHelp(){
+  if(isStandalone()){toast('You are already using the installed Listening Room.');return;}
+  if(installPrompt){invokeNativeInstall();return;}
+  $('#install-steps').textContent=installInstructions();
+  $('#install-native').hidden=!installPrompt;
+  $('#install-help').showModal();
+}
+async function invokeNativeInstall(){
+  const prompt=installPrompt;installPrompt=null;
+  if(!prompt){openInstallHelp();return;}
+  try{
+    await prompt.prompt();
+    await prompt.userChoice;
+  }catch{
+    $('#install-steps').textContent=installInstructions();
+    $('#install-native').hidden=true;
+    $('#install-help').showModal();
   }
 }
 async function boot(){
@@ -208,6 +257,9 @@ async function boot(){
       persist();toast('Added to the end of your queue.');return;
     }
     if(b.dataset.save){openPlaylistSave(b.dataset.save);return;}
+    if(b.hasAttribute('data-export-library')){exportCollection();return;}
+    if(b.hasAttribute('data-import-library')){$('#backup-file').click();return;}
+    if(b.hasAttribute('data-open-install')){openInstallHelp();return;}
     if(b.dataset.remove!==undefined){
       const removed=state.queue.splice(Number(b.dataset.remove),1)[0];
       state.upNext=state.upNext.filter(x=>x!==removed);
@@ -295,7 +347,7 @@ async function boot(){
   for(const id of ['#repeat','#full-repeat'])$(id).onclick=cycleRepeat;
   $('#expand-player').onclick=()=>$('#full-player').showModal();
   $('#close-player').onclick=()=>$('#full-player').close();
-  for(const id of ['#full-queue','#full-likes'])$(id).onclick=()=>$('#full-player').close();
+  for(const id of ['#full-queue','#full-likes','#full-library'])$(id).onclick=()=>$('#full-player').close();
   $('#save-to-playlist').onclick=()=>{
     const p=state.playlists.find(p=>p.id===$('#playlist-select').value);
     const id=$('#save-to-playlist').dataset.track;
@@ -343,6 +395,41 @@ async function boot(){
     };
     for(const [action,handler] of Object.entries(handlers)){try{navigator.mediaSession.setActionHandler(action,handler);}catch{}}
   }
+  $('#backup-file').onchange=async event=>{
+    const file=event.target.files?.[0];
+    event.target.value='';
+    if(!file)return;
+    if(file.size>1024*1024){toast('Backup is too large. The Listening Room supports files up to 1 MB.');return;}
+    try{
+      const result=mergeLibraryBackup(await file.text(),state,catalog.tracks);
+      const report=result.summary;
+      const message='Import this collection? '+report.addedLikes+' new likes, '+report.addedPlaylists+' new playlists. Existing saved songs and playlists will be kept.';
+      if(!confirm(message))return;
+      const before=state.current;
+      state=result.state;
+      if(!before && state.current && tracks.has(state.current)){
+        const resumeId=state.current,resumeTime=state.time;
+        audio.src=tracks.get(resumeId).src;sourceGeneration++;
+        audio.addEventListener('loadedmetadata',()=>{
+          if(state.current===resumeId && resumeTime>0 && resumeTime<audio.duration)audio.currentTime=resumeTime;
+        },{once:true});
+      }
+      persist();render();
+      toast('Collection restored. '+(report.skippedUnknownTrackReferences?'Unavailable songs skipped: '+report.skippedUnknownTrackReferences+'.':'Likes and playlists are saved on this device.'));
+    }catch(err){toast(err.message||'Unable to open this collection backup.');}
+  };
+  $('#install').onclick=openInstallHelp;
+  $('#close-install').onclick=()=>$('#install-help').close();
+  $('#install-native').onclick=async()=>{
+    $('#install-help').close();
+    await invokeNativeInstall();
+  };
+  window.addEventListener('appinstalled',()=>{
+    installPrompt=null;
+    $('#install').hidden=true;
+    toast('The Listening Room was added to your device.');
+  });
+  if(isStandalone())$('#install').hidden=true;
   $('#search').oninput=render;
   window.addEventListener('hashchange',()=>{
     $('#search').value='';if($('#full-player').open)$('#full-player').close();
@@ -354,6 +441,5 @@ async function boot(){
   if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js',{scope:'./'})
     .catch(()=>toast('Offline app shell unavailable in this browser. Streaming is ready.'));
 }
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('#install').hidden=false;});
-$('#install').onclick=async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null;$('#install').hidden=true;}};
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('#install').hidden=isStandalone();});
 boot().catch(()=>{main.innerHTML='<h1 class="page-title">The room is taking a moment.</h1><p class="empty">We could not load the catalog. Check your connection and reload this page.</p>';});
