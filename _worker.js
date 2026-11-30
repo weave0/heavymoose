@@ -1,3 +1,5 @@
+import { applyHomepagePromo, isHomepagePath } from "./workers/heavymoose-release-notice.mjs";
+
 /**
  * Cloudflare Pages Advanced Mode Worker — heavymoose.com
  * Blocks internal files from public access.
@@ -29,6 +31,7 @@ export default {
       "/.github/",
       "/.husky/",
       "/.git/",
+      "/workers/",
     ];
 
     const blockedExact = new Set([
@@ -58,6 +61,12 @@ export default {
     }
 
     // Serve static asset via Cloudflare Pages
-    return env.ASSETS.fetch(request);
+    const response = await env.ASSETS.fetch(request);
+
+    // Homepage promo (Listening Room CTA, Restricted feature, compact notice).
+    // Applied here so every query-string variant (?utm_*, ?fbclid, ...) gets it;
+    // the heavymoose.com/ route Worker skips responses already marked.
+    if (isHomepagePath(decodedPath)) return applyHomepagePromo(response);
+    return response;
   },
 };
