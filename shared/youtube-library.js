@@ -41,7 +41,7 @@ if (typeof document !== 'undefined') (function () {
   let active=null;
   function closePlayer(restoreFocus=false) {
     if(!active)return;
-    const {frame,button,card}=active;active=null;
+    const {frame,button,card,close}=active;active=null;close.hidden=true;
     if(frame.isConnected)frame.replaceWith(button);
     card.classList.remove('is-playing');
     if(restoreFocus&&button.isConnected)button.focus();
@@ -68,9 +68,9 @@ if (typeof document !== 'undefined') (function () {
       closePlayer();
       const frame=el('iframe');frame.src='https://www.youtube-nocookie.com/embed/'+v.videoId+'?autoplay=1&rel=0';
       frame.title=title;frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';frame.allowFullscreen=true;
-      c.classList.add('is-playing');button.replaceWith(frame);active={frame,button,card:c};close.hidden=false;close.focus();
+      c.classList.add('is-playing');button.replaceWith(frame);active={frame,button,card:c,close};close.hidden=false;close.focus();
     });
-    close.addEventListener('click',()=>{closePlayer(true);close.hidden=true;});
+    close.addEventListener('click',()=>{closePlayer(true);});
     return c;
   }
   function control(label,node) {const wrap=el('label','hm-video-field');wrap.append(el('span','',label),node);return wrap;}
