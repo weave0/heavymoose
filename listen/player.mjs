@@ -18,6 +18,8 @@ export function restore(raw, tracks) {
     likes: valid(saved.likes), playlists, recent: valid(saved.recent, 30),
     shuffleSeen: valid(saved.shuffleSeen).filter(id => queue.includes(id)),
     shuffle: saved.shuffle === true,
+    release: typeof saved.release === 'string' ? saved.release.slice(0, 64) : null,
+    queueSource: ['all', 'list'].includes(saved.queueSource) ? saved.queueSource : null,
     repeat: ['off', 'all', 'one'].includes(saved.repeat) ? saved.repeat : 'off',
     continuous: saved.continuous !== false,
     volume: Number.isFinite(saved.volume) ? Math.max(0, Math.min(1, saved.volume)) : .8,
@@ -78,4 +80,48 @@ export function searchCatalog(catalog, query) {
     albums: catalog.albums.filter(a => `${a.title} ${artists.get(a.artistId)?.name} ${a.genre}`.toLocaleLowerCase().includes(q)),
     tracks: catalog.tracks.filter(t => `${t.title} ${artists.get(t.artistId)?.name} ${albums.get(t.albumId)?.title}`.toLocaleLowerCase().includes(q))
   };
+}
+
+// Stable fingerprint of the playable catalog (the release id as the app sees it): track count plus an
+// FNV-1a hash of the sorted track IDs. Any added, removed or renamed track changes it.
+export function catalogRelease(tracks) {
+  const ids = tracks.map(t => t.id).sort();
+  let h = 2166136261;
+  for (const ch of ids.join('\n')) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  return ids.length + '-' + h.toString(36);
+}
+
+// The whole library in catalog order (album order, then track order), playable tracks only.
+export function libraryIds(catalog) {
+  const ids = new Set(catalog.tracks.map(t => t.id));
+  return unique(catalog.albums.flatMap(a => a.tracks || []).filter(id => ids.has(id)));
+}
+
+// A queue saved before queueSource existed is treated as a whole-library queue when it was
+// started by Shuffle All / Play everything (repeat all) or spans three or more releases.
+function looksLikeLibraryQueue(state, catalog) {
+  if (state.queueSource) return state.queueSource === 'all';
+  if (!state.queue.length) return false;
+  if (state.repeat === 'all') return true;
+  const albumOf = new Map(catalog.tracks.map(t => [t.id, t.albumId]));
+  return new Set(state.queue.map(id => albumOf.get(id))).size >= 3;
+}
+
+// Bring a restored (or long-lived) state up to date with the catalog release. When the release
+// changes, a whole-library queue is rebuilt from the full current library so new albums join
+// shuffle and nonstop play at once; album, artist and playlist queues are left as chosen.
+export function reconcileRelease(state, catalog, release = catalogRelease(catalog.tracks)) {
+  if (state.release === release) return { state, changed: false, rebuilt: false };
+  const next = { ...state, release };
+  let rebuilt = false;
+  if (looksLikeLibraryQueue(state, catalog)) {
+    const library = libraryIds(catalog);
+    next.queue = library;
+    next.queueSource = 'all';
+    next.shuffleSeen = (state.shuffleSeen || []).filter(id => library.includes(id));
+    next.upNext = (state.upNext || []).filter(id => library.includes(id));
+    if (next.current && !library.includes(next.current)) next.current = null;
+    rebuilt = true;
+  }
+  return { state: next, changed: true, rebuilt };
 }

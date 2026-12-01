@@ -1,16 +1,17 @@
-import {restore,nextId,searchCatalog,enqueueNext,moveInQueue,extendQueue} from './player.mjs';
+import {restore,nextId,searchCatalog,enqueueNext,moveInQueue,extendQueue,catalogRelease,reconcileRelease,libraryIds} from './player.mjs';
 import {createLibraryBackup,mergeLibraryBackup} from './library-backup.mjs';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const audio=$('#audio'), main=$('#content');
 const storageKey='gfv-listening-room-v1';
 let catalog, state, artists, albums, tracks, timer, installPrompt, savingFailed=false, sourceGeneration=0;
-let history=[];
+let history=[],plannedNext=null,autoRetried=false,lastCatalogCheck=0;
+const prefetched=new Set();
 const time=s=>Number.isFinite(s)?`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`:'0:00';
 const toast=message=>{ $('#notice').textContent=message;$('#notice').classList.add('show');clearTimeout(timer);timer=setTimeout(()=>$('#notice').classList.remove('show'),4500); };
 function persist(){try{localStorage.setItem(storageKey,JSON.stringify(state));}catch{if(!savingFailed){toast('Device storage is unavailable. Your changes will last for this visit.');savingFailed=true;}}}
 function readStorage(){try{return localStorage.getItem(storageKey);}catch{return null;}}
-function allIds(){return catalog.albums.flatMap(a=>a.tracks).filter(id=>tracks.has(id));}
+function allIds(){return libraryIds(catalog);}
 function syncPlayer(){
   const t=tracks.get(state.current), a=t&&albums.get(t.albumId);
   const title=t?.title||'Find your next frequency';
@@ -38,10 +39,10 @@ function syncPlayer(){
   document.querySelectorAll('tr[data-track]').forEach(row=>row.classList.toggle('current',row.dataset.track===state.current));
 }
 function pushRecent(id){state.recent=[id,...state.recent.filter(x=>x!==id)].slice(0,30);}
-async function playTrack(id, queue=null, record=true){
+async function playTrack(id, queue=null, record=true, source='list'){
   const t=tracks.get(id);if(!t)return;
   if(record && state.current && state.current!==id)history.push(state.current);
-  if(queue){state.queue=[...new Set(queue.filter(x=>tracks.has(x)))];state.upNext=[];state.shuffleSeen=[];}
+  if(queue){state.queue=[...new Set(queue.filter(x=>tracks.has(x)))];state.upNext=[];state.shuffleSeen=[];state.queueSource=source;}
   if(!state.queue.includes(id))state.queue.push(id);
   if(state.shuffle){
     if(state.queue.length>0 && state.queue.every(x=>state.shuffleSeen.includes(x)) && state.repeat==='all' && !queue)state.shuffleSeen=[id];
@@ -50,36 +51,66 @@ async function playTrack(id, queue=null, record=true){
   state.upNext=state.upNext.filter(x=>x!==id);
   pushRecent(id);
   if(state.current!==id || !audio.getAttribute('src')){
-    state.current=id;state.time=0;audio.src=t.src;sourceGeneration++;
+    state.current=id;state.time=0;audio.src=t.src;sourceGeneration++;plannedNext=null;
   }
   const generation=sourceGeneration;
+  // Locked-screen safe order: metadata, then play() in the same task (inside the 'ended' handler
+  // when advancing), and only afterwards the storage and DOM work.
+  updateMediaMetadata(t);
+  const starting=audio.play();
+  if('mediaSession' in navigator)navigator.mediaSession.playbackState='playing';
   persist();syncPlayer();
-  if('mediaSession' in navigator && typeof MediaMetadata !== 'undefined'){
-    navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:artists.get(t.artistId)?.name||'',album:albums.get(t.albumId)?.title||'',artwork:[{src:new URL(albums.get(t.albumId)?.cover||'',location.href).href}]});
+  try{await starting;autoRetried=false;}catch(e){
+    if(generation===sourceGeneration && e.name!=='AbortError'){
+      if('mediaSession' in navigator)navigator.mediaSession.playbackState='paused';
+      toast('Playback could not start. Tap play to retry, or check your connection.');
+    }
   }
-  try{await audio.play();}catch(e){if(generation===sourceGeneration && e.name!=='AbortError')toast('Playback could not start. Tap play to retry, or check your connection.');}
   syncPlayer();
 }
-function startList(ids,{shuffle=false}={}){
+function updateMediaMetadata(t){
+  if(!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined' || !t)return;
+  const cover=new URL(albums.get(t.albumId)?.cover||'./icon-512.png',location.href).href;
+  try{navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:artists.get(t.artistId)?.name||'',album:albums.get(t.albumId)?.title||'',artwork:[{src:cover,sizes:'512x512'}]});}catch{}
+}
+// Pick the next song a little before the current one ends and warm its first bytes, so the
+// 'ended' advance starts from a hot connection even with the screen off. The plan is reused
+// only if nothing about the queue changed since it was made.
+function planKey(){return [state.current,state.shuffle,state.repeat,state.continuous,state.upNext[0]||'',state.queue.length,state.queueSource||''].join('|');}
+function planNext(){
+  let id=nextId(state,1,true);
+  if(!id && state.continuous && state.repeat==='off'){const ext=extendQueue(state.queue,allIds());if(ext.length>state.queue.length)id=nextId({...state,queue:ext},1,true);}
+  plannedNext=id&&id!==state.current?{id,key:planKey()}:null;
+  const t=plannedNext&&tracks.get(plannedNext.id);
+  if(t && !prefetched.has(t.src)){
+    prefetched.add(t.src);
+    fetch(t.src,{headers:{Range:'bytes=0-524287'},credentials:'same-origin'}).then(r=>r.body?.cancel?.()).catch(()=>prefetched.delete(t.src));
+  }
+}
+function startList(ids,{shuffle=false,source='list'}={}){
   const list=ids.filter(id=>tracks.has(id));
   if(!list.length){toast('No playable recordings in this collection yet.');return;}
   state.shuffle=shuffle;state.shuffleSeen=[];state.upNext=[];
   history=[];
   const first=shuffle?list[Math.floor(Math.random()*list.length)]:list[0];
-  playTrack(first,list);
+  playTrack(first,list,true,source);
 }
-function shuffleAll(){state.repeat='all';startList(allIds(),{shuffle:true});toast('Nonstop Shuffle All: no song repeats before the next cycle.');}
+function shuffleAll(){state.repeat='all';startList(allIds(),{shuffle:true,source:'all'});toast('Nonstop Shuffle All: no song repeats before the next cycle.');}
 function toggleLike(id){if(!tracks.has(id))return;state.likes=state.likes.includes(id)?state.likes.filter(x=>x!==id):[...state.likes,id];persist();syncPlayer();if(location.hash==='#likes')render();}
 function skip(direction=1,ended=false){
   if(direction<0 && audio.currentTime>3){audio.currentTime=0;return;}
   if(direction<0 && history.length){playTrack(history.pop(),null,false);return;}
-  let id=nextId(state,direction,ended);
+  let id=null;
+  if(ended && direction>0 && plannedNext && plannedNext.key===planKey() && tracks.has(plannedNext.id))id=plannedNext.id;
+  if(id && !state.queue.includes(id)){const extended=extendQueue(state.queue,allIds());if(extended.includes(id)){state.queue=extended;state.queueSource='all';}else id=null;}
+  if(!id)id=nextId(state,direction,ended);
   if(!id && direction>0 && state.continuous && state.repeat==='off'){
     const extended=extendQueue(state.queue,allIds());
-    if(extended.length>state.queue.length){state.queue=extended;id=nextId(state,direction,ended);}
+    if(extended.length>state.queue.length){state.queue=extended;state.queueSource='all';id=nextId(state,direction,ended);}
   }
+  plannedNext=null;
   if(id){if(id===state.current)audio.currentTime=0;playTrack(id);}
-  else{audio.pause();if(ended){state.time=0;audio.currentTime=0;persist();}syncPlayer();}
+  else{audio.pause();if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused';if(ended){state.time=0;audio.currentTime=0;persist();}syncPlayer();}
 }
 function albumCard(a){return `<article class="album"><a class="art-link" href="#album/${esc(a.id)}"><img src="${esc(a.cover)}" alt="${esc(a.title)} cover" loading="lazy"><span class="art-arrow" aria-hidden="true">↗</span></a><h3><a href="#album/${esc(a.id)}">${esc(a.title)}</a></h3><p>${esc(artists.get(a.artistId).name)} · ${esc(a.year)}</p><span class="badge ${a.tracks.length?'':'pending'}">${a.tracks.length===a.expectedTracks?'FULL RELEASE':a.tracks.length?`${a.tracks.length} TRACKS AVAILABLE`:'CATALOG ONLY'}</span></article>`;}
 function cards(list,all=false){return `<div class="grid ${all?'all-albums':''}">${list.map(albumCard).join('')}</div>`;}
@@ -229,6 +260,8 @@ async function boot(){
   albums=new Map(catalog.albums.map(a=>[a.id,a]));
   tracks=new Map(catalog.tracks.map(t=>[t.id,t]));
   state=restore(readStorage(),catalog.tracks);
+  {const r=reconcileRelease(state,catalog);state=r.state;if(r.changed)persist();}
+  lastCatalogCheck=Date.now();
   audio.volume=state.volume;$('#volume').value=state.volume;
   if(state.current){
     const restoredId=state.current,restoredTime=state.time;
@@ -279,7 +312,7 @@ async function boot(){
     if(b.hasAttribute('data-shuffle-all')){shuffleAll();return;}
     if(b.hasAttribute('data-resume')){
       if(state.current)playTrack(state.current);
-      else startList(state.queue.length?state.queue:allIds());return;
+      else startList(state.queue.length?state.queue:allIds(),{source:state.queue.length?(state.queueSource||'list'):'all'});return;
     }
     if(b.dataset.shuffleAlbum){startList(albums.get(b.dataset.shuffleAlbum)?.tracks||[],{shuffle:true});return;}
     if(b.dataset.artist){startList(allIds().filter(id=>tracks.get(id)?.artistId===b.dataset.artist));return;}
@@ -311,7 +344,7 @@ async function boot(){
       const key=b.dataset.start;
       if(key==='all')state.repeat='all';
       const list=key==='all'?allIds():key==='likes'?state.likes:key==='recent'?state.recent:key==='queue'?state.queue:albums.get(key)?.tracks||[];
-      startList(list);
+      startList(list,{source:key==='all'?'all':'list'});
     }
   });
   main.addEventListener('submit',e=>{
@@ -328,7 +361,7 @@ async function boot(){
     }
   });
   const togglePlayback=()=>{
-    if(!state.current)startList(state.queue.length?state.queue:allIds());
+    if(!state.current)startList(state.queue.length?state.queue:allIds(),{source:state.queue.length?(state.queueSource||'list'):'all'});
     else if(audio.paused)playTrack(state.current);
     else audio.pause();
   };
@@ -376,18 +409,30 @@ async function boot(){
     state.time=audio.currentTime;
     const now=Date.now();
     if(now-lastPosition>1000){setMediaPosition();lastPosition=now;}
+    if(d>0&&Number.isFinite(d)&&d-audio.currentTime<25&&!audio.paused&&(!plannedNext||plannedNext.key!==planKey()))planNext();
     if(now-lastSave>3000){persist();lastSave=now;}
   };
   audio.ontimeupdate=updateTimeline;audio.onloadedmetadata=updateTimeline;
+  // Advance from the media element's own 'ended' event (fires with the screen off), synchronously.
   audio.onended=()=>skip(1,true);
   audio.onplay=audio.onpause=()=>{
+    // The 'pause' that precedes 'ended' is not a user pause: keep the media session 'playing'
+    // so Android keeps the session (and the page) alive across the track change.
+    if(audio.ended && state.continuous)return;
     syncPlayer();persist();
     if('mediaSession'in navigator)navigator.mediaSession.playbackState=audio.paused?'paused':'playing';
   };
-  audio.onerror=()=>{toast('Recording unavailable. Check your connection, then press Play to retry.');syncPlayer();};
+  audio.onerror=()=>{
+    // One automatic retry for a network hiccup on the new song (common right after the screen locks).
+    if(audio.error&&audio.error.code===2&&!autoRetried&&state.current&&tracks.has(state.current)){
+      autoRetried=true;const id=state.current,t=tracks.get(id);
+      setTimeout(()=>{if(state.current===id){audio.src=t.src;sourceGeneration++;audio.play().catch(()=>{});}},1500);return;
+    }
+    if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused';
+    toast('Recording unavailable. Check your connection, then press Play to retry.');syncPlayer();};
   if('mediaSession'in navigator){
     const handlers={
-      play:()=>state.current?playTrack(state.current):startList(state.queue.length?state.queue:allIds()),
+      play:()=>state.current?playTrack(state.current):startList(state.queue.length?state.queue:allIds(),{source:state.queue.length?(state.queueSource||'list'):'all'}),
       pause:()=>audio.pause(),stop:()=>audio.pause(),
       nexttrack:()=>skip(),previoustrack:()=>skip(-1),
       seekto:d=>{if(Number.isFinite(d.seekTime)&&Number.isFinite(audio.duration))audio.currentTime=Math.max(0,Math.min(audio.duration,d.seekTime));},
@@ -437,10 +482,35 @@ async function boot(){
     render();window.scrollTo(0,0);
   });
   window.addEventListener('pagehide',persist);
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')persist();});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')persist();else refreshCatalog();});
+  window.addEventListener('online',()=>refreshCatalog());
+  window.addEventListener('pageshow',e=>{if(e.persisted)refreshCatalog(true);});
   render();
-  if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js',{scope:'./'})
+  if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'})
+    .then(reg=>{swRegistration=reg;})
     .catch(()=>toast('Offline app shell unavailable in this browser. Streaming is ready.'));
+}
+let swRegistration=null;
+// An installed app can stay open for days. When it comes back to the foreground, check for a new
+// catalog release and adopt it in place (playback continues); whole-library queues gain the new songs.
+async function refreshCatalog(force=false){
+  if(!catalog||(!force&&Date.now()-lastCatalogCheck<60000))return;
+  lastCatalogCheck=Date.now();
+  try{swRegistration?.update?.().catch(()=>{});}catch{}
+  try{
+    const response=await fetch('./catalog.json',{cache:'no-cache'});if(!response.ok)return;
+    const fresh=await response.json();
+    const release=catalogRelease(fresh.tracks);if(release===state.release)return;
+    const added=fresh.tracks.length-catalog.tracks.length;
+    catalog=fresh;
+    artists=new Map(catalog.artists.map(a=>[a.id,a]));albums=new Map(catalog.albums.map(a=>[a.id,a]));tracks=new Map(catalog.tracks.map(t=>[t.id,t]));
+    const keepTime=audio.currentTime;
+    state=restore(JSON.stringify(state),catalog.tracks);
+    state=reconcileRelease(state,catalog,release).state;state.time=keepTime||state.time;plannedNext=null;
+    persist();
+    if(!document.querySelector('dialog[open]'))render();syncPlayer();
+    toast(added>0?'New music is here: '+added+' more songs. Shuffle All now includes them.':'The music library was updated.');
+  }catch{}
 }
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('#install').hidden=isStandalone();});
 boot().catch(()=>{main.innerHTML='<h1 class="page-title">The room is taking a moment.</h1><p class="empty">We could not load the catalog. Check your connection and reload this page.</p>';});

@@ -8,7 +8,7 @@ import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
 const {audit,parseArgs,deriveLocation,classify}=require('./audit-listen-library.cjs');
-import {restore,nextId,searchCatalog,enqueueNext,moveInQueue,extendQueue} from '../listen/player.mjs';
+import {restore,nextId,searchCatalog,enqueueNext,moveInQueue,extendQueue,catalogRelease,reconcileRelease,libraryIds} from '../listen/player.mjs';
 import {createLibraryBackup,mergeLibraryBackup,BACKUP_FORMAT} from '../listen/library-backup.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const catalog=JSON.parse(fs.readFileSync(path.join(root,'listen/catalog.json'),'utf8'));
@@ -108,7 +108,7 @@ test('mobile controls, explicit all-library actions and restricted audio safegua
   const sw=fs.readFileSync(path.join(root,'listen/sw.js'),'utf8');
   for(const value of ['id="full-player"','id="full-seek"','id="full-like"','id="save-dialog"','#playlists','#recent'])assert(html.includes(value),value);
   for(const value of ['data-shuffle-all','data-playlist-start','data-save-queue','setPositionState','seekbackward','seekforward','state.continuous'])assert(app.includes(value),value);
-  assert(css.includes('min-width:44px'));assert(sw.includes('gfv-room-shell-v6'));
+  assert(css.includes('min-width:44px'));assert(sw.includes('gfv-room-shell-v7'));
   assert(!/const SHELL=[^\n]*\.(mp3|wav|m4a)/.test(sw));
   assert(catalog.tracks.filter(t=>t.albumId==='80s-maybe-included').every(t=>t.downloadAllowed===false));
 });
@@ -260,7 +260,7 @@ test('PWA install has real 192/512 icons, visible entry point and noncached list
   assert(app.includes('mergeLibraryBackup'));
   assert(app.includes('data-export-library'));
   const sw=fs.readFileSync(path.join(root,'listen/sw.js'),'utf8');
-  assert(sw.includes('gfv-room-shell-v6'));
+  assert(sw.includes('gfv-room-shell-v7'));
   assert(sw.includes('library-backup.mjs'));
   assert(!/const SHELL=[^\n]*\.(mp3|wav|m4a)/.test(sw));
 });
@@ -381,4 +381,59 @@ test('missing audio answers a non-cacheable 404 page, never the SPA shell; batch
   for(const a of release.albums)for(const tr of a.tracks)assert.equal(tr.relativeTarget,'assets/audio/listen/heavy-moose/b3r2/'+a.id+'/'+String(tr.number).padStart(2,'0')+'.mp3');
   const ids=new Set(catalog.tracks.map(x=>x.id));assert.equal(ids.size,catalog.tracks.length);
   for(const tr of catalog.tracks.filter(x=>['fwomp','nutha','pas-de-l-art'].includes(x.albumId)))assert.match(tr.src,/^\.\/assets\/audio\/listen\/heavy-moose\/b3r2\//);
+});
+
+test('Shuffle All over the full 178-song library reaches every song, Batch 3 included, before repeating',()=>{
+  const library=libraryIds(catalog);
+  assert.equal(library.length,catalog.tracks.length);assert.equal(new Set(library).size,library.length);
+  for(const album of ['fwomp','nutha','pas-de-l-art'])assert(library.some(id=>catalog.tracks.find(t=>t.id===id).albumId===album),album+' missing from the library');
+  let seed=7;const rnd=()=>((seed=Math.imul(seed,1103515245)+12345>>>0)/2**32);
+  for(let run=0;run<5;run++){
+    const state={queue:library,current:library[Math.floor(rnd()*library.length)],shuffle:true,repeat:'all',upNext:[],shuffleSeen:[]};
+    state.shuffleSeen=[state.current];const visited=new Set([state.current]);
+    for(let i=1;i<library.length;i++){const id=nextId(state,1,true,rnd);assert(id&&!visited.has(id),'repeat before cycle end');visited.add(id);state.current=id;state.shuffleSeen.push(id);}
+    assert.equal(visited.size,library.length);
+    assert(['fwomp-01','nutha-01','pas-de-l-art-24'].every(id=>visited.has(id)));
+  }
+});
+
+test('a queue saved under an older catalog release is rebuilt with the new songs; chosen album queues are kept',()=>{
+  const release=catalogRelease(catalog.tracks);assert.match(release,/^\d+-[0-9a-z]+$/);
+  assert.notEqual(release,catalogRelease(catalog.tracks.slice(0,128)));
+  assert.equal(release,catalogRelease([...catalog.tracks].reverse()));
+  const old=catalog.tracks.filter(t=>!['fwomp','nutha','pas-de-l-art'].includes(t.albumId)).map(t=>t.id);
+  assert.equal(old.length,128);
+  // Legacy state (before release/queueSource existed): Shuffle All queue of the 128 earlier songs.
+  const legacy=restore(JSON.stringify({queue:old,current:old[5],shuffle:true,repeat:'all',shuffleSeen:old.slice(0,10),likes:[old[1]],playlists:[{id:'p1',name:'Mine',ids:[old[2]]}]}),catalog.tracks);
+  assert.equal(legacy.release,null);assert.equal(legacy.queueSource,null);
+  const r=reconcileRelease(legacy,catalog);
+  assert(r.changed&&r.rebuilt);assert.equal(r.state.queue.length,178);assert.equal(r.state.queueSource,'all');assert.equal(r.state.release,release);
+  assert(r.state.queue.includes('nutha-07')&&r.state.queue.includes('pas-de-l-art-02'));
+  assert.equal(r.state.current,old[5]);assert.deepEqual(r.state.shuffleSeen,old.slice(0,10));
+  assert.deepEqual(r.state.likes,[old[1]]);assert.deepEqual(r.state.playlists[0].ids,[old[2]]);
+  // Unchanged release: nothing happens.
+  const again=reconcileRelease(r.state,catalog);assert.equal(again.changed,false);assert.equal(again.state,r.state);
+  // An album queue the listener chose stays exactly as chosen.
+  const word=catalog.albums.find(a=>a.id==='word').tracks;
+  const albumState=restore(JSON.stringify({queue:word,current:word[0],queueSource:'list',release:'128-old',repeat:'off'}),catalog.tracks);
+  const kept=reconcileRelease(albumState,catalog);assert(kept.changed&&!kept.rebuilt);assert.deepEqual(kept.state.queue,word);
+  // A persisted state round-trips release and queueSource.
+  const round=restore(JSON.stringify(r.state),catalog.tracks);assert.equal(round.release,release);assert.equal(round.queueSource,'all');
+});
+
+test('locked-screen continuous play: one audio element, advance from ended with play() first, full media session',()=>{
+  const app=fs.readFileSync(path.join(root,'listen/app.js'),'utf8');
+  const html=fs.readFileSync(path.join(root,'listen/index.html'),'utf8');
+  assert.equal((html.match(/<audio\b/g)||[]).length,1);assert(!/new Audio\(/.test(app),'app must reuse its single audio element');
+  assert(app.includes('audio.onended=()=>skip(1,true);'));
+  const play=app.slice(app.indexOf('async function playTrack('),app.indexOf('function updateMediaMetadata('));
+  assert(play.indexOf('audio.src=t.src')<play.indexOf('const starting=audio.play();'));
+  assert(play.indexOf('const starting=audio.play();')<play.indexOf('persist();syncPlayer();'),'play() must be requested before storage/DOM work');
+  assert(!/await[^;]*\n?[^;]*const starting/.test(play.slice(0,play.indexOf('const starting'))),'no await before play()');
+  assert(app.includes("if(audio.ended && state.continuous)return;"),'the pause before ended must not mark the session paused');
+  for(const action of ['play','pause','stop','nexttrack','previoustrack','seekto','seekbackward','seekforward'])assert(new RegExp('\\b'+action+':').test(app),action);
+  assert(app.includes('setPositionState')&&app.includes('new MediaMetadata('));
+  assert(app.includes("Range:'bytes=0-524287'"),'next-song warm-up');
+  assert(!/setTimeout\([^)]*skip\(/.test(app)&&!/requestAnimationFrame\([^)]*skip\(/.test(app),'advance must not depend on timers');
+  assert(app.includes("updateViaCache:'none'")&&app.includes('refreshCatalog'));
 });

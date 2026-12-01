@@ -3,7 +3,7 @@
 //   npm i --no-save playwright-core   (or have it on NODE_PATH)
 //   node scripts/e2e-listen.mjs --base http://127.0.0.1:3001/ --expect-tracks 128 [--chrome PATH | --channel msedge] [--out e2e.json] [--shots DIR]
 // Gates: every catalog MP3 decodes in the browser, playback, seeking (HTTP 206), shuffle-all, continuous
-// play across a track end, next/previous, favorites (persist across reload), playlists, collection backup
+// play across a track end (also with the page hidden), stale-catalog/SW update pickup, next/previous, favorites (persist across reload), playlists, collection backup
 // export -> wipe -> import, mobile layout without sideways scrolling, and PWA installability (manifest,
 // service worker control, icons, Chrome's own installability check).
 import fs from 'node:fs';
@@ -46,7 +46,8 @@ const AUDIO_WAITS={
  playing05:()=>{const a=document.querySelector('#audio');return !a.paused&&a.currentTime>0.5;},
  seeked58:()=>{const a=document.querySelector('#audio');return a.currentTime>a.duration*0.58&&!a.paused&&!a.seeking;}
 };
-const waitAudio=(name,_arg,ms=30000)=>page.waitForFunction(AUDIO_WAITS[name],null,{timeout:ms});
+// Interval polling (not requestAnimationFrame): rAF never runs while the tab is hidden.
+const waitAudio=(name,_arg,ms=30000)=>page.waitForFunction(AUDIO_WAITS[name],null,{timeout:ms,polling:250});
 let catalog;
 await gate('app shell loads over '+new URL(opt.base).protocol+' with catalog',async()=>{
  const r=await page.goto(opt.base,{waitUntil:'networkidle'});assert(r.ok(),'status '+r.status());
@@ -87,6 +88,30 @@ await gate('continuous listening advances automatically at track end',async()=>{
  await page.waitForFunction(id=>JSON.parse(localStorage.getItem('gfv-listening-room-v1')).current!==id,s0,{timeout:30000});
  await waitAudio('playing1',null,45000);
  const s1=(await state()).current;assert(s1&&s1!==s0,'did not advance');return {from:s0,to:s1};
+});
+await gate('screen off: continuous play advances from the ended event while the page is hidden',async()=>{
+ // Hide the player tab the way a locked phone does (another tab in front); if this Chrome build keeps
+ // the tab visible, fall back to overriding document.visibilityState and firing visibilitychange.
+ const cover=await ctx.newPage();await cover.goto('about:blank');await cover.bringToFront();await page.waitForTimeout(500);
+ let method='background tab';
+ if(await page.evaluate(()=>document.visibilityState)!=='hidden'){
+  method='visibilityState override';
+  await page.evaluate(()=>{Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>'hidden'});Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'));});
+ }
+ try{
+  if((await audio()).paused){await page.evaluate(()=>document.querySelector('#audio').play());}
+  await waitAudio('playing05',null,30000);
+  const s0=(await state()).current;
+  await page.evaluate(()=>{const a=document.querySelector('#audio');a.currentTime=Math.max(0,a.duration-2.5);});
+  await page.waitForFunction(id=>JSON.parse(localStorage.getItem('gfv-listening-room-v1')).current!==id,s0,{timeout:30000,polling:250});
+  await waitAudio('playing1',null,45000);
+  const after=await page.evaluate(()=>({vis:document.visibilityState,session:navigator.mediaSession?.playbackState,title:navigator.mediaSession?.metadata?.title}));
+  const s1=(await state()).current;const t1=catalog.tracks.find(t=>t.id===s1);
+  assert(s1&&s1!==s0,'did not advance while hidden');assert(after.vis==='hidden','page was not hidden during the advance');
+  assert(after.session==='playing','media session not playing after the advance: '+after.session);
+  assert(t1&&after.title===t1.title,'media session metadata not updated: '+after.title);
+  return {method,from:s0,to:s1,mediaSession:after.session};
+ }finally{await cover.close();await page.bringToFront();await page.evaluate(()=>{delete document.visibilityState;delete document.hidden;});}
 });
 await gate('next and previous transport',async()=>{
  const a0=(await state()).current;await page.click('#next');
@@ -163,6 +188,45 @@ await gate('mobile layout (412x915 touch) has no sideways scrolling and visible 
  await mp.tap('#expand-player');await mp.waitForTimeout(400);if(opt.shots)await mp.screenshot({path:path.join(opt.shots,'mobile-full-player.png')});
  assert(await mp.evaluate(()=>document.querySelector('#full-player').open),'full-screen player did not open');
  await m.close();await mobileBrowser.close();assert(bad.length===0,'horizontal overflow on '+bad.join(', '));return {routes:8,playControl:Math.round(box.width)+'px'};
+});
+const BATCH3=['fwomp','nutha','pas-de-l-art'];
+const staleCatalog=()=>{const c=structuredClone(catalog);const drop=new Set(c.tracks.filter(t=>BATCH3.includes(t.albumId)).map(t=>t.id));c.tracks=c.tracks.filter(t=>!drop.has(t.id));for(const a of c.albums)a.tracks=a.tracks.filter(id=>!drop.has(id));return c;};
+const legacyState=old=>({queue:old.tracks.map(t=>t.id),current:old.tracks[3].id,shuffle:true,repeat:'all',shuffleSeen:[old.tracks[3].id],likes:[old.tracks[1].id],playlists:[],recent:[],upNext:[],continuous:true,volume:.5,time:0});
+await gate('installed client with an old cached catalog and a saved pre-release queue picks up the full library',async()=>{
+ const old=staleCatalog();assert(old.tracks.length<catalog.tracks.length,'no newer songs to test with');
+ const b=await chromium.launch(launch);const c=await b.newContext();const p=await c.newPage();
+ try{
+  await p.goto(opt.base,{waitUntil:'networkidle'});await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
+  await p.reload({waitUntil:'networkidle'});assert(await p.evaluate(()=>!!navigator.serviceWorker.controller),'service worker not controlling');
+  // Plant the stale world: an old catalog in every shell cache (old and current names) plus a legacy saved queue.
+  await p.evaluate(async ({old,saved})=>{const body=JSON.stringify(old);for(const name of ['gfv-room-shell-v6',...(await caches.keys())]){const cache=await caches.open(name);await cache.put(new URL('./catalog.json',location.href).href,new Response(body,{headers:{'content-type':'application/json'}}));}localStorage.setItem('gfv-listening-room-v1',JSON.stringify(saved));},{old,saved:legacyState(old)});
+  await p.reload({waitUntil:'networkidle'});await p.waitForSelector('[data-shuffle-all]');
+  const text=await p.textContent('#content');assert(text.includes(catalog.tracks.length+' playable songs'),'app shows a stale catalog');
+  const s=await p.evaluate(()=>JSON.parse(localStorage.getItem('gfv-listening-room-v1')));
+  assert(s.queue.length===catalog.tracks.length,'saved queue not rebuilt: '+s.queue.length);assert(s.queueSource==='all'&&s.release,'release/queueSource not recorded');
+  assert(BATCH3.every(al=>s.queue.some(id=>catalog.tracks.find(t=>t.id===id)?.albumId===al)),'new albums missing from the rebuilt queue');
+  assert(s.likes.length===1&&s.current===old.tracks[3].id,'likes or current song lost');
+  const sw=await p.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();const names=await caches.keys();const cur=names.find(n=>n==='gfv-room-shell-v7');const hit=cur&&await (await caches.open(cur)).match(new URL('./catalog.json',location.href).href);return {script:reg?.active?.scriptURL,names,cachedTracks:hit?(await hit.json()).tracks.length:null};});
+  assert(sw.names.includes('gfv-room-shell-v7'),'current shell cache missing: '+sw.names);assert(sw.cachedTracks===catalog.tracks.length,'shell cache still holds a stale catalog: '+sw.cachedTracks);
+  return {shown:catalog.tracks.length,queue:s.queue.length,release:s.release,cachedCatalogTracks:sw.cachedTracks};
+ }finally{await b.close();}
+});
+await gate('long-running app adopts a new catalog release when it returns to the foreground',async()=>{
+ const old=staleCatalog();
+ const b=await chromium.launch(launch);const c=await b.newContext();
+ // The page boots against the previous release (fetch shim), then the new release goes live.
+ await c.addInitScript(({old,saved})=>{window.__staleCatalog=JSON.stringify(old);if(!localStorage.getItem('gfv-listening-room-v1'))localStorage.setItem('gfv-listening-room-v1',JSON.stringify(saved));const f=window.fetch.bind(window);window.fetch=(u,o)=>{if(window.__staleCatalog&&String(u).includes('catalog.json'))return Promise.resolve(new Response(window.__staleCatalog,{headers:{'content-type':'application/json'}}));return f(u,o);};},{old,saved:legacyState(old)});
+ const p=await c.newPage();
+ try{
+  await p.goto(opt.base,{waitUntil:'networkidle'});await p.waitForSelector('[data-shuffle-all]');
+  assert((await p.textContent('#content')).includes(old.tracks.length+' playable songs'),'did not boot on the previous release');
+  await p.evaluate(()=>{window.__staleCatalog=null;window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));});
+  await p.waitForFunction(n=>document.querySelector('#content').textContent.includes(n+' playable songs'),catalog.tracks.length,{timeout:20000});
+  const s=await p.evaluate(()=>JSON.parse(localStorage.getItem('gfv-listening-room-v1')));
+  assert(s.queue.length===catalog.tracks.length&&s.queueSource==='all','queue not rebuilt in place: '+s.queue.length);
+  const note=await p.textContent('#notice');
+  return {from:old.tracks.length,to:catalog.tracks.length,queue:s.queue.length,notice:note};
+ }finally{await b.close();}
 });
 await gate('no uncaught page errors',async()=>{assert(pageErrors.length===0,pageErrors.join(' | '));return null;});
 await ctx.close();fs.rmSync(profile,{recursive:true,force:true});
