@@ -1,0 +1,53 @@
+# Native Android app — test evidence (2026-12-01)
+
+**Legend.** **SIMULATED** = Android emulator (AVD `hm34`, Android 14 / API 34, google_apis x86_64, WHPX, on
+WeaverASUS, playing the live `https://listen.heavymoose.com` catalog over the network). **PHYSICAL** = a real
+phone / car. **No physical-device test has been run yet.** Android Auto is **not production-proven**.
+
+Build under test: `heavymoose-listening-room-0.1.0-test.apk` (release, test-signed; versionName 0.1.0-test,
+minSdk 26, targetSdk 35, compileSdk 36). SHA-256 values are in `SHA256SUMS.txt` next to the APK and in the PR.
+Raw evidence (JUnit XML/HTML reports, logcat, diagnostics exports) is kept outside Git at
+`C:\Users\brett\hm-release\android\evidence\emulator-2026-12-01\` and uploaded by CI as artifacts.
+
+Automated suites:
+- Unit (JVM/Robolectric): 26/26 pass — `CatalogTest`, `QueueLogicTest`, `NetworkRecoveryTest`, `LibraryTreeTest`.
+- Instrumented (`connectedDebugAndroidTest`, emulator): 10/10 pass.
+- Shell e2e (`android/scripts/emulator-e2e.sh`): discovery, media-button session, GSM call, extended locked run.
+
+| # | Brief verification item | Result | Evidence |
+|---|---|---|---|
+| 1 | All 178 songs discoverable and playable | **PASS (SIMULATED)** | `CatalogPlayabilityTest`: all 178 live tracks prepared, decoded and seeked near the end by ExoPlayer (≈645 min of audio, 0 failures). `BrowseAndAutoPathTest`: Songs tab lists 178. |
+| 2 | Shuffle Everything includes the complete catalog | **PASS (SIMULATED)** | `BrowseAndAutoPathTest`: `hm:shuffle-all` queue = 178 unique IDs equal to the catalog set; `QueueLogicTest`: no-repeat cycle, reshuffle on wrap with no immediate repeat. |
+| 3 | Playback continues with the screen locked | **PASS (SIMULATED)** | `LockedScreenPlaybackTest` (screen off, no Activity, service foreground). e2e extended locked run: see "Extended locked run" below. Physical 60-min test: checklist B6 — **NOT RUN**. |
+| 4 | Consecutive transitions need no interaction | **PASS (SIMULATED)** | `LockedScreenPlaybackTest`: 3 automatic transitions while locked; e2e locked run counts `transition` diagnostics events with reason AUTO. |
+| 5 | Bluetooth Next/Previous/Play/Pause control Heavy Moose | **PASS (SIMULATED)** / PHYSICAL NOT RUN | `MediaButtonTest`: KEYCODE_MEDIA_* via `input keyevent` (screen on) and `cmd media_session dispatch` (screen off, same path AVRCP uses), incl. 12× repeated Next; e2e confirms Heavy Moose is the system media-button session. Real AVRCP / steering wheel: checklist D16, D22. |
+| 6 | Android Auto recognizes Heavy Moose | **PARTIAL (SIMULATED protocol only)** — DHU **BLOCKED** | Manifest declares `com.google.android.gms.car.application` + `automotive_app_desc.xml` (media) and exports `android.media.browse.MediaBrowserService`; `cmd package query-services` lists `com.heavymoose.listen.playback.PlaybackService`. DHU (`extras;google;auto`) is installed, but the Android Auto app cannot be installed on the emulator without a Play-signed-in image, so the DHU had nothing to connect to. Needs a physical phone with Android Auto + *Unknown sources*. |
+| 7 | Albums and songs browsable via car media UI | **PASS (SIMULATED protocol)** / car **NOT RUN** | `BrowseAndAutoPathTest` browses root → Home/Albums/Songs → album → songs through both the Media3 `MediaBrowser` and the platform `android.media.browse.MediaBrowser` (the legacy protocol Android Auto uses), then `playFromMediaId`. 14 playable albums, artwork via `content://com.heavymoose.listen.artwork`. |
+| 8 | Navigation prompts, calls, competing media apps | **PASS (SIMULATED)** | `AudioFocusTest`: navigation-style transient-can-duck → ducks, keeps playing; transient loss (call) → pauses then resumes; permanent loss (another media app) → stops and stays stopped. e2e: real emulator GSM call (`adb emu gsm call/cancel`) suppressed and restored playback. |
+| 9 | Cellular interruptions recover, no unwanted playback or skips | **PASS (SIMULATED)** | `NetworkInterruptionTest` (3): outage mid-song resumes the **same** song (no skip); user pause during outage stays paused after recovery; short drop absorbed by the 60–240 s buffer. `NetworkRecoveryTest` covers the 10-min auto-resume limit. Real dead zones: checklist C14. |
+| 10 | Catalog additions without a new APK | **PASS (SIMULATED)** | `CatalogMigrationTest` (MockWebServer 163 → 178 songs): refresh keeps the current song/position; the new songs join the unplayed remainder of the running shuffle cycle. App refreshes on start, when stale (6 h) and from the menu. |
+| 11 | Web playback and production audio unchanged | **PASS** | Branch diff vs `feat/listening-room` adds only `android/`, `.github/workflows/android.yml` and five `docs/android-*` / PWA-findings docs — no PWA, Worker, Pages or audio file changed. Production `catalog.json` SHA-256 `54f4d72e…19e21` identical before (15:04 CT) and after (15:53 CT) the work; `listen.heavymoose.com` and `heavymoose.com` return 200. CI guard fails the build if audio or keystores are committed. |
+
+## Extended locked run (e2e, SIMULATED)
+Run 15:52–16:08 CT on the final debug build (SHA-256 `531bac7f…c47ea9`, same sources as the test APK):
+cold start → *Shuffle everything* → Home → GSM call (playback suppressed, then focus restored) → screen off
+15 min with no app in the foreground → **4 automatic song transitions, session still PLAYING, 0 problems
+(no player errors, no skipped tracks, no automatic pauses)** → `PASS`. The app was confirmed discoverable as a
+`MediaBrowserService` and the system media-button session. A first attempt at 15:50 CT stopped at the discovery
+step because the script's grep pattern was wrong (the service was listed); the pattern was fixed and the run
+repeated. The physical 60-minute locked test is still required (checklist B6).
+
+## CI
+GitHub Actions `Android (native Listening Room)`: job 1 (unit tests, debug + release-unsigned APK, guard against
+audio/keystores, artifact upload) and job 2 (reactivecircus emulator API 34: `connectedDebugAndroidTest` +
+`emulator-e2e.sh`, evidence artifact). The first run's emulator job failed before any test ran: Maven Central
+returned HTTP 429 (rate limit) while resolving dependencies, which is unrelated to the code; the workflow now has a
+concurrency group so the push and PR runs don't double up.
+
+## Remaining physical blockers
+1. Real phone: extended ≥60-min locked test on cellular, OEM battery manager behaviour (checklist B).
+2. Real Bluetooth / AVRCP and steering-wheel controls, incl. the "Next opens Amazon Music" symptom (checklist D16–D17).
+3. Android Auto / DHU: needs a phone with the Android Auto app; sideloaded APK requires Android Auto
+   developer settings → **Unknown sources** (checklist D18–D27).
+4. Real calls, Maps navigation prompts, real cellular dead zones (checklist C).
+5. No Play Store distribution (no paid registration was made).
