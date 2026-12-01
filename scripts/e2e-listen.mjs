@@ -199,8 +199,11 @@ await gate('installed client with an old cached catalog and a saved pre-release 
   await p.goto(opt.base,{waitUntil:'networkidle'});await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
   await p.reload({waitUntil:'networkidle'});assert(await p.evaluate(()=>!!navigator.serviceWorker.controller),'service worker not controlling');
   // Plant the stale world: an old catalog in every shell cache (old and current names) plus a legacy saved queue.
-  await p.evaluate(async ({old,saved})=>{const body=JSON.stringify(old);for(const name of ['gfv-room-shell-v6',...(await caches.keys())]){const cache=await caches.open(name);await cache.put(new URL('./catalog.json',location.href).href,new Response(body,{headers:{'content-type':'application/json'}}));}localStorage.setItem('gfv-listening-room-v1',JSON.stringify(saved));},{old,saved:legacyState(old)});
-  await p.reload({waitUntil:'networkidle'});await p.waitForSelector('[data-shuffle-all]');
+  await p.evaluate(async ({old,saved})=>{const body=JSON.stringify(old);for(const name of ['gfv-room-shell-v6',...(await caches.keys())]){const cache=await caches.open(name);await cache.put(new URL('./catalog.json',location.href).href,new Response(body,{headers:{'content-type':'application/json'}}));}},{old});
+  // Leave the app first (its pagehide handler saves state), then plant the legacy saved queue from a
+  // same-origin page that does not run the app, and reopen the app like a returning listener.
+  await p.goto(opt.base+'manifest.webmanifest');await p.evaluate(saved=>localStorage.setItem('gfv-listening-room-v1',JSON.stringify(saved)),legacyState(old));
+  await p.goto(opt.base,{waitUntil:'networkidle'});await p.waitForSelector('[data-shuffle-all]');
   const text=await p.textContent('#content');assert(text.includes(catalog.tracks.length+' playable songs'),'app shows a stale catalog');
   const s=await p.evaluate(()=>JSON.parse(localStorage.getItem('gfv-listening-room-v1')));
   assert(s.queue.length===catalog.tracks.length,'saved queue not rebuilt: '+s.queue.length);assert(s.queueSource==='all'&&s.release,'release/queueSource not recorded');
