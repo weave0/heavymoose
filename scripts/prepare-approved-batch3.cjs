@@ -28,6 +28,9 @@ function validatePlan(audit,release,catalog,pins,requested){
  const available=new Map(release.albums.map(a=>[a.id,a]));
  const selected=requested||[...available.keys()];
  if(!selected.length||new Set(selected).size!==selected.length)throw Error('Empty or repeated album selection');
+ const segment=release.pathSegment===undefined?'':release.pathSegment;
+ if(segment!==''&&!/^[a-z0-9][a-z0-9-]{0,31}$/.test(segment))throw Error('Invalid pathSegment');
+ const prefix='assets/audio/listen/heavy-moose/'+(segment?segment+'/':'');
  const tracks=[],seen=new Set(),existingIds=new Map(catalog.tracks.map(t=>[t.id,t]));
  const pinByPath=new Map(pins.map(p=>[p.path,p]));
  const pinByHash=new Map(pins.map(p=>[p.sha256,p.path]));
@@ -38,7 +41,7 @@ function validatePlan(audit,release,catalog,pins,requested){
   const order=[];
   for(let i=0;i<a.tracks.length;i++){
    const t=a.tracks[i],n=i+1,num=String(n).padStart(2,'0'),tid=id+'-'+num;
-   const expected='assets/audio/listen/heavy-moose/'+id+'/'+num+'.mp3';
+   const expected=prefix+id+'/'+num+'.mp3';
    if(t.number!==n||t.relativeTarget!==expected||!t.title||!goodStatus.has(t.titleStatus)||!Array.isArray(t.reviewFlags)||t.reviewFlags.length||t.decodeOk!==true)throw Error('Unresolved title/order/audio approval: '+tid);
    if(!/^[a-f0-9]{64}$/.test(t.sha256)||!Number.isInteger(t.bytes)||t.bytes<=0||t.bytes>limit)throw Error('Invalid asset pin: '+tid);
    const old=orig.tracks.find(x=>x.number===n);

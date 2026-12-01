@@ -360,3 +360,25 @@ test('batch 3 staging accepts only reviewed full albums and preserves the baseli
   held.albums=held.albums.filter(a=>a.id!=='pas-de-l-art');
   assert.throws(()=>validatePlan(source,held,catalog,pins,['pas-de-l-art']),/held/);
 });
+
+test('missing audio answers a non-cacheable 404 page, never the SPA shell; batch 3 lives under a fresh path',()=>{
+  const {AUDIO_404_PATH,AUDIO_404_HTML,writeAudioNotFound}=require('./listen-audio-404.cjs');
+  const tmp=fs.mkdtempSync(path.join(fs.realpathSync(require('node:os').tmpdir()),'listen-404-'));
+  try{
+    const written=writeAudioNotFound(tmp);
+    assert.equal(path.relative(tmp,written).split(path.sep).join('/'),AUDIO_404_PATH);
+    assert.equal(AUDIO_404_PATH,'assets/audio/404.html');
+    assert.equal(fs.readFileSync(written,'utf8'),AUDIO_404_HTML);
+    assert.ok(!fs.existsSync(path.join(tmp,'404.html')),'no top-level 404.html (keeps SPA routes)');
+  }finally{fs.rmSync(tmp,{recursive:true,force:true});}
+  const index=fs.readFileSync(path.join(root,'listen','index.html'),'utf8');
+  assert.notEqual(AUDIO_404_HTML,index);
+  assert.ok(!/<script/i.test(AUDIO_404_HTML)&&!/manifest|sw\.js/.test(AUDIO_404_HTML));
+  assert.ok(!fs.existsSync(path.join(root,'listen','404.html')));
+  assert.match(fs.readFileSync(path.join(root,'scripts','build-listen.cjs'),'utf8'),/writeAudioNotFound\(out\)/);
+  const release=JSON.parse(fs.readFileSync(path.join(root,'listen','staging','approved-batch3-release.json'),'utf8'));
+  assert.equal(release.pathSegment,'b3r2');
+  for(const a of release.albums)for(const tr of a.tracks)assert.equal(tr.relativeTarget,'assets/audio/listen/heavy-moose/b3r2/'+a.id+'/'+String(tr.number).padStart(2,'0')+'.mp3');
+  const ids=new Set(catalog.tracks.map(x=>x.id));assert.equal(ids.size,catalog.tracks.length);
+  for(const tr of catalog.tracks.filter(x=>['fwomp','nutha','pas-de-l-art'].includes(x.albumId)))assert.match(tr.src,/^\.\/assets\/audio\/listen\/heavy-moose\/b3r2\//);
+});

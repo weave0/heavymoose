@@ -88,6 +88,15 @@ async function main(){
   return r;
  });
  const problems=[];
+ // Missing audio must answer 404 with Cache-Control no-store (nested assets/audio/404.html), never the SPA shell.
+ // Uses a fresh, never-requested path so nothing cacheable is created even if the rule were absent.
+ let missingAudio=null;
+ {const nf=m.files.find(x=>x.path==='assets/audio/404.html');
+  const r=await get(urlFor(o.base,'assets/audio/listen/heavy-moose/__missing-'+stamp+'-'+crypto.randomBytes(4).toString('hex')+'/01.mp3'),{},1);
+  missingAudio={status:r.status,contentType:r.headers.get('content-type'),cacheControl:r.headers.get('cache-control'),cfCacheStatus:r.headers.get('cf-cache-status')};
+  const bad=[];if(r.status!==404)bad.push('status '+r.status);if(!/no-store/i.test(missingAudio.cacheControl||''))bad.push('cache-control '+missingAudio.cacheControl);
+  if(/audio/i.test(missingAudio.contentType||''))bad.push('content-type '+missingAudio.contentType);if(!nf||sha(r.body)!==nf.sha256)bad.push('body is not the audio 404 page');
+  if(bad.length)problems.push('missing audio URL is not a non-cacheable 404: '+bad.join('; '));else console.log('VERIFIED: missing audio URL -> 404, '+missingAudio.cacheControl);}
  const live=await get(urlFor(o.base,'catalog.json')+'?v=c'+stamp);
  let liveCatalog=null;try{liveCatalog=JSON.parse(live.body.toString('utf8'));}catch{problems.push('live catalog.json is not JSON');}
  const built=JSON.parse(fs.readFileSync(path.join(root,'dist','listen','catalog.json'),'utf8'));
@@ -96,7 +105,7 @@ async function main(){
  if(o.expect&&m.audio.length!==o.expect)problems.push('release manifest has '+m.audio.length+' audio files, expected '+o.expect);
  const audioOk=results.filter(r=>audioPaths.has(r.path)&&r.ok).length;
  const failed=results.filter(r=>!r.ok);
- const summary={releaseId:m.releaseId,base:o.base,checkedAt:new Date().toISOString(),files:results.length,filesOk:results.length-failed.length,audio:m.audio.length,audioOk,rangeProbes:results.reduce((n,r)=>n+(r.ranges?r.ranges.length:0),0),rangeProbes206:results.reduce((n,r)=>n+(r.ranges?r.ranges.filter(x=>x.ok).length:0),0),waiver:o.waivePagesDevRange?{type:'pages.dev range 200 (full SHA-verified body) accepted for preview only',approvedBy:'owner decision t10s2, 2026-11-30',filesWaived:results.filter(r=>r.rangeWaived).length}:null,liveTracks:liveCatalog?liveCatalog.tracks.length:null,problems:[...problems,...failed.map(f=>f.path+': '+f.problems.join('; '))]};
+ const summary={releaseId:m.releaseId,base:o.base,checkedAt:new Date().toISOString(),files:results.length,filesOk:results.length-failed.length,audio:m.audio.length,audioOk,rangeProbes:results.reduce((n,r)=>n+(r.ranges?r.ranges.length:0),0),rangeProbes206:results.reduce((n,r)=>n+(r.ranges?r.ranges.filter(x=>x.ok).length:0),0),waiver:o.waivePagesDevRange?{type:'pages.dev range 200 (full SHA-verified body) accepted for preview only',approvedBy:'owner decision t10s2, 2026-11-30',filesWaived:results.filter(r=>r.rangeWaived).length}:null,missingAudio,liveTracks:liveCatalog?liveCatalog.tracks.length:null,problems:[...problems,...failed.map(f=>f.path+': '+f.problems.join('; '))]};
  if(o.out)fs.writeFileSync(o.out,JSON.stringify({summary,results},null,1)+'\n');
  console.log(`AUDIO ${audioOk}/${m.audio.length} verified (200 + length + type + SHA-256 + 3 range probes each)`+(summary.waiver?` — range WAIVED on ${summary.waiver.filesWaived} files (pages.dev preview)`:''));
  console.log(`FILES ${summary.filesOk}/${summary.files} published files byte-identical; live catalog tracks: ${summary.liveTracks}`);

@@ -58,7 +58,23 @@
       "genre": "Dance",
       "cover": "./assets/images/releases/nutha.jpg",
       "expectedTracks": 15,
-      "tracks": []
+      "tracks": [
+        "nutha-01",
+        "nutha-02",
+        "nutha-03",
+        "nutha-04",
+        "nutha-05",
+        "nutha-06",
+        "nutha-07",
+        "nutha-08",
+        "nutha-09",
+        "nutha-10",
+        "nutha-11",
+        "nutha-12",
+        "nutha-13",
+        "nutha-14",
+        "nutha-15"
+      ]
     },
     {
       "id": "huck",
@@ -80,7 +96,19 @@
       "genre": "Dance",
       "cover": "./assets/images/releases/fwomp.jpg",
       "expectedTracks": 11,
-      "tracks": []
+      "tracks": [
+        "fwomp-01",
+        "fwomp-02",
+        "fwomp-03",
+        "fwomp-04",
+        "fwomp-05",
+        "fwomp-06",
+        "fwomp-07",
+        "fwomp-08",
+        "fwomp-09",
+        "fwomp-10",
+        "fwomp-11"
+      ]
     },
     {
       "id": "december-in-july",
@@ -293,7 +321,32 @@
       "genre": "Dance",
       "cover": "./assets/images/releases/pas-de-l-art.jpg",
       "expectedTracks": 24,
-      "tracks": []
+      "tracks": [
+        "pas-de-l-art-01",
+        "pas-de-l-art-02",
+        "pas-de-l-art-03",
+        "pas-de-l-art-04",
+        "pas-de-l-art-05",
+        "pas-de-l-art-06",
+        "pas-de-l-art-07",
+        "pas-de-l-art-08",
+        "pas-de-l-art-09",
+        "pas-de-l-art-10",
+        "pas-de-l-art-11",
+        "pas-de-l-art-12",
+        "pas-de-l-art-13",
+        "pas-de-l-art-14",
+        "pas-de-l-art-15",
+        "pas-de-l-art-16",
+        "pas-de-l-art-17",
+        "pas-de-l-art-18",
+        "pas-de-l-art-19",
+        "pas-de-l-art-20",
+        "pas-de-l-art-21",
+        "pas-de-l-art-22",
+        "pas-de-l-art-23",
+        "pas-de-l-art-24"
+      ]
     },
     {
       "id": "welp",
@@ -1700,6 +1753,456 @@
       "artistId": "heavy-moose",
       "title": "Word (oh)",
       "src": "./assets/audio/listen/heavy-moose/word/15.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "fwomp-01",
+      "albumId": "fwomp",
+      "artistId": "heavy-moose",
+      "title": "Worst Song",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/fwomp/01.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "fwomp-02",
+      "albumId": "fwomp",
+      "artistId": "heavy-moose",
+      "title": "Pantalones",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/fwomp/02.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "fwomp-03",
+      "albumId": "fwomp",
+      "artistId": "heavy-moose",
+      "title": "Fwompstrumental",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/fwomp/03.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "fwomp-04",
+      "albumId": "fwomp",
+      "artistId": "heavy-moose",
+      "title": "Happiest Song",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/fwomp/04.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "fwomp-05",
+      "albumId": "fwomp",
+      "artistId": "heavy-moose",
+      "title": "Some Kinda Thang",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/fwomp/05.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "fwomp-06",
+      "albumId": "fwomp",
+      "artistId": "heavy-moose",
+      "title": "Fwomp",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/fwomp/06.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "fwomp-07",
+      "albumId": "fwomp",
+      "artistId": "heavy-moose",
+      "title": "What'd Ya Expect?",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/fwomp/07.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "fwomp-08",
+      "albumId": "fwomp",
+      "artistId": "heavy-moose",
+      "title": "Fwompumental",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/fwomp/08.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "fwomp-09",
+      "albumId": "fwomp",
+      "artistId": "heavy-moose",
+      "title": "Nostalgy (We Ain't Done Yet)",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/fwomp/09.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "fwomp-10",
+      "albumId": "fwomp",
+      "artistId": "heavy-moose",
+      "title": "Notha Somethin",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/fwomp/10.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "fwomp-11",
+      "albumId": "fwomp",
+      "artistId": "heavy-moose",
+      "title": "Peaceful (At Ze End)",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/fwomp/11.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "nutha-01",
+      "albumId": "nutha",
+      "artistId": "heavy-moose",
+      "title": "Nth Step Fwomp",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/nutha/01.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "nutha-02",
+      "albumId": "nutha",
+      "artistId": "heavy-moose",
+      "title": "Dance Yo Boot",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/nutha/02.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "nutha-03",
+      "albumId": "nutha",
+      "artistId": "heavy-moose",
+      "title": "Woompty Flip",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/nutha/03.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "nutha-04",
+      "albumId": "nutha",
+      "artistId": "heavy-moose",
+      "title": "Strufaffle",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/nutha/04.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "nutha-05",
+      "albumId": "nutha",
+      "artistId": "heavy-moose",
+      "title": "Porku",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/nutha/05.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "nutha-06",
+      "albumId": "nutha",
+      "artistId": "heavy-moose",
+      "title": "Bag o Sandwiches",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/nutha/06.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "nutha-07",
+      "albumId": "nutha",
+      "artistId": "heavy-moose",
+      "title": "Who?",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/nutha/07.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "nutha-08",
+      "albumId": "nutha",
+      "artistId": "heavy-moose",
+      "title": "Strumentin",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/nutha/08.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "nutha-09",
+      "albumId": "nutha",
+      "artistId": "heavy-moose",
+      "title": "Bags",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/nutha/09.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "nutha-10",
+      "albumId": "nutha",
+      "artistId": "heavy-moose",
+      "title": "M-Flip",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/nutha/10.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "nutha-11",
+      "albumId": "nutha",
+      "artistId": "heavy-moose",
+      "title": "It's fine",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/nutha/11.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "nutha-12",
+      "albumId": "nutha",
+      "artistId": "heavy-moose",
+      "title": "Milk Bone",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/nutha/12.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "nutha-13",
+      "albumId": "nutha",
+      "artistId": "heavy-moose",
+      "title": "Wasn't Who",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/nutha/13.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "nutha-14",
+      "albumId": "nutha",
+      "artistId": "heavy-moose",
+      "title": "Struminstuff",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/nutha/14.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "nutha-15",
+      "albumId": "nutha",
+      "artistId": "heavy-moose",
+      "title": "Well (Beachish)",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/nutha/15.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "pas-de-l-art-01",
+      "albumId": "pas-de-l-art",
+      "artistId": "heavy-moose",
+      "title": "Pas de l'art",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/01.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "pas-de-l-art-02",
+      "albumId": "pas-de-l-art",
+      "artistId": "heavy-moose",
+      "title": "Sorry (kinda)",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/02.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "pas-de-l-art-03",
+      "albumId": "pas-de-l-art",
+      "artistId": "heavy-moose",
+      "title": "Crack",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/03.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "pas-de-l-art-04",
+      "albumId": "pas-de-l-art",
+      "artistId": "heavy-moose",
+      "title": "Suckas",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/04.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "pas-de-l-art-05",
+      "albumId": "pas-de-l-art",
+      "artistId": "heavy-moose",
+      "title": "Trains of Pugs",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/05.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "pas-de-l-art-06",
+      "albumId": "pas-de-l-art",
+      "artistId": "heavy-moose",
+      "title": "Adult Stuff",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/06.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "pas-de-l-art-07",
+      "albumId": "pas-de-l-art",
+      "artistId": "heavy-moose",
+      "title": "Francy Girl (Go Chloe)",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/07.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "pas-de-l-art-08",
+      "albumId": "pas-de-l-art",
+      "artistId": "heavy-moose",
+      "title": "Hrms",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/08.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "pas-de-l-art-09",
+      "albumId": "pas-de-l-art",
+      "artistId": "heavy-moose",
+      "title": "Gobstoppa",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/09.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "pas-de-l-art-10",
+      "albumId": "pas-de-l-art",
+      "artistId": "heavy-moose",
+      "title": "McSwagga",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/10.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "pas-de-l-art-11",
+      "albumId": "pas-de-l-art",
+      "artistId": "heavy-moose",
+      "title": "Yo Ho",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/11.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "pas-de-l-art-12",
+      "albumId": "pas-de-l-art",
+      "artistId": "heavy-moose",
+      "title": "Potato",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/12.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "pas-de-l-art-13",
+      "albumId": "pas-de-l-art",
+      "artistId": "heavy-moose",
+      "title": "Forgot (Paws)",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/13.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "pas-de-l-art-14",
+      "albumId": "pas-de-l-art",
+      "artistId": "heavy-moose",
+      "title": "Banana",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/14.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "pas-de-l-art-15",
+      "albumId": "pas-de-l-art",
+      "artistId": "heavy-moose",
+      "title": "Not Gettin' Young",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/15.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "pas-de-l-art-16",
+      "albumId": "pas-de-l-art",
+      "artistId": "heavy-moose",
+      "title": "Indeed",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/16.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "pas-de-l-art-17",
+      "albumId": "pas-de-l-art",
+      "artistId": "heavy-moose",
+      "title": "Fwackin Snugs",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/17.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "pas-de-l-art-18",
+      "albumId": "pas-de-l-art",
+      "artistId": "heavy-moose",
+      "title": "Sorry ('bout your wall)",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/18.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "pas-de-l-art-19",
+      "albumId": "pas-de-l-art",
+      "artistId": "heavy-moose",
+      "title": "Gobstoppa (Suga Rush)",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/19.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "pas-de-l-art-20",
+      "albumId": "pas-de-l-art",
+      "artistId": "heavy-moose",
+      "title": "Yo Ho (Argh)",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/20.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "pas-de-l-art-21",
+      "albumId": "pas-de-l-art",
+      "artistId": "heavy-moose",
+      "title": "Not Gettin' Young (gravy)",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/21.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "pas-de-l-art-22",
+      "albumId": "pas-de-l-art",
+      "artistId": "heavy-moose",
+      "title": "Pas de l'art (Oh là là)",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/22.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "pas-de-l-art-23",
+      "albumId": "pas-de-l-art",
+      "artistId": "heavy-moose",
+      "title": "Stack D Womp",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/23.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "published"
+    },
+    {
+      "id": "pas-de-l-art-24",
+      "albumId": "pas-de-l-art",
+      "artistId": "heavy-moose",
+      "title": "We All Drop (Rise)",
+      "src": "./assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/24.mp3",
       "downloadAllowed": false,
       "metadataStatus": "published"
     }

@@ -19,4 +19,6 @@ for(const url of files) {
   const target = path.join(out,relative);
   fs.mkdirSync(path.dirname(target),{recursive:true});fs.copyFileSync(source,target);
 }
+require('./listen-audio-404.cjs').writeAudioNotFound(out);
+if(fs.existsSync(path.join(out,'404.html')))throw Error('A top-level 404.html would disable the SPA fallback');
 console.log('Listening Room ready in dist/listen (isolated static deployment)');

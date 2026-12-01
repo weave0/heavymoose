@@ -29,7 +29,7 @@ function argsParse(args){
 }
 
 function destPath(relative){
- if(typeof relative!=='string'||!/^assets\/audio\/listen\/heavy-moose\/[a-z0-9-]+\/[0-9]{2,3}\.mp3$/.test(relative))
+ if(typeof relative!=='string'||!/^assets\/audio\/listen\/heavy-moose\/(?:[a-z0-9-]+\/)?[a-z0-9-]+\/[0-9]{2,3}\.mp3$/.test(relative))
   throw Error('Untrusted audio destination: '+relative);
  const dest=path.resolve(root,relative);
  if(!dest.startsWith(audioRoot+path.sep))throw Error('Unsafe destination: '+relative);

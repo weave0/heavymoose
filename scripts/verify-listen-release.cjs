@@ -111,6 +111,9 @@ function main(){
   audio.push({id:t.id,path:rel,bytes:built.bytes,sha256:built.sha256,pinned:!!want});
  }
  if(new Set(audio.map(a=>a.sha256)).size!==audio.length)throw Error('Two catalog songs point at byte-identical audio');
+ {const {AUDIO_404_PATH,AUDIO_404_HTML}=require('./listen-audio-404.cjs');const distDir=path.resolve(root,'dist','listen');
+  if(fs.existsSync(path.join(distDir,'404.html')))throw Error('Top-level 404.html would replace the SPA fallback');
+  const nf=path.join(distDir,...AUDIO_404_PATH.split('/'));if(!fs.existsSync(nf)||fs.readFileSync(nf,'utf8')!==AUDIO_404_HTML)throw Error('Missing '+AUDIO_404_PATH+': unknown audio URLs would get the cacheable SPA fallback');}
  const manifestOut=path.resolve(root,'dist','listen-release-manifest.json');
  published.sort((a,b)=>a.path<b.path?-1:1);
  const releaseId=crypto.createHash('sha256').update(JSON.stringify(published)).digest('hex');
@@ -121,6 +124,7 @@ function main(){
  if(expectPins!==null&&pins.length!==expectPins)throw Error('Expected exactly '+expectPins+' checksum pins, found '+pins.length);
  console.log('VERIFIED: '+catalog.tracks.length+' playable songs in '+catalog.albums.length+' release entries.');
  console.log('VERIFIED: '+pins.length+' checksum-pinned media files; '+(totalAudio/1024**2).toFixed(1)+' MiB catalog audio.');
+ console.log('VERIFIED: missing /assets/audio/ URLs answer the nested 404 page (no SPA fallback).');
  console.log('VERIFIED: PWA icons, offline app shell, audio range/no-cache guard and download restrictions.');
  console.log('No deployment was performed.');
 }

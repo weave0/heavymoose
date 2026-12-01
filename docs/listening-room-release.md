@@ -1,5 +1,5 @@
 # Heavy Moose Listening Room — zero-cost launch playbook
-**Updated November 30, 2026, 4:30 PM CT. LIVE: release `96ce167021d12de2…` (128 songs) is production deployment `14bb448b-3885-45de-acec-d6fb7036394f` on heavymoose-listen. Rollback target: `96dbe38a-cc48-4611-a382-be01362140e8` (previous 25-song build).**
+**Updated November 30, 2026, 6:15 PM CT. LIVE: release `20b27ee850341cf4…` (178 songs: 128 + Batch 3 Fwomp 11, Nutha 15, Pas de l'art 24) is production deployment `5eb9fdd7-0a62-49e3-a65d-e4e5c6ceeb61` on heavymoose-listen. Rollback target: `d3445fa2-5763-42be-a6a3-44d7146ef880` (the 128-song release, byte-identical to `14bb448b-3885-45de-acec-d6fb7036394f`). Batch 3 details: docs/listening-room-batch3.md.**
 
 The website already has a separate Cloudflare Pages project called \`heavymoose-listen\` and its verified custom domain \`https://listen.heavymoose.com\`. The main \`heavymoose\` Pages project and \`heavymoose.com\` homepage must never be modified by this release.
 
@@ -63,6 +63,8 @@ Refuses unless `preview-verification.json` has the same release id, zero problem
 - Production `14bb448b-3885-45de-acec-d6fb7036394f` (branch `main`): `verify-listen-deployment.cjs` on https://listen.heavymoose.com — 180/180 files, 128/128 MP3s (200, length, type, SHA-256) and 384/384 range probes returning 206; confirmed again from a second network. Browser gates on production: 12/12 (128 decoded, seek via 206, continuous, shuffle, favorites, playlists, backup, mobile, PWA installability).
 - Rollback: dashboard → heavymoose-listen → Deployments → `96dbe38a-cc48-4611-a382-be01362140e8` → Rollback to this deployment.
 - Remaining: physical Android checklist in [listening-room-android-qa.md](listening-room-android-qa.md).
+
+- Batch 3 production `5eb9fdd7-0a62-49e3-a65d-e4e5c6ceeb61` (November 30, 2026, 6:12 PM CT): 231/231 files, 178/178 MP3s SHA-256 verified, 534/534 range probes 206 with no waiver, missing-audio probe 404 + no-store, browser suite 12/12 on https://listen.heavymoose.com. Batch 3 audio lives under `assets/audio/listen/heavy-moose/b3r2/`.
 
 ## GitHub, production sync and future recovery
 
