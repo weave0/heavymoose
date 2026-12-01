@@ -1,5 +1,5 @@
 # Heavy Moose Listening Room — zero-cost launch playbook
-**Updated November 30, 2026, 6:15 PM CT. LIVE: release `20b27ee850341cf4…` (178 songs: 128 + Batch 3 Fwomp 11, Nutha 15, Pas de l'art 24) is production deployment `5eb9fdd7-0a62-49e3-a65d-e4e5c6ceeb61` on heavymoose-listen. Rollback target: `d3445fa2-5763-42be-a6a3-44d7146ef880` (the 128-song release, byte-identical to `14bb448b-3885-45de-acec-d6fb7036394f`). Batch 3 details: docs/listening-room-batch3.md.**
+**Updated November 30, 2026, 6:45 PM CT. LIVE: release `83d0216a83df7d3b…` (178 songs; app shell station-3 / service worker v7) is production deployment `e2497470-69a7-4956-b98a-93a568af45b1` on heavymoose-listen. Rollback target: `5eb9fdd7-0a62-49e3-a65d-e4e5c6ceeb61` (same 178 songs, previous app). Batch 3 details: docs/listening-room-batch3.md.**
 
 The website already has a separate Cloudflare Pages project called \`heavymoose-listen\` and its verified custom domain \`https://listen.heavymoose.com\`. The main \`heavymoose\` Pages project and \`heavymoose.com\` homepage must never be modified by this release.
 
@@ -65,6 +65,11 @@ Refuses unless `preview-verification.json` has the same release id, zero problem
 - Remaining: physical Android checklist in [listening-room-android-qa.md](listening-room-android-qa.md).
 
 - Batch 3 production `5eb9fdd7-0a62-49e3-a65d-e4e5c6ceeb61` (November 30, 2026, 6:12 PM CT): 231/231 files, 178/178 MP3s SHA-256 verified, 534/534 range probes 206 with no waiver, missing-audio probe 404 + no-store, browser suite 12/12 on https://listen.heavymoose.com. Batch 3 audio lives under `assets/audio/listen/heavy-moose/b3r2/`.
+
+- Phone fixes, production `e2497470-69a7-4956-b98a-93a568af45b1` (November 30, 2026, 6:42 PM CT): 231/231 files, 178/178 MP3s SHA-256, 534/534 range probes 206 (no waiver), browser suite 15/15 including screen-off advance, stale cached catalog pickup and in-place release adoption.
+  - Shuffle: saved and long-running queues now carry the catalog release id (track count + hash of IDs) and a queue source. When the release changes, a whole-library queue (Shuffle All / Play everything, or a legacy saved queue with repeat all or 3+ releases) is rebuilt from the full library; album, artist and playlist queues are kept. An open installed app re-checks catalog.json when it returns to the foreground (60 s throttle) and adopts a new release without stopping playback.
+  - Locked screen: play() is requested inside the ended handler before any storage/DOM work, the pause that precedes ended no longer marks the Media Session paused, the next song is chosen ~25 s early and its first 512 KB warmed, one automatic retry on a network error, and the Media Session reports paused only when playback really stops.
+  - Service worker v7 with updateViaCache none and an update check on foreground; catalog.json stays network-first.
 
 ## GitHub, production sync and future recovery
 
