@@ -38,16 +38,15 @@ step because the script's grep pattern was wrong (the service was listed); the p
 repeated. The physical 60-minute locked test is still required (checklist B6).
 
 ## CI
-GitHub Actions `Android (native Listening Room)`: job 1 (unit tests, debug + release-unsigned APK, guard against
+GitHub Actions `Android (native Listening Room)`: job 1 (unit tests, debug APK + test APK, guard against
 audio/keystores, artifact upload) and job 2 (reactivecircus emulator API 34: `connectedDebugAndroidTest` +
 `emulator-e2e.sh`, evidence artifact). The first run's emulator job failed before any test ran: Maven Central
-returned HTTP 429 (rate limit) while resolving dependencies, which is unrelated to the code; the workflow now has a
-concurrency group so the push and PR runs don't double up.
+returned HTTP 429 (rate limit) while resolving dependencies, which is unrelated to the code. The workflow now
+pre-resolves dependencies with retries and de-duplicates push/PR runs (a second attempt failed only because
+`--offline` blocked the test-runner plugin download; that flag was removed). **Run 46758132652 (commit 065790e) passed
+both jobs** — unit tests, APK build, all 10 instrumented tests and the e2e script on a GitHub-hosted API 34
+emulator (SIMULATED): https://github.com/weave0/heavymoose/actions/runs/46758132652 (artifacts:
+`heavymoose-listening-room-debug-apk`, `unit-test-reports`, `emulator-test-evidence`).
 
-## Remaining physical blockers
-1. Real phone: extended ≥60-min locked test on cellular, OEM battery manager behaviour (checklist B).
-2. Real Bluetooth / AVRCP and steering-wheel controls, incl. the "Next opens Amazon Music" symptom (checklist D16–D17).
-3. Android Auto / DHU: needs a phone with the Android Auto app; sideloaded APK requires Android Auto
-   developer settings → **Unknown sources** (checklist D18–D27).
-4. Real calls, Maps navigation prompts, real cellular dead zones (checklist C).
-5. No Play Store distribution (no paid registration was made).
+The same 10 instrumented tests were re-run on WeaverASUS's `hm34` emulator against the final sources
+(16:15 CT): 10/10 pass.
