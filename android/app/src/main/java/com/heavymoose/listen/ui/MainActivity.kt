@@ -1,0 +1,314 @@
+package com.heavymoose.listen.ui
+
+import android.app.Activity
+import android.app.AlertDialog
+import android.content.ComponentName
+import android.content.Intent
+import android.graphics.Color
+import android.graphics.Typeface
+import android.net.Uri
+import android.os.Bundle
+import android.text.format.DateFormat
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.Menu
+import android.view.MenuItem
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ArrayAdapter
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.ListView
+import android.widget.TextView
+import android.widget.Toast
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.session.MediaBrowser
+import androidx.media3.session.SessionCommand
+import androidx.media3.session.SessionResult
+import androidx.media3.session.SessionToken
+import com.google.common.util.concurrent.ListenableFuture
+import com.google.common.util.concurrent.MoreExecutors
+import com.heavymoose.listen.BuildConfig
+import com.heavymoose.listen.diag.Diagnostics
+import com.heavymoose.listen.playback.LibraryTree
+import com.heavymoose.listen.playback.PlaybackService
+import org.json.JSONObject
+import java.time.LocalDate
+
+/**
+ * Phone screen for the native Listening Room. It is only a remote control: it connects to the
+ * playback service through a MediaBrowser, exactly like Android Auto or a Bluetooth controller does.
+ * Closing it never affects playback.
+ */
+@UnstableApi
+class MainActivity : Activity() {
+
+    private var browserFuture: ListenableFuture<MediaBrowser>? = null
+    private val browser: MediaBrowser? get() = browserFuture?.takeIf { it.isDone && !it.isCancelled }?.let { runCatching { it.get() }.getOrNull() }
+
+    private lateinit var status: TextView
+    private lateinit var nowTitle: TextView
+    private lateinit var nowSub: TextView
+    private lateinit var playButton: Button
+    private lateinit var likeButton: Button
+    private lateinit var shuffleButton: Button
+    private lateinit var albumList: ListView
+    private var albums: List<MediaItem> = emptyList()
+    private var liked = false
+
+    private val listener = object : Player.Listener {
+        override fun onEvents(player: Player, events: Player.Events) = render()
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        title = "Heavy Moose"
+        setContentView(buildUi())
+    }
+
+    override fun onStart() {
+        super.onStart()
+        val token = SessionToken(this, ComponentName(this, PlaybackService::class.java))
+        val future = MediaBrowser.Builder(this, token).buildAsync()
+        browserFuture = future
+        future.addListener({
+            val b = browser ?: return@addListener
+            b.addListener(listener)
+            command(PlaybackService.CMD_REFRESH_IF_STALE)
+            loadAlbums()
+            render()
+            if (BuildConfig.DEBUG && intent?.getStringExtra(EXTRA_AUTOPLAY) == "shuffle") {
+                intent?.removeExtra(EXTRA_AUTOPLAY)
+                shuffleAll()
+            }
+        }, MoreExecutors.directExecutor())
+    }
+
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent) }
+
+    override fun onStop() {
+        browserFuture?.let { MediaBrowser.releaseFuture(it) }
+        browserFuture = null
+        super.onStop()
+    }
+
+    // ---- UI ---------------------------------------------------------------------------------------
+
+    private fun dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt()
+
+    private fun text(size: Float, color: Int = Color.WHITE, bold: Boolean = false) = TextView(this).apply {
+        setTextColor(color); textSize = size; if (bold) typeface = Typeface.DEFAULT_BOLD
+    }
+
+    private fun button(label: String, onClick: () -> Unit) = Button(this).apply {
+        text = label; isAllCaps = false; setOnClickListener { onClick() }
+    }
+
+    private fun buildUi(): View {
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.BLACK)
+            setPadding(dp(16), dp(16), dp(16), dp(8))
+        }
+        root.addView(text(26f, bold = true).apply { text = "HEAVY MOOSE" })
+        root.addView(text(14f, Color.LTGRAY).apply { text = "Listening Room · native test build ${BuildConfig.VERSION_NAME}" })
+        status = text(13f, Color.GRAY).apply { setPadding(0, dp(6), 0, dp(12)) }
+        root.addView(status)
+        nowTitle = text(20f, bold = true).apply { text = "Nothing playing" }
+        nowSub = text(14f, Color.LTGRAY)
+        root.addView(nowTitle); root.addView(nowSub)
+
+        val controls = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setPadding(0, dp(12), 0, dp(8)) }
+        val weight = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        controls.addView(button("⏮") { browser?.seekToPrevious() }.apply { contentDescription = "Previous" }, weight)
+        playButton = button("▶") { browser?.let { if (it.isPlaying) it.pause() else { if (it.mediaItemCount == 0) shuffleAll() else { it.prepare(); it.play() } } } }
+        controls.addView(playButton, weight)
+        controls.addView(button("⏭") { browser?.seekToNext() }.apply { contentDescription = "Next" }, weight)
+        likeButton = button("♡") { toggleLike() }.apply { contentDescription = "Like" }
+        controls.addView(likeButton, weight)
+        root.addView(controls)
+
+        shuffleButton = button("Shuffle everything") { shuffleAll() }
+        root.addView(shuffleButton)
+        root.addView(text(15f, Color.LTGRAY, bold = true).apply { text = "Albums"; setPadding(0, dp(12), 0, dp(4)) })
+        albumList = ListView(this).apply {
+            setOnItemClickListener { _, _, position, _ -> albums.getOrNull(position)?.let { openAlbum(it) } }
+        }
+        root.addView(albumList, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        return root
+    }
+
+    private fun render() {
+        val b = browser ?: return
+        val m = b.mediaMetadata
+        nowTitle.text = m.title ?: if (b.mediaItemCount == 0) "Nothing playing" else "…"
+        nowSub.text = listOfNotNull(m.artist, m.albumTitle).joinToString(" · ")
+        playButton.text = if (b.playWhenReady) "Ⅱ" else "▶"
+        playButton.contentDescription = if (b.playWhenReady) "Pause" else "Play"
+        command(PlaybackService.CMD_STATUS) { r ->
+            val e = r.extras
+            val checked = e.getLong("checkedAt")
+            liked = e.getBoolean("liked")
+            likeButton.text = if (liked) "♥" else "♡"
+            shuffleButton.text = "Shuffle everything (${e.getInt("tracks")} songs)"
+            status.text = buildString {
+                append("${e.getInt("tracks")} songs · ${e.getInt("albums")} albums")
+                if (checked > 0) append(" · catalog checked ").append(DateFormat.getTimeFormat(this@MainActivity).format(checked))
+                e.getString("lastError")?.let { append(" · offline: using saved catalog") }
+                if (b.shuffleModeEnabled) append(" · shuffle")
+                if (b.repeatMode == Player.REPEAT_MODE_ALL) append(" · repeat all")
+            }
+        }
+    }
+
+    private fun loadAlbums() {
+        val b = browser ?: return
+        val f = b.getChildren(LibraryTree.ALBUMS, 0, 1000, null)
+        f.addListener({
+            val result = runCatching { f.get() }.getOrNull() ?: return@addListener
+            albums = result.value ?: emptyList()
+            albumList.adapter = object : ArrayAdapter<MediaItem>(this, android.R.layout.simple_list_item_2, android.R.id.text1, albums) {
+                override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+                    val v = super.getView(position, convertView, parent)
+                    val item = getItem(position)!!
+                    v.findViewById<TextView>(android.R.id.text1).apply { text = item.mediaMetadata.title; setTextColor(Color.WHITE) }
+                    v.findViewById<TextView>(android.R.id.text2).apply { text = item.mediaMetadata.subtitle; setTextColor(Color.GRAY) }
+                    return v
+                }
+            }
+        }, MoreExecutors.directExecutor())
+    }
+
+    private fun openAlbum(album: MediaItem) {
+        val b = browser ?: return
+        val f = b.getChildren(album.mediaId, 0, 500, null)
+        f.addListener({
+            val tracks = runCatching { f.get().value }.getOrNull() ?: return@addListener
+            AlertDialog.Builder(this)
+                .setTitle(album.mediaMetadata.title)
+                .setItems(tracks.map { "${it.mediaMetadata.trackNumber ?: ""}. ${it.mediaMetadata.title}" }.toTypedArray()) { _, i -> play(tracks[i].mediaId) }
+                .setPositiveButton("Play album") { _, _ -> tracks.firstOrNull()?.let { play(it.mediaId) } }
+                .setNegativeButton("Close", null)
+                .show()
+        }, MoreExecutors.directExecutor())
+    }
+
+    private fun play(mediaId: String) {
+        val b = browser ?: return
+        b.setMediaItem(MediaItem.Builder().setMediaId(mediaId).build())
+        b.prepare(); b.play()
+    }
+
+    private fun shuffleAll() { play(LibraryTree.SHUFFLE_ALL); toast("Nonstop shuffle: every song once before any repeats.") }
+
+    private fun toggleLike() = command(PlaybackService.CMD_TOGGLE_LIKE) { r ->
+        if (r.extras.containsKey("liked")) toast(if (r.extras.getBoolean("liked")) "Added to Liked songs" else "Removed from Liked songs")
+        render()
+    }
+
+    private fun command(action: String, args: Bundle = Bundle.EMPTY, done: ((SessionResult) -> Unit)? = null) {
+        val b = browser ?: return
+        val f = b.sendCustomCommand(SessionCommand(action, Bundle.EMPTY), args)
+        if (done != null) f.addListener({
+            runCatching { f.get() }.getOrNull()?.takeIf { it.resultCode == SessionResult.RESULT_SUCCESS }?.let { runOnUiThread { done(it) } }
+        }, MoreExecutors.directExecutor())
+    }
+
+    private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_LONG).show()
+
+    // ---- Menu: catalog, collection backup, diagnostics -----------------------------------------------
+
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menu.add(0, 1, 0, "Refresh catalog now")
+        menu.add(0, 2, 0, "Export collection backup")
+        menu.add(0, 3, 0, "Import collection backup")
+        menu.add(0, 4, 0, "Playback diagnostics").isCheckable = true
+        menu.add(0, 5, 0, "Export diagnostics")
+        menu.add(0, 6, 0, "Clear diagnostics")
+        menu.add(0, 7, 0, "Android Auto setup")
+        return true
+    }
+
+    override fun onPrepareOptionsMenu(menu: Menu): Boolean {
+        menu.findItem(4)?.isChecked = Diagnostics.enabled
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        when (item.itemId) {
+            1 -> { command(PlaybackService.CMD_REFRESH); toast("Checking listen.heavymoose.com for new music…") }
+            2 -> startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("application/json").putExtra(Intent.EXTRA_TITLE, "heavy-moose-collection-${LocalDate.now()}.json"), REQ_EXPORT_COLLECTION)
+            3 -> startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("*/*"), REQ_IMPORT_COLLECTION)
+            4 -> { Diagnostics.setEnabled(this, !Diagnostics.enabled); toast(if (Diagnostics.enabled) "Diagnostics on (stored only on this phone)" else "Diagnostics off") }
+            5 -> startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("text/plain").putExtra(Intent.EXTRA_TITLE, "heavy-moose-diagnostics-${LocalDate.now()}.txt"), REQ_EXPORT_DIAGNOSTICS)
+            6 -> { Diagnostics.clear(); toast("Diagnostics cleared") }
+            7 -> AlertDialog.Builder(this).setTitle("Android Auto (test build)").setMessage(AUTO_HELP).setPositiveButton("OK", null).show()
+        }
+        return true
+    }
+
+    @Deprecated("Platform Activity result API; this screen has no AndroidX activity dependency.")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        val uri = data?.data
+        if (resultCode != RESULT_OK || uri == null) return
+        when (requestCode) {
+            REQ_EXPORT_COLLECTION -> command(PlaybackService.CMD_EXPORT_COLLECTION) { r ->
+                r.extras.getString("backup")?.let { write(uri, it); toast("Collection exported (song IDs and preferences only, no music).") }
+            }
+            REQ_IMPORT_COLLECTION -> importCollection(uri)
+            REQ_EXPORT_DIAGNOSTICS -> command(PlaybackService.CMD_STATUS) { r ->
+                Diagnostics.flush()
+                write(uri, Diagnostics.exportReport(JSONObject(r.extras.getString("summary") ?: "{}")))
+                toast("Diagnostics exported")
+            }
+        }
+    }
+
+    private fun write(uri: Uri, body: String) {
+        contentResolver.openOutputStream(uri, "wt")?.use { it.write(body.toByteArray()) }
+    }
+
+    private fun importCollection(uri: Uri) {
+        val raw = try {
+            contentResolver.openInputStream(uri)?.use { s -> s.readBytes().takeIf { it.size <= 512 * 1024 } }?.toString(Charsets.UTF_8)
+        } catch (_: Exception) { null } ?: return toast("Backup is too large or unreadable (512 KB maximum here).")
+        val args = Bundle().apply { putString("backup", raw); putBoolean("dryRun", true) }
+        command(PlaybackService.CMD_IMPORT_COLLECTION, args) { r ->
+            r.extras.getString("error")?.let { return@command toast(it) }
+            AlertDialog.Builder(this).setTitle("Import this collection?")
+                .setMessage("${r.extras.getInt("addedLikes")} new likes, ${r.extras.getInt("addedPlaylists")} new playlists. Existing saved songs and playlists will be kept.")
+                .setPositiveButton("Import") { _, _ ->
+                    command(PlaybackService.CMD_IMPORT_COLLECTION, Bundle(args).apply { putBoolean("dryRun", false) }) { done ->
+                        val skipped = done.extras.getInt("skipped")
+                        toast("Collection restored." + if (skipped > 0) " Unavailable songs skipped: $skipped." else "")
+                    }
+                }
+                .setNegativeButton("Cancel", null).show()
+        }
+    }
+
+    companion object {
+        const val EXTRA_AUTOPLAY = "com.heavymoose.listen.AUTOPLAY"
+        private const val REQ_EXPORT_COLLECTION = 11
+        private const val REQ_IMPORT_COLLECTION = 12
+        private const val REQ_EXPORT_DIAGNOSTICS = 13
+        private val AUTO_HELP = """
+            This private test build is not from Google Play, so Android Auto hides it until you allow it once:
+
+            1. On the phone open Android Auto settings (Settings → Connected devices → Android Auto, or the Android Auto app).
+            2. Scroll down and tap "Version" about 10 times until developer settings are enabled.
+            3. ⋮ menu → Developer settings → turn on "Unknown sources".
+            4. Back in Android Auto settings → Customise launcher: make sure Heavy Moose is ticked.
+            5. Connect to the car (or the Desktop Head Unit). Heavy Moose appears among the media apps; browse Home, Albums and Songs on the car screen.
+
+            Only do this in a parked car.
+        """.trimIndent()
+    }
+}
