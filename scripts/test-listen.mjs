@@ -10,6 +10,7 @@ const require=createRequire(import.meta.url);
 const {audit,parseArgs,deriveLocation,classify}=require('./audit-listen-library.cjs');
 import {restore,nextId,searchCatalog,enqueueNext,moveInQueue,extendQueue,catalogRelease,reconcileRelease,libraryIds} from '../listen/player.mjs';
 import {createLibraryBackup,mergeLibraryBackup,BACKUP_FORMAT} from '../listen/library-backup.mjs';
+import {createDiagnostics,sanitize,DIAG_KEY,DIAG_FORMAT} from '../listen/diagnostics.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const catalog=JSON.parse(fs.readFileSync(path.join(root,'listen/catalog.json'),'utf8'));
 test('catalog references are unique, complete and use existing local assets',()=>{
@@ -108,7 +109,7 @@ test('mobile controls, explicit all-library actions and restricted audio safegua
   const sw=fs.readFileSync(path.join(root,'listen/sw.js'),'utf8');
   for(const value of ['id="full-player"','id="full-seek"','id="full-like"','id="save-dialog"','#playlists','#recent'])assert(html.includes(value),value);
   for(const value of ['data-shuffle-all','data-playlist-start','data-save-queue','setPositionState','seekbackward','seekforward','state.continuous'])assert(app.includes(value),value);
-  assert(css.includes('min-width:44px'));assert(sw.includes('gfv-room-shell-v7'));
+  assert(css.includes('min-width:44px'));assert(sw.includes('gfv-room-shell-v8'));
   assert(!/const SHELL=[^\n]*\.(mp3|wav|m4a)/.test(sw));
   assert(catalog.tracks.filter(t=>t.albumId==='80s-maybe-included').every(t=>t.downloadAllowed===false));
 });
@@ -260,7 +261,7 @@ test('PWA install has real 192/512 icons, visible entry point and noncached list
   assert(app.includes('mergeLibraryBackup'));
   assert(app.includes('data-export-library'));
   const sw=fs.readFileSync(path.join(root,'listen/sw.js'),'utf8');
-  assert(sw.includes('gfv-room-shell-v7'));
+  assert(sw.includes('gfv-room-shell-v8'));
   assert(sw.includes('library-backup.mjs'));
   assert(!/const SHELL=[^\n]*\.(mp3|wav|m4a)/.test(sw));
 });
@@ -430,10 +431,51 @@ test('locked-screen continuous play: one audio element, advance from ended with 
   assert(play.indexOf('audio.src=t.src')<play.indexOf('const starting=audio.play();'));
   assert(play.indexOf('const starting=audio.play();')<play.indexOf('persist();syncPlayer();'),'play() must be requested before storage/DOM work');
   assert(!/await[^;]*\n?[^;]*const starting/.test(play.slice(0,play.indexOf('const starting'))),'no await before play()');
-  assert(app.includes("if(audio.ended && state.continuous)return;"),'the pause before ended must not mark the session paused');
+  assert(app.includes("if(audio.ended)return;"),'the pause that precedes ended must not be read as a user pause');
   for(const action of ['play','pause','stop','nexttrack','previoustrack','seekto','seekbackward','seekforward'])assert(new RegExp('\\b'+action+':').test(app),action);
   assert(app.includes('setPositionState')&&app.includes('new MediaMetadata('));
-  assert(app.includes("Range:'bytes=0-524287'"),'next-song warm-up');
+  assert(!/Range:\s*'bytes=/.test(app)&&!/fetch\(t\.src/.test(app),'no speculative audio fetch (measured: the cancelled prewarm received 0 body bytes)');
   assert(!/setTimeout\([^)]*skip\(/.test(app)&&!/requestAnimationFrame\([^)]*skip\(/.test(app),'advance must not depend on timers');
   assert(app.includes("updateViaCache:'none'")&&app.includes('refreshCatalog'));
+});
+
+test('playback intent: every user command goes through one intent/token path; recovery is bounded and never skips',()=>{
+  const app=fs.readFileSync(path.join(root,'listen/app.js'),'utf8');
+  // The element is paused only through pauseElement(), which marks the pause as ours.
+  assert.equal((app.match(/audio\.pause\(\)/g)||[]).length,1);assert(app.includes('function pauseElement(){if(!audio.paused){internalPause=1;audio.pause();}}'));
+  for(const fn of ['userPlay','userPause','userStop','userSkip','userSeek','supersede','cancelRecovery','scheduleRecovery','attemptRecovery'])assert(new RegExp('function '+fn+'\\(').test(app),fn);
+  // Media Session and buttons are routed through the same commands.
+  for(const [a,f] of [['play','userPlay'],['pause','userPause'],['stop','userStop'],['nexttrack','userSkip'],['previoustrack','userSkip'],['seekto','userSeek']])assert(new RegExp(a+':[^\\n]*'+f).test(app),a+' -> '+f);
+  // Bounded retries; the exhausted path tells the listener and does not advance.
+  const m=/const RETRY_DELAYS=\[([^\]]+)\]/.exec(app);assert(m,'retry schedule');const d=m[1].split(',').map(Number);assert(d.length>=2&&d.length<=6&&d.every(x=>x>0&&x<=15000));
+  const rec=app.slice(app.indexOf('function attemptRecovery('),app.indexOf('\n}',app.indexOf('function attemptRecovery('))+2);
+  assert(!/skip\(/.test(rec)&&!/playTrack\(/.test(rec),'recovery reloads the same recording, it never skips');
+  assert(/recovery\.position/.test(rec)&&/loadedmetadata/.test(rec),'recovery resumes at the remembered position');
+  assert(/token!==playToken|token===playToken/.test(rec),'recovery checks its token');
+  // Stale play() completions cannot overwrite newer state.
+  assert(app.includes("token===playToken && generation===sourceGeneration && e.name!=='AbortError' && !audio.error"));
+  assert(!/autoRetried/.test(app),'old single blind retry removed');
+});
+
+test('diagnostics: off by default, bounded, debounced writes, sanitized, export/clear',()=>{
+  const store=new Map();const storage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)};
+  let pending=[];const schedule=(fn)=>{pending.push(fn);return pending.length;};const cancel=()=>{pending=[];};
+  const d=createDiagnostics({storage,schedule,cancel,max:5,now:()=>Date.UTC(2026,11,1)});
+  assert.equal(d.enabled,false);assert.equal(d.record('play',{}),false);assert.equal(d.size,0);
+  d.setEnabled(true);assert.equal(JSON.parse(store.get(DIAG_KEY)).enabled,true);
+  const writesBefore=store.get(DIAG_KEY);
+  for(let i=0;i<9;i++)d.record('cmd',{cmd:'next',i,t:1.23456});
+  assert.equal(d.size,5,'bounded buffer');assert.equal(store.get(DIAG_KEY),writesBefore,'no synchronous storage write per event');
+  assert.equal(pending.length,1,'one debounced write');pending.shift()();assert.equal(JSON.parse(store.get(DIAG_KEY)).events.length,5);
+  assert.deepEqual(sanitize({src:'https://listen.heavymoose.com/assets/audio/x.mp3',path:'/assets/a',ok:true,n:1.23456,deep:{u:'a@b.c',v:2},'bad key':1,obj:{x:{y:1}}}),{src:'[redacted]',path:'[redacted]',ok:true,n:1.23,deep:{u:'[redacted]',v:2},obj:{}});
+  const ex=d.exportData({app:'station-4',release:'178-80bpze',tracks:178,url:'https://x'});
+  assert.equal(ex.format,DIAG_FORMAT);assert.equal(ex.app,'station-4');assert.equal(ex.url,'[redacted]');assert.equal(ex.events.length,5);
+  assert(!/https?:|\/assets\//.test(JSON.stringify(ex)),'no URLs in an export');
+  const again=createDiagnostics({storage,schedule,cancel});assert.equal(again.enabled,true);assert.equal(again.size,5,'persists across reloads');
+  d.clear();assert.equal(d.size,0);assert.equal(JSON.parse(store.get(DIAG_KEY)).events.length,0);
+  const app=fs.readFileSync(path.join(root,'listen/app.js'),'utf8');
+  const diagCalls=app.match(/diag\('[^']*'[^;]*/g)||[];assert(diagCalls.length>=10,'diagnostic events recorded');
+  assert(!diagCalls.some(c=>/steering|bluetooth|audio.?focus|android.?auto|headset|car\b/i.test(c)),'no invented event sources in diagnostics');
+  assert(!/sendBeacon|navigator\.sendBeacon|XMLHttpRequest/.test(app),'no remote telemetry');
+  const sw=fs.readFileSync(path.join(root,'listen/sw.js'),'utf8');assert(sw.includes("'./diagnostics.mjs'"));
 });

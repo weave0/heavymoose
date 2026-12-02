@@ -45,3 +45,35 @@ Record phone model, Android version, Chrome version, network (Wi-Fi / cellular) 
 Report failures with the step number, screenshot/screen recording and device details. Items 9–15 depend on
 the phone's battery optimisation and Chrome version; if background playback stops, retry with
 *Settings → Apps → Chrome → Battery → Unrestricted* and note both results.
+
+## G. Playback-intent acceptance (station-4) — physical devices required
+
+Before each section: **Your collection → Playback diagnostics → Record** on. After each section:
+**Export diagnostics**, name the file `<section>-<phone>-<date>.json`, then **Clear**. The log records only
+what the browser exposes (play/pause/ended/error/stalled/online/visibility and which app command ran). It
+cannot tell whether a command came from a steering wheel, headset or lock screen, so write the physical
+source in your notes next to the time.
+
+21. **60+ minutes locked on cellular** (Wi-Fi off, screen locked, Shuffle everything): continuous music; note
+    every gap > 5 s with the clock time. Expect no skipped songs; a lost connection shows "reconnecting"
+    and resumes the same song at the same point.
+22. **Parked, controls**: Next, Previous, Play/Pause from the car/headset/lock screen, 5x each, including
+    rapid Next-Next-Previous. The last command wins; no song starts by itself after Pause.
+23. **Bluetooth only** (headphones or car Bluetooth, Android Auto off): repeat 22. Disconnect mid-song:
+    playback pauses and stays paused; reconnect and press Play: same song and position.
+24. **Android Auto** (separately, USB or wireless): repeat 22. **Discovery/browsing**: note what Android Auto
+    shows. A PWA is not an Android Auto media app, so no album browsing is expected; the native app work
+    is a separate workstream. Record whether the now-playing card and transport controls appear.
+25. **Navigation prompts**: run Google Maps guidance; music ducks or pauses for prompts and returns by
+    itself only if Android resumes it. Note the behaviour; the app must not fight the prompt.
+26. **Calls**: receive a call mid-song: music pauses and does NOT resume on its own after the call unless
+    Android resumes it; press Play: same position.
+27. **Another media app**: start YouTube Music/Spotify/podcast: Listening Room pauses and stays paused
+    (Android's selected media session is respected). Switch back and press Play: same song.
+28. **Pause during an interruption**: start a call or another app, press Pause in the Listening Room
+    notification, end the interruption: it stays paused.
+29. **Network recovery**: toggle airplane mode for 10 s, then 60 s, mid-song (screen locked): resumes the
+    same song at the same point after the connection returns, or shows "Connection lost… Tap Play to
+    resume at m:ss" after the short retries; never jumps to a different song.
+30. **Natural endings**: Shuffle (no repeats in a session), Repeat one (same song), Play album with
+    "Keep the music going" off (stops after the last song) and on (continues).

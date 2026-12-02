@@ -1,10 +1,132 @@
-# Heavy Moose Listening Room — zero-cost launch playbook
-**Updated November 30, 2026, 6:45 PM CT. LIVE: release `83d0216a83df7d3b…` (178 songs; app shell station-3 / service worker v7) is production deployment `e2497470-69a7-4956-b98a-93a568af45b1` on heavymoose-listen. Rollback target: `5eb9fdd7-0a62-49e3-a65d-e4e5c6ceeb61` (same 178 songs, previous app). Batch 3 details: docs/listening-room-batch3.md.**
+# Heavy Moose Listening Room — release runbook
 
-The website already has a separate Cloudflare Pages project called \`heavymoose-listen\` and its verified custom domain \`https://listen.heavymoose.com\`. The main \`heavymoose\` Pages project and \`heavymoose.com\` homepage must never be modified by this release.
+This file has two parts. **Current instructions** say how to release today and are kept up to date.
+**Historical records** below are frozen logs of past releases; their counts, IDs and commands describe
+those runs only and must not be copied into a new release.
 
-## What is actually ready
+The Listening Room is the separate Cloudflare Pages project `heavymoose-listen` (custom domain
+`https://listen.heavymoose.com`, production branch `main`). The main `heavymoose` Pages project and the
+heavymoose.com homepage are never touched by this tooling. `npm run deploy` targets the MAIN site and must
+not be used for the Listening Room.
 
+## Current production (baseline recorded December 1, 2026, CT)
+
+<!-- CURRENT-BASELINE -->
+| | |
+|---|---|
+| Production deployment | `e2497470-69a7-4956-b98a-93a568af45b1` (published November 30, 2026, 6:42 PM CT) |
+| Release id (manifest) | `83d0216a83df7d3b76b5c83be29e859dd2f09eaeed4475ad23fa17ab86b159b4` |
+| Source | commit `48a89fb` (app), branch head `76bf1df` (`feat/listening-room`) |
+| Recordings | 178 MP3s (catalog 178 tracks; release fingerprint `178-80bpze`), 232 published files incl. manifest |
+| Pinned media | 162 SHA-256 pins in `listen/media-assets.json` |
+| App / service worker | `station-3` / `gfv-room-shell-v7` |
+| Live check (Dec 1) | 231/231 files, 178/178 MP3 SHA-256, 534/534 range probes 206, missing audio 404 + `no-store` |
+| Frozen rollback copy | `C:\Users\brett\hm-release\artifacts\rollback-e2497470-83d0216a\` (byte-identical to e2497470) |
+
+Where the recordings come from: 103 artist-approved MP3s in `C:\Heavy Moose\Approved Album Tracks`
+(pinned in `listen/staging/approved-albums-assets.json`), Batch 3 (Fwomp 11, Nutha 15, Pas de l'art 24)
+staged under the Git-ignored `assets/audio/listen/heavy-moose/b3r2/` from the approved Batch 3 sources
+(evidence: `docs/listening-room-batch3.md`, b3-keep/b3r2 import logs), and the earlier pinned recordings
+hydrated by `scripts/hydrate-listen.cjs` from their pinned hashes. Audio is never in Git.
+
+## Current instructions
+
+Requirements: Windows PC with the approved sources, Node.js, PowerShell 5.1+, `npx wrangler@4.169.1`
+signed in (`npx wrangler@4.169.1 login`), Chrome, and `npm i --no-save playwright-core`.
+Every command runs from the repository root of the release worktree. `-ExpectTracks` has no default.
+
+**0. Read-only audit** (no copies, no uploads):
+
+    powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\publish-approved-listening-room.ps1
+
+**1. Build and freeze ONE candidate** (stages audio without touching originals, runs unit tests, builds
+`dist/listen` with the Git-ignored audio, verifies every file and checksum, then copies it into a NEW
+directory and records `artifact.json`: release id, file count, tree hash, commit):
+
+    powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\publish-approved-listening-room.ps1 -Prepare -ExpectTracks 178 -ArtifactDir C:\Users\brett\hm-release\artifacts\candidate-<name>
+
+From here on the directory is frozen. `node scripts/listen-artifact.cjs hash <dir>` re-checks it; every
+later step does so automatically and refuses if anything changed.
+
+**2. Preview the frozen candidate** (Pages preview branch, never production):
+
+    powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\publish-approved-listening-room.ps1 -Preview -ExpectTracks 178 -ArtifactDir <dir> -PreviewBranch <branch>
+
+Checks: every file 200 with exact length, type and SHA-256 (`verify-listen-deployment.cjs --manifest/--dir`
+of the artifact), missing audio is a 404 with `no-store` (not the app shell), the browser suite
+(`e2e-listen.mjs`: decode all, controls, persistence, mobile layout, stale-queue migration, PWA), and the
+non-fault playback regression tests (`e2e-listen-playback.mjs`). Evidence goes to `<dir>-evidence\`
+(outside the frozen directory), ending with `preview-gate.json`.
+
+**Range limitation:** `*.pages.dev` answers Range requests with 200 and the full body. The verifier then
+SHA-checks the full body and prints `RANGE LIMITATION`; `rangeVerified` stays `false`. Byte ranges (206) are
+only proven by the production check, which allows no waiver.
+
+**2b. Fault-injection regression tests** (simulated network loss, retries, Media Session commands, SW
+update) against the same frozen directory, served locally with range support:
+
+    node scripts/listen-test-server.mjs <dir>\listen 3021
+    node scripts/e2e-listen-playback.mjs http://127.0.0.1:3021/ "C:\Program Files\Google\Chrome\Application\chrome.exe" --fault --sw-dir=<copy of dir\listen> --out=<dir>-evidence\playback-fault.json
+
+(Use a COPY of `listen\` for `--sw-dir`: test T11 edits `sw.js` temporarily to simulate an app update.)
+
+**3. Production, only after the owner independently validated the same candidate:**
+
+    powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\publish-approved-listening-room.ps1 -Publish -ExpectTracks 178 -ArtifactDir <dir> -RollbackDir C:\Users\brett\hm-release\artifacts\rollback-e2497470-83d0216a
+
+Refuses unless `preview-gate.json` matches the artifact's tree hash and release id with zero problems.
+Records the current production deployment, deploys `<dir>\listen` to branch `main` of heavymoose-listen,
+then verifies production with no waiver (206 required on every probe). If that check fails it immediately
+redeploys the rollback directory and verifies it.
+
+**Rollback** (Wrangler has no Pages rollback command; the rollback is a redeploy of the frozen previous
+release, which is byte-identical and therefore restores the same release id):
+
+    powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\publish-approved-listening-room.ps1 -Rollback -RollbackDir C:\Users\brett\hm-release\artifacts\rollback-e2497470-83d0216a
+
+The Cloudflare dashboard (heavymoose-listen → Deployments → ⋯ → Rollback) is an alternative if it is available.
+
+**4. Physical checks:** [listening-room-android-qa.md](listening-room-android-qa.md).
+
+## Playback reliability model (station-4)
+
+- One explicit playback intent (`playing` / `paused` / `stopped`) set only by listener commands (buttons,
+  Media Session play/pause/stop/next/previous/seek, natural ending). Every new command bumps a token;
+  pending retries and `play()` completions carrying an older token are ignored.
+- A pause the app did not request (another app took audio, a call, the OS) is treated as a pause: the app
+  does not resume by itself.
+- Network/decoder errors while the listener wants playback: up to 4 retries (1 s, 2.5 s, 5 s, 10 s, and
+  immediately when the browser reports online), each reloading the SAME recording at the remembered
+  position (a seek during recovery updates it). Pause/Stop/track change cancels them. When they run out
+  the listener is told and Play resumes at the same position. Nothing is skipped silently.
+- Prewarm measurement (December 1, 2026, Chrome 156 against production, n=5 per variant, CDP throttling
+  none / 4 Mbps 150 ms / 1 Mbps 300 ms): the shipped cancelled `Range: bytes=0-524287` fetch received
+  **0 body bytes** in all 15 runs; medians cold vs prewarm 113/11 ms (fast), 291/291 ms (mid),
+  848/12,119 ms (slow). A bounded 256 KiB read did populate the cache but helped only where start was
+  already under 300 ms and was mixed on the slow profile (median 9,233 ms). Decision: **removed**, no
+  replacement prefetch (no demonstrated benefit on slow links; extra cellular data). Evidence:
+  `C:\Users\brett\hm-release\baseline-t16\prewarm-*.json`. Desktop emulation, not an Android phone on cellular.
+- Optional local diagnostics (Library page → Playback diagnostics): off by default, last 400 events,
+  debounced local storage, export/clear; no URLs, names or remote sending; command sources are not guessed.
+
+## GitHub and recovery
+
+The GitHub Listening Room workflow has deliberately been changed to **validation only**. A GitHub checkout cannot reconstruct the user's private 856.5 MiB approved audio until those files are already published. Automatic deployment from CI would otherwise risk replacing the live app with a source-only build. The authenticated local Wrangler publishing workflow is the only release mechanism.
+
+After successful publication, commit the resulting updated \`listen/catalog.json\` and \`listen/media-assets.json\` (metadata only) to the listening-room PR. At that point GitHub CI can retrieve the extra MP3s from the live deployment by their hashes for future validation. Do not commit \`assets/audio/listen/\`, \`dist/\`, the original master folder, or ZIPs.
+
+## Cost and operational reality
+
+No account, subscription, app-store registration or ongoing paid service is introduced. Cloudflare Pages Free currently permits up to 20,000 files per project with a **25 MiB maximum individual asset**. The approved recordings fit these per-file constraints; they total around 857 MiB plus the existing catalog's audio. Confirm the account is on a free Pages plan before uploading, and monitor actual Cloudflare usage. Audio streaming itself cannot prevent listeners from making recordings or downloading media through browser developer tools; the app intentionally does not present download buttons.
+
+### Out of scope without separate authorization
+Native Google Play listing, native Android Auto album browsing, paid object storage, account-based cloud sync, true offline caching of restricted audio, and automatically changing disputed Argh 1/12 track identities or claiming the 15 Word working titles are verified.
+
+---
+
+## Historical records (frozen; do not reuse these numbers or commands)
+
+### Original 128-song release notes (November 30, 2026)
 - Installable, standalone, dark mobile PWA with real 192/512px app icons, a visible **Get the app** control, and Android/iOS installation instructions.
 - One HTML5 audio player, enlarged full-screen mobile controls, media session artwork/transport, queue, favorites, recent, playlists, Shuffle Everything, repeat modes and nonstop Play All. Likes/playlists persist in the device's browser without a login. Export/import collection backup supports transferring saved selections to a new device.
 - The existing manifest includes 38 catalog releases and 25 playable recordings. The user supplied two approved archives (1.zip and 2.zip): **103 additional MP3s across seven existing albums**, 898,125,610 source bytes (856.5 MiB), no exact SHA duplicates, all audio files decoded without errors in the original audit.
@@ -12,51 +134,10 @@ The website already has a separate Cloudflare Pages project called \`heavymoose-
 - All 103 expected MP3 byte lengths and SHA-256 hashes are pinned in \`listen/staging/approved-albums-assets.json\`. The repo does NOT store MP3s. All required new files are smaller than Pages' 25 MiB per-asset limit.
 - A local copy/ingestion test against the actual 103 recordings succeeded with 103 catalog entries and no source file modifications. Automated GitHub CI independently tests the importer using a synthetic source fixture.
 
-## Four-stage procedure on the Windows PC holding the approved albums
+The original procedure used `-Prepare`/`-Preview`/`-Publish` without a frozen artifact and dashboard
+rollback; it was replaced on December 1, 2026 by the frozen-artifact flow above.
 
-The local source defaults to \`C:\Heavy Moose\Approved Album Tracks\`. Original files remain untouched. Download/checkout the existing \`feat/listening-room\` branch of \`weave0/heavymoose\`. Node.js and PowerShell 5.1+ are needed. The only deployment tooling is the free Cloudflare Wrangler CLI.
-
-**1. Read-only SHA validation** (no copied music, no changes to catalog):
-
-    powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\publish-approved-listening-room.ps1
-
-If any source file has different bytes from the approved uploaded archive, STOP. The script cannot select a substitute or silently change an album.
-
-**2. Build and verify without deploying:**
-
-    powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\publish-approved-listening-room.ps1 -Prepare
-
-This performs the exact-hash check again, copies only missing MP3s into Git-ignored \`assets/audio/listen/\`, updates the local catalog and the media pin list, rehydrates all previous listening-only tracks, runs tests, and builds \`dist/listen\`. It then verifies **every** currently playable track and its cover art, 112 pinned media objects, all PWA icons, and the service worker's explicit no-cache audio policy. If any step fails, nothing is published. Before changing the catalog, timestamped backups are written under \`dist/approved-import-backups/\`.
-
-Optional preview:
-
-    node scripts/preview-listen.cjs
-
-Open \`http://127.0.0.1:3001\` to play songs on your PC. For phone testing on the same Wi-Fi, use a secure tunnel or a temporary HTTPS preview; do not assume an HTTP LAN host qualifies as installable PWA on another phone.
-
-**3. Isolated HTTPS preview (never production), after `npx wrangler@4 login`:**
-
-    powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\publish-approved-listening-room.ps1 -Preview
-
-Re-runs the whole preflight, deploys `dist/listen` to the `release-preview` branch of **heavymoose-listen** (`https://release-preview.heavymoose-listen.pages.dev`), then runs `scripts/verify-listen-deployment.cjs`: every published file must return 200 with the exact Content-Length, Content-Type and SHA-256 from `dist/listen-release-manifest.json`, and every MP3 must answer three byte-range probes (start, random middle, last 1 KiB) with 206, a correct Content-Range and identical bytes. Evidence: `dist/release-evidence/preview-verification.json`. Then run the browser gates against the preview:
-
-    npm i --no-save playwright-core
-    node scripts/e2e-listen.mjs --base https://release-preview.heavymoose-listen.pages.dev/ --expect-tracks 128 --chrome "C:\Program Files\Google\Chrome\Application\chrome.exe" --out dist/release-evidence/preview-e2e.json --shots dist/release-evidence/shots
-
-Gates: every MP3 decodes in Chrome, Shuffle everything plays, seek (HTTP 206), continuous play across a track end, next/previous, favorites survive reload, playlist create/add, collection export then import on a fresh profile, 412x915 touch layout without sideways scrolling, and Chrome's own PWA installability check (manifest, 192/512 icons, service worker control, no cached MP3s).
-
-**4. Production, only when the identical build passed step 3:**
-
-    powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\publish-approved-listening-room.ps1 -Publish
-
-Refuses unless `preview-verification.json` has the same release id, zero problems and 128/128 MP3s. Records the current production deployment (`wrangler pages deployment list --project-name=heavymoose-listen --environment=production --json` → `dist/release-evidence/rollback-target.json`), deploys to branch `main` of **heavymoose-listen** only, then re-runs the per-file verifier on `https://listen.heavymoose.com` (`production-verification.json`).
-
-**Rollback:** Cloudflare dashboard → Workers & Pages → heavymoose-listen → Deployments → the recorded rollback deployment → ⋯ → *Rollback to this deployment* (free, instant). Equivalent API: `POST /accounts/{account_id}/pages/projects/heavymoose-listen/deployments/{deployment_id}/rollback`. Never touch the `heavymoose` project.
-
-**5. Physical Android check:** follow [listening-room-android-qa.md](listening-room-android-qa.md) on the preview and again on production.
-
-## Release run status (November 30, 2026)
-
+### Release run log
 - Source: 103/103 approved MP3s match their pinned SHA-256; originals re-hashed after every run, 0 changes.
 - Metadata: Word titles owner-confirmed by track number (Amazon Music list); Argh 1/12 titles swapped to match audio by owner decision. 0 tracks flagged.
 - Preview `5f68a4d1-56b4-46ae-8ea8-ab6b7218e757` (https://release-preview.heavymoose-listen.pages.dev): 180/180 files and 128/128 MP3s SHA-256 verified. `*.pages.dev` never honours Range (always 200 + full body), so seek could not be proven there; owner approved a narrow waiver (`--waive-pages-dev-range-200`, pages.dev hosts only, full SHA-verified body required), recorded in the evidence.
@@ -70,16 +151,3 @@ Refuses unless `preview-verification.json` has the same release id, zero problem
   - Shuffle: saved and long-running queues now carry the catalog release id (track count + hash of IDs) and a queue source. When the release changes, a whole-library queue (Shuffle All / Play everything, or a legacy saved queue with repeat all or 3+ releases) is rebuilt from the full library; album, artist and playlist queues are kept. An open installed app re-checks catalog.json when it returns to the foreground (60 s throttle) and adopts a new release without stopping playback.
   - Locked screen: play() is requested inside the ended handler before any storage/DOM work, the pause that precedes ended no longer marks the Media Session paused, the next song is chosen ~25 s early and its first 512 KB warmed, one automatic retry on a network error, and the Media Session reports paused only when playback really stops.
   - Service worker v7 with updateViaCache none and an update check on foreground; catalog.json stays network-first.
-
-## GitHub, production sync and future recovery
-
-The GitHub Listening Room workflow has deliberately been changed to **validation only**. A GitHub checkout cannot reconstruct the user's private 856.5 MiB approved audio until those files are already published. Automatic deployment from CI would otherwise risk replacing the live app with a source-only build. The authenticated local Wrangler publishing workflow is the only release mechanism.
-
-After successful publication, commit the resulting updated \`listen/catalog.json\` and \`listen/media-assets.json\` (metadata only) to the listening-room PR. At that point GitHub CI can retrieve the extra MP3s from the live deployment by their hashes for future validation. Do not commit \`assets/audio/listen/\`, \`dist/\`, the original master folder, or ZIPs.
-
-## Cost and operational reality
-
-No account, subscription, app-store registration or ongoing paid service is introduced. Cloudflare Pages Free currently permits up to 20,000 files per project with a **25 MiB maximum individual asset**. The approved recordings fit these per-file constraints; they total around 857 MiB plus the existing catalog's audio. Confirm the account is on a free Pages plan before uploading, and monitor actual Cloudflare usage. Audio streaming itself cannot prevent listeners from making recordings or downloading media through browser developer tools; the app intentionally does not present download buttons.
-
-### Out of scope without separate authorization
-Native Google Play listing, native Android Auto album browsing, paid object storage, account-based cloud sync, true offline caching of restricted audio, and automatically changing disputed Argh 1/12 track identities or claiming the 15 Word working titles are verified.

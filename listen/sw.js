@@ -1,6 +1,6 @@
 // Shell only. Audio is deliberately never cached without explicit download opt-in.
-const CACHE='gfv-room-shell-v7';
-const SHELL=['./','./index.html','./room.css?v=station-2','./app.js?v=station-3','./player.mjs','./library-backup.mjs','./catalog.json','./icon.svg','./icon-192.png','./icon-512.png','./manifest.webmanifest'];
+const CACHE='gfv-room-shell-v8';
+const SHELL=['./','./index.html','./room.css?v=station-2','./app.js?v=station-4','./player.mjs','./library-backup.mjs','./diagnostics.mjs','./catalog.json','./icon.svg','./icon-192.png','./icon-512.png','./manifest.webmanifest'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('gfv-room-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{

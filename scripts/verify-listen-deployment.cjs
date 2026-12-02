@@ -13,12 +13,12 @@
 // bytes from the full download. The live catalog.json must equal the built one. Exit 1 on any failure.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const root=path.resolve(__dirname,'..');
-function args(argv){const o={base:null,expect:null,out:null,waitSeconds:0,waivePagesDevRange:false,manifest:path.join(root,'dist','listen-release-manifest.json'),concurrency:6};
+function args(argv){const o={base:null,expect:null,out:null,waitSeconds:0,waivePagesDevRange:false,manifest:path.join(root,'dist','listen-release-manifest.json'),dir:path.join(root,'dist','listen'),concurrency:6};
  for(let i=0;i<argv.length;i++){const a=argv[i],v=argv[i+1];
   if(a==='--base'){o.base=v;i++;}else if(a==='--expect-tracks'){o.expect=Number(v);i++;}else if(a==='--out'){o.out=v;i++;}
   else if(a==='--wait-for-release'){o.waitSeconds=Number(v);i++;if(!(o.waitSeconds>0))throw Error('--wait-for-release needs seconds > 0');}
   else if(a==='--waive-pages-dev-range-200')o.waivePagesDevRange=true;
-  else if(a==='--manifest'){o.manifest=path.resolve(v);i++;}else if(a==='--concurrency'){o.concurrency=Number(v);i++;}else throw Error('Unknown option '+a);}
+  else if(a==='--manifest'){o.manifest=path.resolve(v);i++;}else if(a==='--concurrency'){o.concurrency=Number(v);i++;}else if(a==='--dir'){o.dir=path.resolve(v);i++;}else throw Error('Unknown option '+a);}
  if(!o.base||!/^https:\/\//.test(o.base))throw Error('Pass --base with an https:// deployment URL');
  if(!o.base.endsWith('/'))o.base+='/';
  // Owner waiver (2026-11-30): *.pages.dev never honours Range (always 200 + full body). Only there, and only
@@ -99,15 +99,18 @@ async function main(){
   if(bad.length)problems.push('missing audio URL is not a non-cacheable 404: '+bad.join('; '));else console.log('VERIFIED: missing audio URL -> 404, '+missingAudio.cacheControl);}
  const live=await get(urlFor(o.base,'catalog.json')+'?v=c'+stamp);
  let liveCatalog=null;try{liveCatalog=JSON.parse(live.body.toString('utf8'));}catch{problems.push('live catalog.json is not JSON');}
- const built=JSON.parse(fs.readFileSync(path.join(root,'dist','listen','catalog.json'),'utf8'));
+ const built=JSON.parse(fs.readFileSync(path.join(o.dir,'catalog.json'),'utf8')); // the artifact being verified (--dir), not whatever dist/ holds now
  if(liveCatalog&&JSON.stringify(liveCatalog)!==JSON.stringify(built))problems.push('live catalog.json differs from built catalog');
  if(liveCatalog&&o.expect&&liveCatalog.tracks.length!==o.expect)problems.push('live catalog has '+liveCatalog.tracks.length+' tracks, expected '+o.expect);
  if(o.expect&&m.audio.length!==o.expect)problems.push('release manifest has '+m.audio.length+' audio files, expected '+o.expect);
  const audioOk=results.filter(r=>audioPaths.has(r.path)&&r.ok).length;
  const failed=results.filter(r=>!r.ok);
  const summary={releaseId:m.releaseId,base:o.base,checkedAt:new Date().toISOString(),files:results.length,filesOk:results.length-failed.length,audio:m.audio.length,audioOk,rangeProbes:results.reduce((n,r)=>n+(r.ranges?r.ranges.length:0),0),rangeProbes206:results.reduce((n,r)=>n+(r.ranges?r.ranges.filter(x=>x.ok).length:0),0),waiver:o.waivePagesDevRange?{type:'pages.dev range 200 (full SHA-verified body) accepted for preview only',approvedBy:'owner decision t10s2, 2026-11-30',filesWaived:results.filter(r=>r.rangeWaived).length}:null,missingAudio,liveTracks:liveCatalog?liveCatalog.tracks.length:null,problems:[...problems,...failed.map(f=>f.path+': '+f.problems.join('; '))]};
+ summary.rangeVerified=summary.rangeProbes>0&&summary.rangeProbes206===summary.rangeProbes; // false on pages.dev: report as a limitation, never as a pass
  if(o.out)fs.writeFileSync(o.out,JSON.stringify({summary,results},null,1)+'\n');
- console.log(`AUDIO ${audioOk}/${m.audio.length} verified (200 + length + type + SHA-256 + 3 range probes each)`+(summary.waiver?` — range WAIVED on ${summary.waiver.filesWaived} files (pages.dev preview)`:''));
+ console.log(`AUDIO ${audioOk}/${m.audio.length} verified (200 + length + type + SHA-256`+(summary.rangeProbes206===summary.rangeProbes&&summary.rangeProbes>0?` + ${summary.rangeProbes206} range probes answered 206 with exact bytes)`:')'));
+ if(summary.waiver&&summary.rangeProbes206<summary.rangeProbes)console.log(`RANGE LIMITATION: ${summary.rangeProbes-summary.rangeProbes206}/${summary.rangeProbes} range probes were answered 200 + full body (pages.dev); `+
+  `byte-range (206) behaviour was NOT verified on this host. Only the full bodies were SHA-verified. It must be verified on the custom domain.`);
  console.log(`FILES ${summary.filesOk}/${summary.files} published files byte-identical; live catalog tracks: ${summary.liveTracks}`);
  if(summary.problems.length){console.error('DEPLOYMENT VERIFICATION FAILED:\n - '+summary.problems.join('\n - '));process.exitCode=1;}
  else console.log('DEPLOYMENT VERIFIED: '+o.base);

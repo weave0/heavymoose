@@ -1,3 +1,4 @@
+import {createDiagnostics} from './diagnostics.mjs';
 import {restore,nextId,searchCatalog,enqueueNext,moveInQueue,extendQueue,catalogRelease,reconcileRelease,libraryIds} from './player.mjs';
 import {createLibraryBackup,mergeLibraryBackup} from './library-backup.mjs';
 const $=s=>document.querySelector(s);
@@ -5,8 +6,93 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const audio=$('#audio'), main=$('#content');
 const storageKey='gfv-listening-room-v1';
 let catalog, state, artists, albums, tracks, timer, installPrompt, savingFailed=false, sourceGeneration=0;
-let history=[],plannedNext=null,autoRetried=false,lastCatalogCheck=0;
-const prefetched=new Set();
+let history=[],plannedNext=null,lastCatalogCheck=0;
+const APP_VERSION='station-4';
+// --- Playback intent -------------------------------------------------------------------------
+// `intent` is what the listener asked for ('playing' | 'paused' | 'stopped'). Only explicit commands
+// (buttons, Media Session actions, choosing music) change it; browser-generated pause events around
+// a natural ending, a source change or a network error never do. `playToken` increases with every
+// superseding command, so any delayed recovery or late play() promise from an older request can
+// detect that it is stale and do nothing.
+let intent='paused',playToken=0,recovery=null,internalPause=0,lastGoodTime=0;
+const RETRY_DELAYS=[1000,2500,5000,10000];
+const diagnostics=createDiagnostics({storage:(()=>{try{return localStorage;}catch{return null;}})()});
+function diag(type,data={}){
+  if(!diagnostics.enabled)return;
+  diagnostics.record(type,{...data,desired:intent,track:state?.current||null,queue:state?.queueSource||null,
+    el:{paused:audio.paused,ended:audio.ended,ready:audio.readyState,net:audio.networkState,t:audio.currentTime,err:audio.error?audio.error.code:0}});
+}
+function cancelRecovery(reason){
+  if(!recovery)return;
+  clearTimeout(recovery.timer);diag('retry-cancelled',{reason,attempt:recovery.attempt});recovery=null;
+}
+function supersede(reason){playToken++;cancelRecovery(reason);}
+function pauseElement(){if(!audio.paused){internalPause=1;audio.pause();}}
+function userPlay(source){
+  diag('cmd',{cmd:'play',source});
+  if(recovery && recovery.id===state.current){intent='playing';clearTimeout(recovery.timer);attemptRecovery(recovery.token,'user-play');syncPlayer();return;}
+  if(!state.current){startList(state.queue.length?state.queue:allIds(),{source:state.queue.length?(state.queueSource||'list'):'all'});return;}
+  playTrack(state.current);
+}
+function userPause(source){
+  diag('cmd',{cmd:'pause',source});
+  intent='paused';supersede('pause');pauseElement();
+  if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused';
+  persist();syncPlayer();
+}
+function userStop(source){
+  diag('cmd',{cmd:'stop',source});
+  intent='stopped';supersede('stop');pauseElement();
+  try{if(audio.readyState>0)audio.currentTime=0;}catch{}
+  state.time=0;lastGoodTime=0;
+  if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused';
+  persist();syncPlayer();
+}
+function userSkip(direction,source){diag('cmd',{cmd:direction>0?'next':'previous',source});skip(direction);}
+function userSeek(seconds,source){
+  if(!Number.isFinite(seconds))return;
+  diag('cmd',{cmd:'seek',source,to:seconds});
+  const target=Math.max(0,Number.isFinite(audio.duration)?Math.min(audio.duration,seconds):seconds);
+  // A seek during recovery moves the recovery target; an older retry cannot put it back.
+  if(recovery && recovery.id===state.current)recovery.position=target;
+  lastGoodTime=target;state.time=target;
+  try{if(audio.readyState>0&&!audio.error)audio.currentTime=target;}catch{}
+  setMediaPosition();persist();
+}
+function scheduleRecovery(){
+  const id=state.current;
+  if(!id||!tracks.has(id))return;
+  if(!recovery||recovery.id!==id)recovery={token:playToken,id,position:lastGoodTime,attempt:0,timer:null};
+  recovery.attempt++;
+  if(recovery.attempt>RETRY_DELAYS.length){
+    const r=recovery;recovery=null;intent='paused';state.time=r.position;persist();
+    diag('retry-exhausted',{attempts:r.attempt-1,at:r.position});
+    if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused';
+    toast('Connection lost during “'+(tracks.get(id)?.title||'this song')+'”. Tap Play to resume at '+time(r.position)+'.');
+    syncPlayer();return;
+  }
+  const delay=RETRY_DELAYS[recovery.attempt-1],token=recovery.token;
+  recovery.timer=setTimeout(()=>attemptRecovery(token,'timer'),delay);
+  diag('retry-scheduled',{attempt:recovery.attempt,delayMs:delay,at:recovery.position,online:navigator.onLine});
+  syncPlayer();
+}
+// Reload the same recording and resume at the intended position, only if nothing superseded it.
+function attemptRecovery(token,why){
+  const r=recovery;
+  if(!r||r.token!==token||token!==playToken||intent!=='playing'||state.current!==r.id||!tracks.has(r.id)){diag('retry-stale-ignored',{why});return;}
+  r.timer=null;diag('retry-attempt',{attempt:r.attempt,why,at:r.position});
+  const t=tracks.get(r.id);
+  if(!audio.paused)internalPause=1;
+  audio.src=t.src;sourceGeneration++;
+  const generation=sourceGeneration;
+  audio.addEventListener('loadedmetadata',()=>{
+    // Read the target now (not when scheduled): a seek made while waiting wins.
+    if(generation===sourceGeneration&&recovery&&recovery.token===playToken&&recovery.id===r.id){
+      const at=recovery.position;if(at>0&&at<audio.duration)audio.currentTime=at;
+    }
+  },{once:true});
+  audio.play().catch(e=>{if(e.name==='NotAllowedError'&&token===playToken){cancelRecovery('not-allowed');intent='paused';syncPlayer();}});
+}
 const time=s=>Number.isFinite(s)?`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`:'0:00';
 const toast=message=>{ $('#notice').textContent=message;$('#notice').classList.add('show');clearTimeout(timer);timer=setTimeout(()=>$('#notice').classList.remove('show'),4500); };
 function persist(){try{localStorage.setItem(storageKey,JSON.stringify(state));}catch{if(!savingFailed){toast('Device storage is unavailable. Your changes will last for this visit.');savingFailed=true;}}}
@@ -29,7 +115,7 @@ function syncPlayer(){
     const b=$(id);b.setAttribute('aria-pressed',String(state.repeat!=='off'));b.setAttribute('aria-label','Repeat '+state.repeat);b.textContent=state.repeat==='one'?'↻¹':'↻';
   }
   for(const id of ['#play','#full-play']){
-    const b=$(id);b.textContent=audio.paused?'▶':'Ⅱ';b.setAttribute('aria-label',audio.paused?'Play':'Pause');
+    const on=intent==='playing';const b=$(id);b.textContent=on?'Ⅱ':'▶';b.setAttribute('aria-label',on?(recovery?'Pause (reconnecting)':'Pause'):'Play');
   }
   $('#like-count').textContent=state.likes.length;
   document.querySelectorAll('[data-like]').forEach(b=>{
@@ -41,6 +127,7 @@ function syncPlayer(){
 function pushRecent(id){state.recent=[id,...state.recent.filter(x=>x!==id)].slice(0,30);}
 async function playTrack(id, queue=null, record=true, source='list'){
   const t=tracks.get(id);if(!t)return;
+  supersede('new-request');intent='playing';const token=playToken;
   if(record && state.current && state.current!==id)history.push(state.current);
   if(queue){state.queue=[...new Set(queue.filter(x=>tracks.has(x)))];state.upNext=[];state.shuffleSeen=[];state.queueSource=source;}
   if(!state.queue.includes(id))state.queue.push(id);
@@ -50,8 +137,13 @@ async function playTrack(id, queue=null, record=true, source='list'){
   }
   state.upNext=state.upNext.filter(x=>x!==id);
   pushRecent(id);
-  if(state.current!==id || !audio.getAttribute('src')){
-    state.current=id;state.time=0;audio.src=t.src;sourceGeneration++;plannedNext=null;
+  if(state.current===id && audio.error){
+    // Same recording after a failed load: reload it and resume where it stopped.
+    const at=lastGoodTime||state.time||0;audio.src=t.src;sourceGeneration++;const g=sourceGeneration;
+    audio.addEventListener('loadedmetadata',()=>{if(g===sourceGeneration&&token===playToken&&at>0&&at<audio.duration)audio.currentTime=at;},{once:true});
+  }else if(state.current!==id || !audio.getAttribute('src')){
+    if(!audio.paused)internalPause=1;
+    state.current=id;state.time=0;lastGoodTime=0;audio.src=t.src;sourceGeneration++;plannedNext=null;
   }
   const generation=sourceGeneration;
   // Locked-screen safe order: metadata, then play() in the same task (inside the 'ended' handler
@@ -60,8 +152,11 @@ async function playTrack(id, queue=null, record=true, source='list'){
   const starting=audio.play();
   if('mediaSession' in navigator)navigator.mediaSession.playbackState='playing';
   persist();syncPlayer();
-  try{await starting;autoRetried=false;}catch(e){
-    if(generation===sourceGeneration && e.name!=='AbortError'){
+  diag('play-request',{id});
+  try{await starting;}catch(e){
+    // Ignore completions of superseded requests: they must not overwrite newer state.
+    if(token===playToken && generation===sourceGeneration && e.name!=='AbortError' && !audio.error){
+      intent='paused';
       if('mediaSession' in navigator)navigator.mediaSession.playbackState='paused';
       toast('Playback could not start. Tap play to retry, or check your connection.');
     }
@@ -73,19 +168,15 @@ function updateMediaMetadata(t){
   const cover=new URL(albums.get(t.albumId)?.cover||'./icon-512.png',location.href).href;
   try{navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:artists.get(t.artistId)?.name||'',album:albums.get(t.albumId)?.title||'',artwork:[{src:cover,sizes:'512x512'}]});}catch{}
 }
-// Pick the next song a little before the current one ends and warm its first bytes, so the
-// 'ended' advance starts from a hot connection even with the screen off. The plan is reused
-// only if nothing about the queue changed since it was made.
+// Pick the next song a little before the current one ends, so the 'ended' advance needs no extra
+// work. The plan is reused only if nothing about the queue changed since it was made.
+// No audio is fetched ahead of time: a measured cancelled-range "prewarm" received 0 body bytes and
+// did not shorten start times (docs/listening-room-release.md, "Prewarm measurement").
 function planKey(){return [state.current,state.shuffle,state.repeat,state.continuous,state.upNext[0]||'',state.queue.length,state.queueSource||''].join('|');}
 function planNext(){
   let id=nextId(state,1,true);
   if(!id && state.continuous && state.repeat==='off'){const ext=extendQueue(state.queue,allIds());if(ext.length>state.queue.length)id=nextId({...state,queue:ext},1,true);}
   plannedNext=id&&id!==state.current?{id,key:planKey()}:null;
-  const t=plannedNext&&tracks.get(plannedNext.id);
-  if(t && !prefetched.has(t.src)){
-    prefetched.add(t.src);
-    fetch(t.src,{headers:{Range:'bytes=0-524287'},credentials:'same-origin'}).then(r=>r.body?.cancel?.()).catch(()=>prefetched.delete(t.src));
-  }
 }
 function startList(ids,{shuffle=false,source='list'}={}){
   const list=ids.filter(id=>tracks.has(id));
@@ -110,7 +201,7 @@ function skip(direction=1,ended=false){
   }
   plannedNext=null;
   if(id){if(id===state.current)audio.currentTime=0;playTrack(id);}
-  else{audio.pause();if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused';if(ended){state.time=0;audio.currentTime=0;persist();}syncPlayer();}
+  else{intent='paused';supersede('queue-finished');pauseElement();if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused';if(ended){state.time=0;audio.currentTime=0;persist();}syncPlayer();}
 }
 function albumCard(a){return `<article class="album"><a class="art-link" href="#album/${esc(a.id)}"><img src="${esc(a.cover)}" alt="${esc(a.title)} cover" loading="lazy"><span class="art-arrow" aria-hidden="true">↗</span></a><h3><a href="#album/${esc(a.id)}">${esc(a.title)}</a></h3><p>${esc(artists.get(a.artistId).name)} · ${esc(a.year)}</p><span class="badge ${a.tracks.length?'':'pending'}">${a.tracks.length===a.expectedTracks?'FULL RELEASE':a.tracks.length?`${a.tracks.length} TRACKS AVAILABLE`:'CATALOG ONLY'}</span></article>`;}
 function cards(list,all=false){return `<div class="grid ${all?'all-albums':''}">${list.map(albumCard).join('')}</div>`;}
@@ -183,6 +274,7 @@ function render(){
       +'<div class="collection-stats"><div><strong>'+state.likes.length+'</strong><span>Liked songs</span></div><div><strong>'+state.playlists.length+'</strong><span>Playlists</span></div><div><strong>'+state.queue.length+'</strong><span>Queued tracks</span></div></div>'
       +'<section class="collection-panel"><div><span class="eyebrow">KEEP YOUR MUSIC COLLECTION</span><h2>Back it up. Bring it along.</h2><p>Download your saved selections as a JSON file, then import it here on another device. Import merges favorites and playlists without deleting what is already saved.</p><div class="quick-buttons"><button class="primary" data-export-library>↓ Export collection</button><button class="secondary" data-import-library>↑ Import backup</button></div><p class="collection-small">The backup contains song IDs, playlist names, queue and preferences—not MP3s, passwords, or browser data. Music still streams over the internet.</p></div></section>'
       +'<section class="collection-panel"><span class="eyebrow">LISTEN ANYWHERE</span><h2>One tap from your home screen.</h2><p>Add the Listening Room to your phone for an app-like launch. No app store, no subscription, and no sign-in.</p><div class="quick-buttons"><button class="secondary" data-open-install>Get the app ↗</button></div><p class="collection-small">Installed web apps and normal browser tabs may use different storage depending on the browser; export your collection before switching browsers or phones. Android Auto catalog browsing still needs a native app.</p></section>';
+    main.insertAdjacentHTML('beforeend',diagnosticsPanel());
   }else if(route==='about'){
     main.innerHTML=`<article class="about"><span class="eyebrow">WELCOME IN</span><h1 class="page-title">A room for the music.</h1><p>The Heavy Moose / Good Flippin Vibes listening room brings independent artists together. Free listening. No subscriptions or advertisements.</p><h2>Take your music further</h2><p>Play or shuffle the entire available catalog, make playlists, like songs, reorder your queue and continue into the next release automatically. These settings, your recent tracks and playback position are saved in this browser. Clearing browser data removes them; they do not sync between devices.</p><h2>On your phone or in the car</h2><p>Install from your browser’s Add to Home Screen option. Bluetooth and lock-screen playback controls use the browser’s Media Session support, which varies with device and Android version. A web app cannot provide native Android Auto album browsing or guarantee uninterrupted background playback, so test your phone and vehicle. Reopen the app and press Play if playback is interrupted.</p><h2>Listening-only recordings</h2><p>The app shell can load without a connection after your first visit, but streaming requires internet. Restricted recordings are not cached or available for offline downloads. A permitted download button appears only if an artist explicitly enables it.</p><p><a href="https://heavymoose.com" target="_blank" rel="noopener">Heavy Moose ↗</a> · <a href="https://goodflippinvibes.com" target="_blank" rel="noopener">Good Flippin Vibes ↗</a></p></article>`;
   }else{
@@ -209,6 +301,19 @@ function setMediaPosition(){
   if('mediaSession' in navigator && typeof navigator.mediaSession.setPositionState==='function' && Number.isFinite(audio.duration) && audio.duration>0){
     try{navigator.mediaSession.setPositionState({duration:audio.duration,playbackRate:audio.playbackRate,position:Math.min(audio.duration,Math.max(0,audio.currentTime))});}catch{}
   }
+}
+function diagnosticsPanel(){
+  const on=diagnostics.enabled;
+  return '<section class="collection-panel diagnostics-panel" aria-labelledby="diag-title"><div><span class="eyebrow">TROUBLESHOOTING</span><h2 id="diag-title">Playback diagnostics</h2>'
+    +'<p>Off unless you turn it on. While on, this device keeps a short local log of playback events (play, pause, buffering, network and screen changes) so a problem can be described precisely. Nothing is sent anywhere; export the file only if you choose to share it.</p>'
+    +'<label class="setting-row"><input type="checkbox" data-diag-toggle '+(on?'checked':'')+'><span><strong>Record playback diagnostics</strong><small>'+diagnostics.size+' events saved on this device (keeps the most recent 400).</small></span></label>'
+    +'<div class="quick-buttons"><button class="secondary" data-diag-export '+(diagnostics.size?'':'disabled')+'>↓ Export diagnostics</button><button class="secondary" data-diag-clear '+(diagnostics.size?'':'disabled')+'>Clear diagnostics</button></div>'
+    +'<p class="collection-small">Includes app version, song IDs and player timings; no names, accounts, locations or web addresses. The browser does not say whether a command came from a car, headphones or the lock screen, so the log does not guess.</p></div></section>';
+}
+function downloadJson(text,name){
+  const url=URL.createObjectURL(new Blob([text],{type:'application/json'}));
+  const link=document.createElement('a');link.href=url;link.download=name;document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function exportCollection(){
   const data=createLibraryBackup(state,catalog.tracks);
@@ -291,6 +396,8 @@ async function boot(){
     }
     if(b.dataset.save){openPlaylistSave(b.dataset.save);return;}
     if(b.hasAttribute('data-export-library')){exportCollection();return;}
+    if(b.hasAttribute('data-diag-export')){diagnostics.flush();downloadJson(JSON.stringify(diagnostics.exportData({app:APP_VERSION,release:state.release||null,tracks:catalog?.tracks?.length||0}),null,2),'HeavyMoose-Listening-Diagnostics-'+new Date().toISOString().slice(0,10)+'.json');return;}
+    if(b.hasAttribute('data-diag-clear')){diagnostics.clear();toast('Diagnostics cleared.');render();return;}
     if(b.hasAttribute('data-import-library')){$('#backup-file').click();return;}
     if(b.hasAttribute('data-open-install')){openInstallHelp();return;}
     if(b.dataset.remove!==undefined){
@@ -335,7 +442,7 @@ async function boot(){
       if(p){location.hash='#playlist/'+p.id;render();toast('Queue saved as a playlist.');}return;
     }
     if(b.dataset.video && /^[a-zA-Z0-9_-]{11}$/.test(b.dataset.video)){
-      audio.pause();const frame=document.createElement('iframe');
+      userPause('video');const frame=document.createElement('iframe');
       frame.src='https://www.youtube-nocookie.com/embed/'+b.dataset.video+'?autoplay=1&rel=0';
       frame.title='Bat Attack — Heavy Moose';frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
       frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';frame.className='video-frame';b.replaceWith(frame);return;
@@ -355,16 +462,14 @@ async function boot(){
     if(p){render();toast('Playlist created. Use ▦ on any song to add music.');}
   });
   main.addEventListener('change',e=>{
+    if(e.target.matches('[data-diag-toggle]')){diagnostics.setEnabled(e.target.checked);if(e.target.checked)diag('diagnostics-on',{app:APP_VERSION,release:state.release,online:navigator.onLine});render();return;}
     if(e.target.id==='continuous'){
       state.continuous=e.target.checked;persist();
       toast(state.continuous?'Continuous listening on.':'Continuous listening off.');
     }
   });
-  const togglePlayback=()=>{
-    if(!state.current)startList(state.queue.length?state.queue:allIds(),{source:state.queue.length?(state.queueSource||'list'):'all'});
-    else if(audio.paused)playTrack(state.current);
-    else audio.pause();
-  };
+  // The button acts on the listener's intent, which is also what it displays.
+  const togglePlayback=()=>{if(intent==='playing')userPause('button');else userPlay('button');};
   const toggleShuffle=()=>{
     state.shuffle=!state.shuffle;state.shuffleSeen=state.shuffle && state.current?[state.current]:[];
     persist();syncPlayer();if(location.hash==='#queue')render();toast('Shuffle '+(state.shuffle?'on':'off'));
@@ -374,8 +479,8 @@ async function boot(){
     persist();syncPlayer();if(location.hash==='#queue')render();toast('Repeat '+state.repeat);
   };
   for(const id of ['#play','#full-play'])$(id).onclick=togglePlayback;
-  for(const id of ['#next','#full-next'])$(id).onclick=()=>skip();
-  for(const id of ['#previous','#full-previous'])$(id).onclick=()=>skip(-1);
+  for(const id of ['#next','#full-next'])$(id).onclick=()=>userSkip(1,'button');
+  for(const id of ['#previous','#full-previous'])$(id).onclick=()=>userSkip(-1,'button');
   for(const id of ['#now-like','#full-like'])$(id).onclick=()=>state.current&&toggleLike(state.current);
   for(const id of ['#shuffle','#full-shuffle'])$(id).onclick=toggleShuffle;
   for(const id of ['#repeat','#full-repeat'])$(id).onclick=cycleRepeat;
@@ -394,10 +499,7 @@ async function boot(){
   $('#volume').oninput=e=>{audio.volume=Number(e.target.value);state.volume=audio.volume;persist();};
   for(const id of ['#seek','#full-seek']){
     $(id).oninput=e=>{
-      if(Number.isFinite(audio.duration)&&audio.duration>0){
-        audio.currentTime=audio.duration*Number(e.target.value)/100;state.time=audio.currentTime;
-        setMediaPosition();persist();
-      }
+      if(Number.isFinite(audio.duration)&&audio.duration>0)userSeek(audio.duration*Number(e.target.value)/100,'slider');
     };
   }
   let lastSave=0,lastPosition=0;
@@ -406,7 +508,7 @@ async function boot(){
     for(const id of ['#elapsed','#full-elapsed'])$(id).textContent=time(audio.currentTime);
     for(const id of ['#duration','#full-duration'])$(id).textContent=time(d);
     for(const id of ['#seek','#full-seek'])$(id).value=p;
-    state.time=audio.currentTime;
+    if(!audio.error&&!audio.seeking&&audio.currentTime>0&&!recovery){state.time=audio.currentTime;lastGoodTime=audio.currentTime;}
     const now=Date.now();
     if(now-lastPosition>1000){setMediaPosition();lastPosition=now;}
     if(d>0&&Number.isFinite(d)&&d-audio.currentTime<25&&!audio.paused&&(!plannedNext||plannedNext.key!==planKey()))planNext();
@@ -415,29 +517,39 @@ async function boot(){
   audio.ontimeupdate=updateTimeline;audio.onloadedmetadata=updateTimeline;
   // Advance from the media element's own 'ended' event (fires with the screen off), synchronously.
   audio.onended=()=>skip(1,true);
-  audio.onplay=audio.onpause=()=>{
-    // The 'pause' that precedes 'ended' is not a user pause: keep the media session 'playing'
-    // so Android keeps the session (and the page) alive across the track change.
-    if(audio.ended && state.continuous)return;
-    syncPlayer();persist();
-    if('mediaSession'in navigator)navigator.mediaSession.playbackState=audio.paused?'paused':'playing';
+  audio.onplay=()=>{internalPause=0;syncPlayer();if('mediaSession'in navigator)navigator.mediaSession.playbackState='playing';};
+  audio.onplaying=()=>{if(recovery&&recovery.id===state.current){diag('retry-recovered',{attempt:recovery.attempt,at:audio.currentTime});clearTimeout(recovery.timer);recovery=null;}syncPlayer();};
+  audio.onpause=()=>{
+    if(internalPause){internalPause=0;return;}             // our own pause or source change
+    // The 'pause' that precedes 'ended' is not a user pause: keep intent and the media session
+    // 'playing' so Android keeps the session (and the page) alive across the track change.
+    if(audio.ended)return;
+    if(audio.error||recovery)return;                          // handled by recovery
+    // Anything else is a pause the browser or system made without a command from this app
+    // (for example another app took audio focus). Respect it: do not auto-resume.
+    diag('external-pause',{});
+    intent='paused';supersede('external-pause');persist();syncPlayer();
+    if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused';
   };
   audio.onerror=()=>{
-    // One automatic retry for a network hiccup on the new song (common right after the screen locks).
-    if(audio.error&&audio.error.code===2&&!autoRetried&&state.current&&tracks.has(state.current)){
-      autoRetried=true;const id=state.current,t=tracks.get(id);
-      setTimeout(()=>{if(state.current===id){audio.src=t.src;sourceGeneration++;audio.play().catch(()=>{});}},1500);return;
-    }
+    const code=audio.error?audio.error.code:0;
+    diag('media-error',{code});
+    // Bounded recovery of the same recording at the same position, only while the listener wants
+    // playback. Nothing is skipped: after the last attempt the player waits for Play.
+    if(intent==='playing'&&state.current&&tracks.has(state.current)&&code!==1){scheduleRecovery();return;}
     if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused';
     toast('Recording unavailable. Check your connection, then press Play to retry.');syncPlayer();};
+  window.addEventListener('online',()=>{diag('online',{});if(recovery&&intent==='playing'){clearTimeout(recovery.timer);attemptRecovery(recovery.token,'online');}});
+  window.addEventListener('offline',()=>diag('offline',{}));
+  for(const type of ['playing','waiting','stalled','ended','loadedmetadata','emptied','suspend'])audio.addEventListener(type,()=>{if(diagnostics.enabled)diag('media-'+type,{});});
   if('mediaSession'in navigator){
     const handlers={
-      play:()=>state.current?playTrack(state.current):startList(state.queue.length?state.queue:allIds(),{source:state.queue.length?(state.queueSource||'list'):'all'}),
-      pause:()=>audio.pause(),stop:()=>audio.pause(),
-      nexttrack:()=>skip(),previoustrack:()=>skip(-1),
-      seekto:d=>{if(Number.isFinite(d.seekTime)&&Number.isFinite(audio.duration))audio.currentTime=Math.max(0,Math.min(audio.duration,d.seekTime));},
-      seekbackward:d=>{audio.currentTime=Math.max(0,audio.currentTime-(d.seekOffset||10));},
-      seekforward:d=>{audio.currentTime=Math.min(audio.duration||Number.MAX_SAFE_INTEGER,audio.currentTime+(d.seekOffset||10));}
+      play:()=>userPlay('media-session'),
+      pause:()=>userPause('media-session'),stop:()=>userStop('media-session'),
+      nexttrack:()=>userSkip(1,'media-session'),previoustrack:()=>userSkip(-1,'media-session'),
+      seekto:d=>userSeek(d.seekTime,'media-session'),
+      seekbackward:d=>userSeek((recovery?recovery.position:audio.currentTime)-(d.seekOffset||10),'media-session'),
+      seekforward:d=>userSeek((recovery?recovery.position:audio.currentTime)+(d.seekOffset||10),'media-session')
     };
     for(const [action,handler] of Object.entries(handlers)){try{navigator.mediaSession.setActionHandler(action,handler);}catch{}}
   }
@@ -482,9 +594,13 @@ async function boot(){
     render();window.scrollTo(0,0);
   });
   window.addEventListener('pagehide',persist);
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')persist();else refreshCatalog();});
+  document.addEventListener('visibilitychange',()=>{diag('visibility',{state:document.visibilityState});if(document.visibilityState==='hidden'){persist();diagnostics.flush();}else refreshCatalog();});
+  window.addEventListener('pagehide',e=>{diag('pagehide',{persisted:e.persisted});diagnostics.flush();});
+  for(const type of ['freeze','resume'])document.addEventListener(type,()=>{diag('lifecycle-'+type,{});if(type==='freeze')diagnostics.flush();});
   window.addEventListener('online',()=>refreshCatalog());
-  window.addEventListener('pageshow',e=>{if(e.persisted)refreshCatalog(true);});
+  window.addEventListener('pageshow',e=>{diag('pageshow',{persisted:e.persisted});if(e.persisted)refreshCatalog(true);});
+  if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('controllerchange',()=>diag('sw-controllerchange',{}));
+  diag('boot',{app:APP_VERSION,release:state.release,tracks:catalog.tracks.length,online:navigator.onLine,visibility:document.visibilityState});
   render();
   if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'})
     .then(reg=>{swRegistration=reg;})
