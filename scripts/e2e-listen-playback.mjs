@@ -119,8 +119,9 @@ await test('T4','A retry for the previous recording cannot affect the newly sele
   await ctl('rate=0&drop=');const t1=await now(page);await sleep(12000);
   const a=await au(page);const s=await st(page);
   const reloads=await page.evaluate(([f,t])=>window.__ev.filter(e=>e.type==='loadstart'&&e.at>t&&e.src&&f.endsWith(e.src)).length,[file(a1),t1]);
+  const evs=await page.evaluate(t=>window.__ev.filter(e=>e.at>t-20000).map(e=>e.type+'@'+Math.round(e.at)+':'+e.src.split('/').slice(-2).join('/')+':'+e.t.toFixed(1)).join(' '),t1);
   assert(s.current===b,'current changed to '+s.current);assert(a.src.endsWith(file(b)),'element source is not the new recording: '+a.src);
-  assert(!a.paused&&a.t>=9,'new recording interrupted or restarted: t='+a.t.toFixed(1));assert(reloads===0,'old recording reloaded '+reloads+'x');
+  assert(!a.paused&&a.t>=9,'new recording interrupted or restarted: t='+a.t.toFixed(1)+' paused='+a.paused+' ready='+a.ready+' err='+a.err+' events: '+evs);assert(reloads===0,'old recording reloaded '+reloads+'x');
   return {old:a1,new:b,newPosition:+a.t.toFixed(1),oldReloadsAfter:reloads};
 });
 await test('T5','Recovery at a nonzero position keeps the same recording and position (no silent skip)',{fault:true},async reg=>{

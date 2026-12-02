@@ -9,12 +9,16 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'
 //   /__ctl?drop=SUBSTRING        destroy active and new audio connections whose path contains it ('' clears)
 const ctl={rate:0,drop:''};const live=new Set();
 const throttle=()=>new Transform({transform(chunk,_e,cb){if(!ctl.rate)return cb(null,chunk);const parts=[];for(let i=0;i<chunk.length;i+=4096)parts.push(chunk.subarray(i,i+4096));
- const step=()=>{if(!parts.length)return cb();const p=parts.shift();this.push(p);setTimeout(step,Math.max(1,Math.round(p.length/ctl.rate*1000)));};step();}});
+ const step=()=>{if(!parts.length)return cb();if(!ctl.rate){for(const p of parts.splice(0))this.push(p);return cb();}const p=parts.shift();this.push(p);setTimeout(step,Math.max(1,Math.round(p.length/ctl.rate*1000)));};step();}});
 function audioOut(req,res,p,status,h,src){
  if(ctl.drop&&p.includes(ctl.drop)){req.socket.destroy();return;}
  res.writeHead(status,h);if(req.method==='HEAD')return res.end();
- const entry={p,req,res};live.add(entry);res.on('close',()=>live.delete(entry));src.pipe(throttle()).pipe(res);}
+ const entry={p,req,res};live.add(entry);res.on('close',()=>{live.delete(entry);src.destroy?.();});
+ const t=throttle();const end=()=>{try{res.destroy();}catch{}};src.on('error',end);t.on('error',end);res.on('error',()=>{});src.pipe(t).pipe(res);}
+// A test server must not die because a client (or a simulated drop) closed a socket mid-stream.
+process.on('uncaughtException',e=>console.error('server error (kept running):',e.code||e.message));
 http.createServer((req,res)=>{
+ req.on('error',()=>{});res.on('error',()=>{});
  const u=new URL(req.url,'http://x');
  if(u.pathname==='/__ctl'){if(u.searchParams.has('rate'))ctl.rate=+u.searchParams.get('rate');if(u.searchParams.has('drop')){ctl.drop=u.searchParams.get('drop');if(ctl.drop)for(const e of live)if(e.p.includes(ctl.drop))e.req.socket.destroy();}
   res.writeHead(200,{'content-type':'application/json','cache-control':'no-store'});return res.end(JSON.stringify(ctl));}let p=decodeURIComponent(u.pathname);if(p.endsWith('/'))p+='index.html';
