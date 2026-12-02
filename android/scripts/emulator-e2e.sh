@@ -29,6 +29,7 @@ net() { adb shell svc wifi "$1"; adb shell svc data "$1"; }
 # 0. Install the exact APK under test and start from a clean state.
 adb install -r "$APK" >/dev/null 2>&1 || { adb uninstall $PKG >/dev/null 2>&1 || true; adb install "$APK" >/dev/null; }
 adb shell pm clear $PKG >/dev/null
+adb shell appops reset $PKG >/dev/null 2>&1 || true  # no test app-op grants: real platform focus policy
 adb logcat -G 16M >/dev/null 2>&1 || true
 adb logcat -c
 SHA=$(sha256sum "$APK" | cut -c1-64)

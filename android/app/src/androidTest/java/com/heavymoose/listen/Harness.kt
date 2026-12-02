@@ -32,7 +32,23 @@ object Harness {
         return out!!.getOrThrow()
     }
 
+    /**
+     * Android 15+ (targetSdk 35) denies audio focus to a background app unless the request follows a user
+     * interaction (activity, notification, media button routed by the system). These tests drive the session
+     * from an in-process controller with no such interaction, so on API 35+ they grant the TAKE_AUDIO_FOCUS
+     * app-op that the platform would otherwise derive from that interaction. The real, un-granted path is
+     * covered by [BackgroundFocusPolicyTest] and by the host e2e (which resets the app-op).
+     */
+    fun allowInProcessFocus() {
+        if (android.os.Build.VERSION.SDK_INT >= 35) shell("appops set ${ctx.packageName} TAKE_AUDIO_FOCUS allow")
+    }
+
+    fun resetFocusAppOp() {
+        if (android.os.Build.VERSION.SDK_INT >= 35) shell("appops reset ${ctx.packageName}")
+    }
+
     fun connect(): MediaBrowser {
+        allowInProcessFocus()
         val token = SessionToken(ctx, ComponentName(ctx, PlaybackService::class.java))
         val future = main { MediaBrowser.Builder(ctx, token).setApplicationLooper(Looper.getMainLooper()).buildAsync() }
         return future.get(30, TimeUnit.SECONDS)
