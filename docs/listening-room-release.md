@@ -9,19 +9,19 @@ The Listening Room is the separate Cloudflare Pages project `heavymoose-listen` 
 heavymoose.com homepage are never touched by this tooling. `npm run deploy` targets the MAIN site and must
 not be used for the Listening Room.
 
-## Current production (baseline recorded December 1, 2026, CT)
+## Current production (published December 2, 2026, 4:40 PM CT)
 
 <!-- CURRENT-BASELINE -->
 | | |
 |---|---|
-| Production deployment | `e2497470-69a7-4956-b98a-93a568af45b1` (published November 30, 2026, 6:42 PM CT) |
-| Release id (manifest) | `83d0216a83df7d3b76b5c83be29e859dd2f09eaeed4475ad23fa17ab86b159b4` |
-| Source | commit `48a89fb` (app), branch head `76bf1df` (`feat/listening-room`) |
-| Recordings | 178 MP3s (catalog 178 tracks; release fingerprint `178-80bpze`), 232 published files incl. manifest |
-| Pinned media | 162 SHA-256 pins in `listen/media-assets.json` |
-| App / service worker | `station-3` / `gfv-room-shell-v7` |
-| Live check (Dec 1) | 231/231 files, 178/178 MP3 SHA-256, 534/534 range probes 206, missing audio 404 + `no-store` |
-| Frozen rollback copy | `C:\Users\brett\hm-release\artifacts\rollback-e2497470-83d0216a\` (byte-identical to e2497470) |
+| Production deployment | `c7b49dfe-dc1b-4f24-9912-ec83a601f48f` (heavymoose-listen, branch `main`) |
+| Release id (manifest) | `46f4658bd1063c9ab5a73f7847def5bbc18d51d243b3b0b60ef013e4ce65ab1a` |
+| Frozen artifact | `C:\Users\brett\hm-release\artifacts\candidate-station4-8c3d515` — 233 files (178 MP3), tree `28685956ae6d4975f44c09b93c05b9d0ec54ae8589df7a93d058e065e3c2ff03` |
+| Source | app commit `8c3d515` on `fix/listen-playback-intent` (deployed from worktree head `33595d7`; later commits there touch only tooling/docs) |
+| Recordings | 178 MP3s, catalog fingerprint `178-80bpze`, 162 SHA-256 pins in `listen/media-assets.json` |
+| App / service worker | `station-4` / `gfv-room-shell-v8` |
+| Live check | 232/232 files, 178/178 MP3 SHA-256 + type + length, 534/534 range probes 206 (no waiver), missing audio 404 + `no-store`; re-verified independently (exit 0) |
+| Rollback | `-Rollback -RollbackDir C:\Users\brett\hm-release\artifacts\rollback-e2497470-83d0216a` (tree `7887c5c4538d3c00b586460a0b0a9abf86900232d1dfe03ff410c3b0208332ff`, previous production `e2497470` / release `83d0216a`) |
 
 Where the recordings come from: 103 artist-approved MP3s in `C:\Heavy Moose\Approved Album Tracks`
 (pinned in `listen/staging/approved-albums-assets.json`), Batch 3 (Fwomp 11, Nutha 15, Pas de l'art 24)
@@ -151,3 +151,8 @@ rollback; it was replaced on December 1, 2026 by the frozen-artifact flow above.
   - Shuffle: saved and long-running queues now carry the catalog release id (track count + hash of IDs) and a queue source. When the release changes, a whole-library queue (Shuffle All / Play everything, or a legacy saved queue with repeat all or 3+ releases) is rebuilt from the full library; album, artist and playlist queues are kept. An open installed app re-checks catalog.json when it returns to the foreground (60 s throttle) and adopts a new release without stopping playback.
   - Locked screen: play() is requested inside the ended handler before any storage/DOM work, the pause that precedes ended no longer marks the Media Session paused, the next song is chosen ~25 s early and its first 512 KB warmed, one automatic retry on a network error, and the Media Session reports paused only when playback really stops.
   - Service worker v7 with updateViaCache none and an update check on foreground; catalog.json stays network-first.
+
+- Station-4 (playback intent, bounded same-recording recovery, prewarm removed, local diagnostics),
+  production `c7b49dfe-dc1b-4f24-9912-ec83a601f48f` (December 2, 2026, 4:40 PM CT), release `46f4658b…`, replacing
+  `e2497470` / `83d0216a`. Preview `ca18d851` gate: files 232/232, 178/178 SHA, 3 range-dependent gates
+  LIMITATION on pages.dev, 15/15 browser and 14/14 simulated-fault tests on a 206 copy of the same artifact.

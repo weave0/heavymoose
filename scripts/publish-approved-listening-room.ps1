@@ -71,8 +71,12 @@ function Deploy-Production([string]$Dir,[string]$Label) {
 }
 function Verify-Production([string]$Dir,[string]$Out) {
   $t = (Get-Content -Raw (Join-Path $Dir 'artifact.json') | ConvertFrom-Json).tracks
-  & node scripts/verify-listen-deployment.cjs --base https://listen.heavymoose.com --expect-tracks $t --manifest (Join-Path $Dir 'listen-release-manifest.json') --dir (Join-Path $Dir 'listen') --wait-for-release 600 --out $Out
-  return ($LASTEXITCODE -eq 0)
+  # Console output goes to the host, NOT into the return value: otherwise the caller receives an array of
+  # text lines plus the boolean, which is always truthy and would hide a failed check (and skip rollback).
+  & node scripts/verify-listen-deployment.cjs --base https://listen.heavymoose.com --expect-tracks $t --manifest (Join-Path $Dir 'listen-release-manifest.json') --dir (Join-Path $Dir 'listen') --wait-for-release 600 --out $Out | Out-Host
+  $code = $LASTEXITCODE
+  if ($code -eq 0 -and (Test-Path $Out)) { $sum = (Get-Content -Raw $Out | ConvertFrom-Json).summary; if ($sum.problems.Count -ne 0 -or -not $sum.rangeVerified) { $code = 1 } }
+  return [bool]($code -eq 0)
 }
 Push-Location $project
 try {
