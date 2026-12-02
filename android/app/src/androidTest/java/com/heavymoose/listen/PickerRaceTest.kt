@@ -31,7 +31,7 @@ class PickerRaceTest {
     @Before fun setUp() = Harness.screenOn()
 
     private fun returnFromPicker(sc: ActivityScenario<MainActivity>, request: Int, uri: Uri) {
-        Harness.waitUntil("screen connected (albums loaded)") { var n = 0; sc.onActivity { n = FixtureServer.albumListCount(it) }; n > 0 }
+        Harness.poll("screen connected (albums loaded)") { var n = 0; sc.onActivity { n = FixtureServer.albumListCount(it) }; n > 0 }
         sc.onActivity { a ->
             inst.callActivityOnStop(a)
             inst.callActivityOnRestart(a)
@@ -46,7 +46,7 @@ class PickerRaceTest {
         val out = File(Harness.ctx.cacheDir, "race-export.json").apply { delete(); createNewFile() }
         ActivityScenario.launch(MainActivity::class.java).use { sc ->
             returnFromPicker(sc, MainActivity.REQ_EXPORT_COLLECTION, Uri.fromFile(out))
-            Harness.waitUntil("backup written after reconnect", 15_000) { out.length() > 0 }
+            Harness.poll("backup written after reconnect", 15_000) { out.length() > 0 }
             assertTrue(out.readText().contains(CollectionBackup.FORMAT))
             Harness.log("race export: ${out.length()} bytes; message=${message(sc)}")
         }
@@ -56,7 +56,7 @@ class PickerRaceTest {
         val out = File(Harness.ctx.cacheDir, "race-diagnostics.txt").apply { delete(); createNewFile() }
         ActivityScenario.launch(MainActivity::class.java).use { sc ->
             returnFromPicker(sc, MainActivity.REQ_EXPORT_DIAGNOSTICS, Uri.fromFile(out))
-            Harness.waitUntil("diagnostics written after reconnect", 15_000) { out.length() > 0 }
+            Harness.poll("diagnostics written after reconnect", 15_000) { out.length() > 0 }
             Harness.log("race diagnostics: ${out.length()} bytes")
         }
     }
@@ -68,14 +68,14 @@ class PickerRaceTest {
             returnFromPicker(sc, MainActivity.REQ_IMPORT_COLLECTION, Uri.fromFile(src))
             assertNotNull("import confirmation shown after reconnect", device.wait(Until.findObject(By.text("Import this collection?")), 15_000))
             device.findObject(By.text(java.util.regex.Pattern.compile("(?i)import"))).click()
-            Harness.waitUntil("import finished", 15_000) { message(sc)?.startsWith("Collection restored") == true }
+            Harness.poll("import finished", 15_000) { message(sc)?.startsWith("Collection restored") == true }
         }
     }
 
     @Test fun unwritableDestinationIsReportedNotDropped() {
         ActivityScenario.launch(MainActivity::class.java).use { sc ->
             returnFromPicker(sc, MainActivity.REQ_EXPORT_COLLECTION, Uri.fromFile(File("/proc/hm-not-writable/x.json")))
-            Harness.waitUntil("failure reported to the listener", 15_000) { message(sc)?.contains("failed", ignoreCase = true) == true }
+            Harness.poll("failure reported to the listener", 15_000) { message(sc)?.contains("failed", ignoreCase = true) == true }
             Harness.log("unwritable: ${message(sc)}")
         }
     }

@@ -47,6 +47,16 @@ object Harness {
         fail("Timed out after ${timeoutMs}ms waiting for: $what")
     }
 
+    /** Like [waitUntil] but evaluates [cond] on the test thread (for blocking calls such as [command]). */
+    fun poll(what: String, timeoutMs: Long = 30_000, cond: () -> Boolean) {
+        val end = System.currentTimeMillis() + timeoutMs
+        while (System.currentTimeMillis() < end) {
+            if (cond()) return
+            Thread.sleep(250)
+        }
+        fail("Timed out after ${timeoutMs}ms waiting for: $what")
+    }
+
     fun shell(cmd: String): String {
         val pfd: ParcelFileDescriptor = instrumentation.uiAutomation.executeShellCommand(cmd)
         val out = ParcelFileDescriptor.AutoCloseInputStream(pfd).use { it.readBytes().toString(Charsets.UTF_8) }

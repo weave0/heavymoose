@@ -35,15 +35,15 @@ class AlbumsRefreshTest {
         server.catalogBody = older.toString()
         FixtureServer.useCatalog(server.catalogUrl)
         Harness.command(browser, PlaybackService.CMD_REFRESH)
-        Harness.waitUntil("older catalog applied") { Harness.command(browser, PlaybackService.CMD_STATUS).extras.getInt("tracks") == older.getJSONArray("tracks").length() }
+        Harness.poll("older catalog applied") { Harness.command(browser, PlaybackService.CMD_STATUS).extras.getInt("tracks") == older.getJSONArray("tracks").length() }
         val olderAlbums = Harness.command(browser, PlaybackService.CMD_STATUS).extras.getInt("albums")
 
         ActivityScenario.launch(MainActivity::class.java).use { sc ->
-            Harness.waitUntil("albums shown") { albumsShown(sc) == olderAlbums }
+            Harness.poll("albums shown") { albumsShown(sc) == olderAlbums }
             server.catalogBody = full.toString()
             Harness.command(browser, PlaybackService.CMD_REFRESH)
-            Harness.waitUntil("service adopted the new album") { Harness.command(browser, PlaybackService.CMD_STATUS).extras.getInt("albums") == olderAlbums + 1 }
-            Harness.waitUntil("phone Albums list shows the new album without reopening", 10_000) { albumsShown(sc) == olderAlbums + 1 }
+            Harness.poll("service adopted the new album") { Harness.command(browser, PlaybackService.CMD_STATUS).extras.getInt("albums") == olderAlbums + 1 }
+            Harness.poll("phone Albums list shows the new album without reopening", 10_000) { albumsShown(sc) == olderAlbums + 1 }
             assertEquals(olderAlbums + 1, albumsShown(sc))
         }
     }
