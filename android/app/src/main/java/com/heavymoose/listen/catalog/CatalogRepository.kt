@@ -20,12 +20,12 @@ class CatalogRepository(private val context: Context) {
     @Volatile var lastCheckedAt: Long = prefs.getLong("checkedAt", 0L); private set
     @Volatile var lastError: String? = null; private set
 
-    /** Debug builds only: lets instrumented tests point the app at a local fixture catalog. */
+    /** Test builds only (BuildConfig.TEST_HOOKS): lets instrumented tests point the app at a local fixture catalog. */
     val catalogUrl: String
-        get() = (if (BuildConfig.DEBUG) prefs.getString(KEY_OVERRIDE, null) else null) ?: BuildConfig.CATALOG_URL
+        get() = (if (BuildConfig.TEST_HOOKS) prefs.getString(KEY_OVERRIDE, null) else null) ?: BuildConfig.CATALOG_URL
 
     fun setOverrideForTests(url: String?) {
-        if (!BuildConfig.DEBUG) return
+        if (!BuildConfig.TEST_HOOKS) return
         prefs.edit().apply { if (url == null) remove(KEY_OVERRIDE) else putString(KEY_OVERRIDE, url) }.commit()
     }
 

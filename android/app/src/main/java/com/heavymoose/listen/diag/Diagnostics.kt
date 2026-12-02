@@ -26,6 +26,7 @@ import java.util.concurrent.Executors
 object Diagnostics {
     const val CAPACITY = 3000
     private const val FILE = "diagnostics.jsonl"
+    const val LOG_TAG = "HMDiag"
 
     private val lock = Any()
     private val ring = ArrayDeque<String>(CAPACITY)
@@ -73,6 +74,9 @@ object Diagnostics {
             if (ring.size >= CAPACITY) ring.removeFirst()
             ring.addLast(line)
         }
+        // Test builds: mirror to the device log so host-side harnesses can read events without
+        // run-as (the signed test APK is not debuggable). Logcat stays on the device.
+        if (BuildConfig.TEST_HOOKS) android.util.Log.i(LOG_TAG, line)
         val f = file ?: return
         io.execute {
             try {

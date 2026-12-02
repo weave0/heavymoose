@@ -80,7 +80,7 @@ class MainActivity : Activity() {
             command(PlaybackService.CMD_REFRESH_IF_STALE)
             loadAlbums()
             render()
-            if (BuildConfig.DEBUG && intent?.getStringExtra(EXTRA_AUTOPLAY) == "shuffle") {
+            if (BuildConfig.TEST_HOOKS && intent?.getStringExtra(EXTRA_AUTOPLAY) == "shuffle") {
                 intent?.removeExtra(EXTRA_AUTOPLAY)
                 shuffleAll()
             }
@@ -217,7 +217,10 @@ class MainActivity : Activity() {
         }, MoreExecutors.directExecutor())
     }
 
-    private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_LONG).show()
+    /** The last message shown to the listener (read by instrumented tests). */
+    @Volatile var lastMessage: String? = null; private set
+
+    private fun toast(s: String) { lastMessage = s; Toast.makeText(this, s, Toast.LENGTH_LONG).show() }
 
     // ---- Menu: catalog, collection backup, diagnostics -----------------------------------------------
 
@@ -254,7 +257,7 @@ class MainActivity : Activity() {
     }
 
     @Deprecated("Platform Activity result API; this screen has no AndroidX activity dependency.")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+    public override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         val uri = data?.data
         if (resultCode != RESULT_OK || uri == null) return
@@ -296,9 +299,9 @@ class MainActivity : Activity() {
 
     companion object {
         const val EXTRA_AUTOPLAY = "com.heavymoose.listen.AUTOPLAY"
-        private const val REQ_EXPORT_COLLECTION = 11
-        private const val REQ_IMPORT_COLLECTION = 12
-        private const val REQ_EXPORT_DIAGNOSTICS = 13
+        const val REQ_EXPORT_COLLECTION = 11
+        const val REQ_IMPORT_COLLECTION = 12
+        const val REQ_EXPORT_DIAGNOSTICS = 13
         private val AUTO_HELP = """
             This private test build is not from Google Play, so Android Auto hides it until you allow it once:
 

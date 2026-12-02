@@ -487,6 +487,15 @@ class PlaybackService : MediaLibraryService() {
                 CMD_REFRESH_IF_STALE -> if (System.currentTimeMillis() - repo.lastCheckedAt > 60_000L) refreshCatalog("app_foreground")
                 CMD_RELOAD_COLLECTION -> reloadCollection()
                 CMD_STATUS -> Unit
+                CMD_TEST_CLEAR_STATE -> {
+                    // Test builds only: forget the queue and collection, as on a fresh install.
+                    if (!BuildConfig.TEST_HOOKS) return Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))
+                    exo.stop(); exo.clearMediaItems()
+                    prefsState = QueueState(); queueSource = null; continuous = true
+                    store.saveNow(prefsState)
+                    Diagnostics.log("test_state_cleared")
+                    reloadCollectionTree()
+                }
                 CMD_TOGGLE_LIKE -> {
                     val id = args.getString("trackId") ?: exo.currentMediaItem?.mediaId
                     if (id != null && catalog?.tracksById?.containsKey(id) == true) {
@@ -509,7 +518,7 @@ class PlaybackService : MediaLibraryService() {
                         extra.putInt("skipped", summary.skippedUnknownTrackReferences)
                         extra.putBoolean("restoredQueue", summary.restoredQueue)
                         if (!args.getBoolean("dryRun")) {
-                            prefsState = prefsState.copy(likes = merged.likes, playlists = merged.playlists, recent = merged.recent)
+                            prefsState = CollectionBackup.adoptImported(prefsState, merged)
                             if (exo.mediaItemCount == 0 && merged.queue.isNotEmpty()) { queueSource = merged.queueSource; restoreQueue(merged, c) }
                             saveState(now = true)
                             Diagnostics.log("collection_imported", "likes" to summary.addedLikes, "playlists" to summary.addedPlaylists, "skipped" to summary.skippedUnknownTrackReferences)
@@ -671,8 +680,9 @@ class PlaybackService : MediaLibraryService() {
         const val CMD_TOGGLE_LIKE = "com.heavymoose.listen.TOGGLE_LIKE"
         const val CMD_EXPORT_COLLECTION = "com.heavymoose.listen.EXPORT_COLLECTION"
         const val CMD_IMPORT_COLLECTION = "com.heavymoose.listen.IMPORT_COLLECTION"
+        const val CMD_TEST_CLEAR_STATE = "com.heavymoose.listen.TEST_CLEAR_STATE"
         private val CUSTOM_COMMANDS = listOf(CMD_REFRESH, CMD_RELOAD_COLLECTION, CMD_STATUS, CMD_REFRESH_IF_STALE,
-            CMD_TOGGLE_LIKE, CMD_EXPORT_COLLECTION, CMD_IMPORT_COLLECTION)
+            CMD_TOGGLE_LIKE, CMD_EXPORT_COLLECTION, CMD_IMPORT_COLLECTION) + (if (BuildConfig.TEST_HOOKS) listOf(CMD_TEST_CLEAR_STATE) else emptyList())
         private const val PERIODIC_MS = 10_000L
         private const val CATALOG_REFRESH_MS = 6 * 60 * 60_000L
 

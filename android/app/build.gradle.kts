@@ -16,12 +16,20 @@ android {
         applicationId = "com.heavymoose.listen"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0-test"
+        versionCode = 2
+        versionName = "0.1.1-test"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "CATALOG_URL", "\"https://listen.heavymoose.com/catalog.json\"")
         buildConfigField("boolean", "DIAGNOSTICS_DEFAULT_ON", "true")
+        // Private test builds (debug and the owner-signed "-test" release) keep in-process test hooks:
+        // a local fixture-catalog override, the AUTOPLAY launch extra and a logcat mirror of the
+        // diagnostics events, so the emulator suites can run against the exact signed binary.
+        // A future public build sets -PhmTestHooks=false.
+        buildConfigField("boolean", "TEST_HOOKS", (providers.gradleProperty("hmTestHooks").orNull ?: "true"))
     }
+
+    // -PhmTestBuildType=release runs the instrumented suites against the signed release APK.
+    testBuildType = providers.gradleProperty("hmTestBuildType").orNull ?: "debug"
 
     signingConfigs {
         if (hmKeystore != null) {

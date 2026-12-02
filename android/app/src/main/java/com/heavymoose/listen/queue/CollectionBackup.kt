@@ -86,4 +86,8 @@ object CollectionBackup {
             wasMerged = !fresh,
         )
     }
+
+    /** The service's collection/preferences after a confirmed import of [merged]. */
+    fun adoptImported(prefs: QueueState, merged: QueueState): QueueState =
+        prefs.copy(likes = merged.likes, playlists = merged.playlists, recent = merged.recent)
 }
