@@ -50,3 +50,25 @@ emulator (SIMULATED): https://github.com/weave0/heavymoose/actions/runs/46758132
 
 The same 10 instrumented tests were re-run on WeaverASUS's `hm34` emulator against the final sources
 (16:15 CT): 10/10 pass.
+
+
+## Corrective pass for PR #17 review (0.1.1-test) — status 2026-12-01 19:50 CT
+
+| Item | Reproduced (before fix) | Fix | Automated test | Result so far |
+|---|---|---|---|---|
+| (a) Pause label `playWhenReady`, action `isPlaying` | Code path: while buffering, suppressed by a call or waiting for the network, the button showed Pause but called `prepare()+play()` | Label and action both use `playWhenReady && state != ENDED` (`MainActivity.showsPause`) | `PhoneUiPauseTest` (UiAutomator presses the real button during a call and during a network outage) | compiles; **emulator run pending** |
+| (b) Picker result before MediaBrowser reconnect | Code path: `onActivityResult` runs right after `onStart`; `command()` returned silently while the browser future was pending; write errors threw on the UI thread | `withBrowser` waits for the connection; every failure is reported; diagnostics export falls back to local data | `PickerRaceTest` (replays onStop→onRestart→onStart→onActivityResult; export, import, diagnostics, unwritable destination) | compiles; **emulator run pending** |
+| (c) Albums list stale after catalog change | Code path: the screen never subscribed, so `notifyChildrenChanged(ALBUMS)` reached nobody | Subscribes to `hm:albums`, reloads on `onChildrenChanged`; service accepts subscriptions | `AlbumsRefreshTest` (fixture catalog gains an album while the screen is open) | compiles; **emulator run pending** |
+| (d) Fresh import drops continuous play | **Reproduced on JVM:** `CollectionImportTest.freshImportAdoptsContinuousAndPlaybackPreferences` FAILS on commit "regression tests … (before fixes)" (`AssertionError: continuous play preference from the backup`) | `adoptImported` keeps the merged `continuous`/`volume`; service updates its `continuous` field | `CollectionImportTest` (JVM) + `ImportPreferenceTest` (through the service) | JVM: **fails before, 28/28 unit tests pass after** (box, JDK 21); service test pending |
+
+New verification (all SIMULATED once run): `BufferExhaustionTest` (recording streamed through a local
+server at half its bitrate so the buffer really empties mid-song, then a 45 s dead zone; must resume the
+same song from the stall point), `ShuffleWrapTest` (two full no-repeat cycles with natural endings),
+strict `emulator-e2e.sh` (every check required; throttled real-network dead zone; long pause resumed by a
+media key; process death then controller-only start with no Activity; installed-binary hash check), CI
+emulator matrix API 34 + 35. Test hooks are gated by `BuildConfig.TEST_HOOKS` so the suites can run on the
+signed 0.1.1-test binary itself.
+
+**Blocker at the time of writing:** WeaverASUS (signing key, Windows emulators, logged-in git) is offline,
+so the signed 0.1.1-test APK, the emulator runs and the push to `feat/android-native` have not happened.
+Nested emulators cannot boot on the cloud box (no guest kernel output under KVM).
