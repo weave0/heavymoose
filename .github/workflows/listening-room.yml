@@ -46,14 +46,13 @@ jobs:
           echo 'Only a fully hydrated local release may publish to the separate heavymoose-listen Cloudflare Pages project via scripts/publish-approved-listening-room.ps1.' >> "$GITHUB_STEP_SUMMARY"
 
   release-entry-guards:
-    name: Release guards (${{ matrix.shell }})
+    name: Release guards (Windows PowerShell and PowerShell)
     runs-on: windows-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        shell: [powershell, pwsh]
     steps:
       - uses: actions/checkout@v4
-      - name: Refuse ambiguous modes and production preview targets before external commands
-        shell: ${{ matrix.shell }}
+      - name: Verify release entry guards with Windows PowerShell 5.1
+        shell: powershell
+        run: ./scripts/test-listen-preview-guard.ps1
+      - name: Verify release entry guards with PowerShell 7
+        shell: pwsh
         run: ./scripts/test-listen-preview-guard.ps1
