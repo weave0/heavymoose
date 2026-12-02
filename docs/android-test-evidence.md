@@ -52,14 +52,14 @@ The same 10 instrumented tests were re-run on WeaverASUS's `hm34` emulator again
 (16:15 CT): 10/10 pass.
 
 
-## Corrective pass for PR #17 review (0.1.1-test) — status 2026-12-01 19:50 CT
+## Corrective pass for PR #17 review (0.1.1-test) — status 2026-12-02
 
 | Item | Reproduced (before fix) | Fix | Automated test | Result so far |
 |---|---|---|---|---|
-| (a) Pause label `playWhenReady`, action `isPlaying` | Code path: while buffering, suppressed by a call or waiting for the network, the button showed Pause but called `prepare()+play()` | Label and action both use `playWhenReady && state != ENDED` (`MainActivity.showsPause`) | `PhoneUiPauseTest` (UiAutomator presses the real button during a call and during a network outage) | compiles; **emulator run pending** |
-| (b) Picker result before MediaBrowser reconnect | Code path: `onActivityResult` runs right after `onStart`; `command()` returned silently while the browser future was pending; write errors threw on the UI thread | `withBrowser` waits for the connection; every failure is reported; diagnostics export falls back to local data | `PickerRaceTest` (replays onStop→onRestart→onStart→onActivityResult; export, import, diagnostics, unwritable destination) | compiles; **emulator run pending** |
-| (c) Albums list stale after catalog change | Code path: the screen never subscribed, so `notifyChildrenChanged(ALBUMS)` reached nobody | Subscribes to `hm:albums`, reloads on `onChildrenChanged`; service accepts subscriptions | `AlbumsRefreshTest` (fixture catalog gains an album while the screen is open) | compiles; **emulator run pending** |
-| (d) Fresh import drops continuous play | **Reproduced on JVM:** `CollectionImportTest.freshImportAdoptsContinuousAndPlaybackPreferences` FAILS on commit "regression tests … (before fixes)" (`AssertionError: continuous play preference from the backup`) | `adoptImported` keeps the merged `continuous`/`volume`; service updates its `continuous` field | `CollectionImportTest` (JVM) + `ImportPreferenceTest` (through the service) | JVM: **fails before, 28/28 unit tests pass after** (box, JDK 21); service test pending |
+| (a) Pause label `playWhenReady`, action `isPlaying` | Code path: while buffering, suppressed by a call or waiting for the network, the button showed Pause but called `prepare()+play()` | Label and action both use `playWhenReady && state != ENDED` (`MainActivity.showsPause`) | `PhoneUiPauseTest` (UiAutomator presses the real button during a call and during a network outage) | **failed before; passes after** on API 34 and 35 (exact signed APK) |
+| (b) Picker result before MediaBrowser reconnect | Code path: `onActivityResult` runs right after `onStart`; `command()` returned silently while the browser future was pending; write errors threw on the UI thread | `withBrowser` waits for the connection; every failure is reported; diagnostics export falls back to local data | `PickerRaceTest` (replays onStop→onRestart→onStart→onActivityResult; export, import, diagnostics, unwritable destination) | **failed before; passes after** on API 34 and 35 (exact signed APK) |
+| (c) Albums list stale after catalog change | Code path: the screen never subscribed, so `notifyChildrenChanged(ALBUMS)` reached nobody | Subscribes to `hm:albums`, reloads on `onChildrenChanged`; service accepts subscriptions | `AlbumsRefreshTest` (fixture catalog gains an album while the screen is open) | **failed before; passes after** on API 34 and 35 (exact signed APK) |
+| (d) Fresh import drops continuous play | **Reproduced on JVM:** `CollectionImportTest.freshImportAdoptsContinuousAndPlaybackPreferences` FAILS on commit "regression tests … (before fixes)" (`AssertionError: continuous play preference from the backup`) | `adoptImported` keeps the merged `continuous`/`volume`; service updates its `continuous` field | `CollectionImportTest` (JVM) + `ImportPreferenceTest` (through the service) | JVM: **fails before, 28/28 pass after**; ImportPreferenceTest failed before, passes after on API 34 and 35 |
 
 New verification (all SIMULATED once run): `BufferExhaustionTest` (recording streamed through a local
 server at half its bitrate so the buffer really empties mid-song, then a 45 s dead zone; must resume the
@@ -69,6 +69,34 @@ media key; process death then controller-only start with no Activity; installed-
 emulator matrix API 34 + 35. Test hooks are gated by `BuildConfig.TEST_HOOKS` so the suites can run on the
 signed 0.1.1-test binary itself.
 
-**Blocker at the time of writing:** WeaverASUS (signing key, Windows emulators, logged-in git) is offline,
-so the signed 0.1.1-test APK, the emulator runs and the push to `feat/android-native` have not happened.
-Nested emulators cannot boot on the cloud box (no guest kernel output under KVM).
+### Results on WeaverASUS, 2026-12-02 (SIMULATED devices: Windows emulators hm34 = API 34, hm35 = API 35)
+
+**Before the fixes** (63b0444 debug build + the same tests, hm34), each failed for its genuine reason:
+`PhoneUiPauseTest` (button said Pause, press started playback), `PickerRaceTest` (picker result dropped while the
+browser reconnected), `AlbumsRefreshTest` (new album never appeared), `ImportPreferenceTest` (continuous play
+lost on fresh import); plus the JVM `CollectionImportTest` failure above. Evidence: `before-api34-*.txt`.
+
+**Exact binary under test** — `heavymoose-listening-room-0.1.1-test.apk` (versionCode 2), built from c47e1cd
+and rebuilt byte-identically at 3ad239a/6be08a9:
+- SHA-256 `670986873021593d23905090b7b9bd4b6bca76515f5add85db01f1cfef61961e`
+- signer certificate SHA-256 `80551ec833c9215dd746e846c1f64899a1047d8e3eada67709d96a45e474b92c` (the 0.1.0-test identity)
+- installs as an update over 0.1.0-test on API 34 and 35; every run records the installed APK hash read
+  back from the device, and it matched the hash above in every run.
+
+| Suite (on that exact APK) | API 34 | API 35 |
+|---|---|---|
+| Instrumented, all classes (incl. PhoneUiPause, PickerRace, AlbumsRefresh, ImportPreference, ShuffleWrap, BufferExhaustion, AudioFocus, Locked, MediaButton, NetworkInterruption, CatalogMigration, BrowseAndAutoPath) | **OK (20 tests)** | **OK (21 tests)** incl. `BackgroundFocusPolicyTest` |
+| Strict e2e | see PROGRESS / final report | see PROGRESS / final report |
+
+Found and fixed during these runs: a catalog refresh requested while another was running was silently
+dropped (c47e1cd: queued and rerun). On API 35 the platform refuses audio focus to a background app whose
+play request does not follow a user interaction (`AS.HardeningEnforcer: Focus request DENIED`); in-process
+test controllers therefore get the `TAKE_AUDIO_FOCUS` app-op on API 35+, and the real path is tested without
+it: `BackgroundFocusPolicyTest` (system media-button play from the background starts playback) and the
+e2e (app-ops reset; media-key resume after a long pause and controller-only start after process death).
+The e2e "buffer ran dry" gate was moved to `BufferExhaustionTest`: `adb emu network speed` did not throttle
+the emulator link (110 s at "32 kbps" without a stall) and the app buffers up to 240 s.
+
+Still unproven (physical only): Bluetooth head unit, Android Auto (unproven), real calls and cellular
+hand-offs, OEM battery management, 60 min locked on a real phone. The original vehicle incident remains
+unresolved until it is observed on the actual phone and head unit.

@@ -126,7 +126,11 @@ if adb shell pidof $PKG >/dev/null 2>&1; then
   adb root >/dev/null 2>&1 && sleep 3 && adb wait-for-device && adb shell kill -9 "$(adb shell pidof $PKG | tr -d '\r')" || true
   sleep 2
 fi
-require "process $PID is gone" bash -c "! adb shell pidof $PKG >/dev/null 2>&1"
+# The system may restart the (sticky) service in a new process right away: what matters is that the
+# process that was playing died.
+NEWPID=$(adb shell pidof $PKG 2>/dev/null | tr -d '\r' || true)
+log "process before kill: $PID; after: ${NEWPID:-none}"
+require "process $PID is gone" bash -c "[ -n '$PID' ] && [ '$NEWPID' != '$PID' ]"
 key play
 require "controller-only start resumed playback after process death" wait_for 60 playing
 sleep 3
