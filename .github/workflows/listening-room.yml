@@ -44,3 +44,16 @@ jobs:
           echo 'Tests and media-integrity checks passed. Automatic deployment is intentionally disabled.' >> "$GITHUB_STEP_SUMMARY"
           echo 'Artist-owned MP3s are excluded from Git. Publishing from GitHub without them would remove playable recordings.' >> "$GITHUB_STEP_SUMMARY"
           echo 'Only a fully hydrated local release may publish to the separate heavymoose-listen Cloudflare Pages project via scripts/publish-approved-listening-room.ps1.' >> "$GITHUB_STEP_SUMMARY"
+
+  release-entry-guards:
+    name: Release guards (${{ matrix.shell }})
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Refuse ambiguous modes and production preview targets before external commands
+        shell: ${{ matrix.shell }}
+        run: ./scripts/test-listen-preview-guard.ps1

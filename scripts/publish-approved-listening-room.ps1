@@ -41,6 +41,22 @@ $ErrorActionPreference = 'Stop'
 $project = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $wrangler = @('--yes','wrangler@4.169.1')
 $pagesProject = 'heavymoose-listen'
+$productionBranch = 'main'
+$requestedModes = @($Prepare, $Preview, $Publish, $Rollback)
+if (@($requestedModes | Where-Object { $_.IsPresent }).Count -gt 1) {
+  throw 'Release mode refused: choose one of -Prepare, -Preview, -Publish, or -Rollback. Omit all four for a read-only audit.'
+}
+# Check before any audit, build, authentication, upload, or rollback work. Pages treats this branch
+# as production even when the caller selected -Preview, so never let preview bypass the release gate.
+if ($Preview) {
+  if ([string]::IsNullOrWhiteSpace($PreviewBranch)) {
+    throw 'Preview refused: -PreviewBranch must name a non-production branch.'
+  }
+  $PreviewBranch = $PreviewBranch.Trim()
+  if ($PreviewBranch -ieq $productionBranch) {
+    throw "Preview refused: '$PreviewBranch' is the production branch. Use a separate preview branch; production requires -Publish and its release gates."
+  }
+}
 function Run-Step {
   param([string]$Label,[string]$Exe,[string[]]$Arg)
   Write-Host ''
@@ -67,7 +83,7 @@ function Latest-Deployment([string]$Environment,[string]$Out) {
   return (Get-Content -Raw $Out | ConvertFrom-Json) | Select-Object -First 1
 }
 function Deploy-Production([string]$Dir,[string]$Label) {
-  Run-Step $Label 'npx' ($wrangler + @('pages','deploy',(Join-Path $Dir 'listen'),"--project-name=$pagesProject",'--branch=main','--commit-dirty=true'))
+  Run-Step $Label 'npx' ($wrangler + @('pages','deploy',(Join-Path $Dir 'listen'),"--project-name=$pagesProject","--branch=$productionBranch",'--commit-dirty=true'))
 }
 function Verify-Production([string]$Dir,[string]$Out) {
   $t = (Get-Content -Raw (Join-Path $Dir 'artifact.json') | ConvertFrom-Json).tracks
@@ -182,3 +198,4 @@ try {
   Write-Host "PRODUCTION VERIFIED: https://listen.heavymoose.com serves release $($id.releaseId) (deployment $($now.Id))." -ForegroundColor Green
   Write-Host "Rollback if ever needed: -Rollback -RollbackDir $RollbackDir"
 } finally { Pop-Location }
+
