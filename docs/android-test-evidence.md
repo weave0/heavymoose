@@ -86,7 +86,11 @@ and rebuilt byte-identically at 3ad239a/6be08a9:
 | Suite (on that exact APK) | API 34 | API 35 |
 |---|---|---|
 | Instrumented, all classes (incl. PhoneUiPause, PickerRace, AlbumsRefresh, ImportPreference, ShuffleWrap, BufferExhaustion, AudioFocus, Locked, MediaButton, NetworkInterruption, CatalogMigration, BrowseAndAutoPath) | **OK (20 tests)** | **OK (21 tests)** incl. `BackgroundFocusPolicyTest` |
-| Strict e2e | see PROGRESS / final report | see PROGRESS / final report |
+| Strict e2e (`emulator-e2e.sh`, every check required, app-ops reset) | **PASS** — 15 min locked, call, 45 s dead zone, 12 min pause + media key, process death + controller-only start | **PASS** — 10 min locked, call, 45 s dead zone, 11 min pause + media key, process death + controller-only start |
+
+API 34 instrumented suite re-run with the final test APK (`final2-api34-full.txt`): OK (20 tests).
+CI run 46988988648 on 912e290: build-and-unit-test, emulator-instrumented (34) and (35) — all **success**
+(CI builds its own debug APK; it is not an update for the owner-signed test release).
 
 Found and fixed during these runs: a catalog refresh requested while another was running was silently
 dropped (c47e1cd: queued and rerun). On API 35 the platform refuses audio focus to a background app whose
@@ -94,7 +98,9 @@ play request does not follow a user interaction (`AS.HardeningEnforcer: Focus re
 test controllers therefore get the `TAKE_AUDIO_FOCUS` app-op on API 35+, and the real path is tested without
 it: `BackgroundFocusPolicyTest` (system media-button play from the background starts playback) and the
 e2e (app-ops reset; media-key resume after a long pause and controller-only start after process death).
-The e2e "buffer ran dry" gate was moved to `BufferExhaustionTest`: `adb emu network speed` did not throttle
+Two e2e defects were fixed on the way (912e290): the position helper read the session's *buffered*
+position, and the process-death check did not allow the system restarting the sticky service in a new
+process. The e2e "buffer ran dry" gate was moved to `BufferExhaustionTest`: `adb emu network speed` did not throttle
 the emulator link (110 s at "32 kbps" without a stall) and the app buffers up to 240 s.
 
 Still unproven (physical only): Bluetooth head unit, Android Auto (unproven), real calls and cellular
