@@ -37,6 +37,7 @@ class PickerRaceTest {
             inst.callActivityOnRestart(a)
             inst.callActivityOnStart(a)
             @Suppress("DEPRECATION") a.onActivityResult(request, Activity.RESULT_OK, Intent().setData(uri))
+            inst.callActivityOnResume(a) // Android resumes the screen right after delivering the result.
         }
     }
 

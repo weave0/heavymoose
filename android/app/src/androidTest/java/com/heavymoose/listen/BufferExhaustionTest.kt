@@ -28,7 +28,7 @@ class BufferExhaustionTest {
 
     @Before fun setUp() { server.start(); browser = Harness.connect(); Harness.reset(browser) }
     @After fun tearDown() {
-        runCatching { server.cut() }
+        server.shutdown()
         FixtureServer.useCatalog(null)
         Harness.command(browser, PlaybackService.CMD_REFRESH)
         Harness.reset(browser); main { browser.release() }
@@ -62,7 +62,7 @@ class BufferExhaustionTest {
         assertEquals("nothing skipped during the dead zone", song, during)
 
         server.throttleBytesPerSecond = 0
-        server.start()
+        server.restore()
         Harness.waitUntil("playing again after the dead zone", 90_000) { browser.isPlaying }
         Harness.waitUntil("continues past the stall point", 30_000) { browser.currentPosition > stalledAt + 3_000 }
         val events = Evidence()

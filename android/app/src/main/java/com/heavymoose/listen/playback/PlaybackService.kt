@@ -84,6 +84,7 @@ class PlaybackService : MediaLibraryService() {
     private var lastIndex = C.INDEX_UNSET
     private var consecutiveSkips = 0
     private var refreshing = false
+    private var refreshAgain: String? = null
 
     private val art: (String?) -> android.net.Uri? = { ArtworkProvider.uriFor(it) }
 
@@ -160,13 +161,16 @@ class PlaybackService : MediaLibraryService() {
     // ---- Catalog --------------------------------------------------------------------------------
 
     fun refreshCatalog(reason: String) {
-        if (refreshing) return
+        // A refresh asked for while another is running (e.g. "Refresh catalog now" right after the
+        // startup check) runs once more afterwards instead of being dropped.
+        if (refreshing) { refreshAgain = reason; return }
         refreshing = true
         Diagnostics.log("catalog_refresh", "reason" to reason)
         scope.launch {
             val fresh = withContext(Dispatchers.IO) { repo.fetch() }
             refreshing = false
             if (fresh != null) applyCatalog(fresh, "network")
+            refreshAgain?.let { again -> refreshAgain = null; refreshCatalog(again) }
         }
     }
 

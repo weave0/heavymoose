@@ -13,6 +13,10 @@ import okio.Buffer
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.InetAddress
+import java.net.ServerSocket
+import java.net.Socket
+import java.util.Collections
+import kotlin.concurrent.thread
 import java.net.URI
 import java.net.URL
 import java.util.concurrent.ConcurrentHashMap
@@ -32,16 +36,24 @@ class FixtureServer(private val port: Int = 0) {
     private var server = MockWebServer()
     var boundPort = 0; private set
 
+    private var relay: TcpRelay? = null
+
     fun start(): FixtureServer {
         server = MockWebServer()
         server.dispatcher = dispatcher
-        server.start(InetAddress.getByName("127.0.0.1"), if (boundPort != 0) boundPort else port)
-        boundPort = server.port
+        server.start(InetAddress.getByName("127.0.0.1"), port)
+        relay = TcpRelay(server.port)
+        boundPort = relay!!.port
         return this
     }
 
-    /** Drops every open connection and refuses new ones (a dead network for this host). */
-    fun cut() = server.shutdown()
+    /** Dead zone: drops every open connection mid-transfer and refuses new ones until [restore]. */
+    fun cut() = relay?.cut()
+
+    /** The network is back (same address, so the player's URLs stay valid). */
+    fun restore() = relay?.restore()
+
+    fun shutdown() { relay?.close(); runCatching { server.shutdown() } }
 
     val base get() = "http://127.0.0.1:$boundPort"
     val catalogUrl get() = "$base/catalog.json"
@@ -116,4 +128,39 @@ class FixtureServer(private val port: Int = 0) {
             return find(a.window.decorView)?.adapter?.count ?: -1
         }
     }
+}
+
+/** A loopback TCP relay in front of the fixture server, so a dead zone can be simulated (and ended) on one port. */
+class TcpRelay(private val targetPort: Int) {
+    private val listener = ServerSocket(0, 50, InetAddress.getByName("127.0.0.1"))
+    val port: Int get() = listener.localPort
+    @Volatile private var dead = false
+    private val open = Collections.synchronizedSet(HashSet<Socket>())
+
+    init {
+        thread(isDaemon = true, name = "hm-relay") {
+            while (!listener.isClosed) {
+                val client = try { listener.accept() } catch (_: Exception) { break }
+                if (dead) { runCatching { client.close() }; continue }
+                val upstream = try { Socket("127.0.0.1", targetPort) } catch (_: Exception) { runCatching { client.close() }; continue }
+                open += client; open += upstream
+                pipe(client, upstream); pipe(upstream, client)
+            }
+        }
+    }
+
+    private fun pipe(from: Socket, to: Socket) = thread(isDaemon = true) {
+        try {
+            val buf = ByteArray(16 * 1024)
+            val input = from.getInputStream(); val output = to.getOutputStream()
+            while (true) { val n = input.read(buf); if (n < 0) break; output.write(buf, 0, n); output.flush() }
+        } catch (_: Exception) {
+        } finally {
+            runCatching { from.close() }; runCatching { to.close() }; open -= from; open -= to
+        }
+    }
+
+    fun cut() { dead = true; synchronized(open) { open.toList() }.forEach { runCatching { it.close() } } }
+    fun restore() { dead = false }
+    fun close() { runCatching { listener.close() }; cut() }
 }

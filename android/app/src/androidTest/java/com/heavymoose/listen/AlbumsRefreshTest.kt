@@ -24,7 +24,7 @@ class AlbumsRefreshTest {
         Harness.command(browser, PlaybackService.CMD_REFRESH)
         Thread.sleep(3_000)
         main { browser.release() }
-        server.cut()
+        server.shutdown()
     }
 
     private fun albumsShown(sc: ActivityScenario<MainActivity>): Int { var n = -1; sc.onActivity { n = FixtureServer.albumListCount(it) }; return n }
