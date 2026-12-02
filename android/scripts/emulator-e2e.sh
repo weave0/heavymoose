@@ -22,7 +22,9 @@ session() { adb shell dumpsys media_session; }
 playing() { session | grep -A30 "package=$PKG" | grep -q "state=PlaybackState {state=PLAYING\|state=3,"; }
 key() { adb shell cmd media_session dispatch "$1" >/dev/null; }
 now_track() { last '"e":"transition"' | field to; }
-position_ms() { adb shell dumpsys media_session | grep -A30 "package=$PKG" | sed -n 's/.*position=\([0-9]*\).*/\1/p' | head -n1; }
+# Playback position (not "buffered position") from the session's PlaybackState. It is the value at the
+# last state update, which is exact while paused and right after a play/pause transition.
+position_ms() { adb shell dumpsys media_session | grep -A30 "package=$PKG" | sed -n 's/.*PlaybackState {state=[A-Z_]*([0-9]*), position=\([0-9]*\),.*/\1/p' | head -n1; }
 wait_for() { local secs="$1"; shift; for _ in $(seq 1 "$secs"); do if "$@"; then return 0; fi; sleep 1; done; return 1; }
 net() { adb shell svc wifi "$1"; adb shell svc data "$1"; }
 
