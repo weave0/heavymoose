@@ -34,7 +34,8 @@ param(
   [string]$RollbackDir,
   [string]$PreviewBranch = 'release-preview',
   [int]$ExpectTracks = 0,
-  [string]$Chrome = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+  [string]$Chrome = 'C:\Program Files\Google\Chrome\Application\chrome.exe',
+  [int]$LocalPort = 3027
 )
 $ErrorActionPreference = 'Stop'
 $project = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
@@ -50,7 +51,7 @@ function Run-Step {
 function Require-Artifact([string]$Dir,[string]$What) {
   if (-not $Dir) { throw "$What requires a directory argument." }
   if (!(Test-Path -LiteralPath (Join-Path $Dir 'artifact.json'))) { throw "$What is not a frozen artifact (no artifact.json): $Dir" }
-  Run-Step "Re-hash $What (must be unchanged since it was frozen)" 'node' @('scripts/listen-artifact.cjs','hash',$Dir)
+  Run-Step "Re-hash $What (must be unchanged since it was frozen)" 'node' @('scripts/listen-artifact.cjs','hash',$Dir) | Out-Host
   return (Get-Content -Raw (Join-Path $Dir 'artifact.json') | ConvertFrom-Json)
 }
 function Require-Wrangler([string]$Evidence) {
@@ -123,16 +124,34 @@ try {
     $branchUrl = "https://$PreviewBranch.$pagesProject.pages.dev"
     $pv = Join-Path $evidence 'preview-verification.json'
     Run-Step "Verify every file and MP3 on $branchUrl" 'node' @('scripts/verify-listen-deployment.cjs','--base',$branchUrl,'--expect-tracks',"$ExpectTracks",'--manifest',$manifest,'--dir',$deployRoot,'--waive-pages-dev-range-200','--wait-for-release','300','--out',$pv)
-    Run-Step "Browser suite (controls, persistence, mobile layout, stale-queue migration) on $branchUrl" 'node' @('scripts/e2e-listen.mjs','--base',$branchUrl,'--expect-tracks',"$ExpectTracks",'--chrome',$Chrome,'--out',(Join-Path $evidence 'preview-e2e.json'),'--shots',(Join-Path $evidence 'preview-shots'))
-    Run-Step "Playback regression suite (non-fault tests) on $branchUrl" 'node' @('scripts/e2e-listen-playback.mjs',"$branchUrl/",$Chrome,"--out=$(Join-Path $evidence 'preview-playback.json')")
+    Run-Step "Browser suite (controls, persistence, mobile layout, stale-queue migration) on $branchUrl" 'node' @('scripts/e2e-listen.mjs','--base',$branchUrl,'--expect-tracks',"$ExpectTracks",'--chrome',$Chrome,'--range-limited','--out',(Join-Path $evidence 'preview-e2e.json'),'--shots',(Join-Path $evidence 'preview-shots'))
+    Run-Step "Playback regression tests that need no fault server or seeking on $branchUrl" 'node' @('scripts/e2e-listen-playback.mjs',"$branchUrl/",$Chrome,'--only=T8,T9,T10,T12',"--out=$(Join-Path $evidence 'preview-playback.json')")
+    # Range-dependent gates and fault-injection tests on a COPY of the same frozen artifact, served locally with
+    # real 206 range support (scripts/listen-test-server.mjs). The copy is re-hashed afterwards.
+    $copy = Join-Path $evidence 'served-copy'
+    if (Test-Path $copy) { Remove-Item -Recurse -Force $copy }
+    & robocopy $ArtifactDir $copy /E /NFL /NDL /NJH /NJS /NP | Out-Null
+    if ($LASTEXITCODE -ge 8) { throw 'Could not copy the artifact for local range tests.' }
+    Run-Step 'Served copy is identical to the frozen artifact' 'node' @('scripts/listen-artifact.cjs','hash',$copy)
+    $server = Start-Process -FilePath node -ArgumentList @('scripts/listen-test-server.mjs',"`"$(Join-Path $copy 'listen')`"","$LocalPort") -PassThru -WindowStyle Hidden
+    try {
+      Start-Sleep -Seconds 2
+      $local = "http://127.0.0.1:$LocalPort/"
+      Run-Step "Full browser suite with 206 ranges on the served copy ($local)" 'node' @('scripts/e2e-listen.mjs','--base',$local,'--expect-tracks',"$ExpectTracks",'--chrome',$Chrome,'--out',(Join-Path $evidence 'local-range-e2e.json'))
+      Run-Step 'Playback regression suite with SIMULATED faults on the served copy' 'node' @('scripts/e2e-listen-playback.mjs',$local,$Chrome,'--fault',"--sw-dir=$(Join-Path $copy 'listen')",'--retries=1',"--out=$(Join-Path $evidence 'playback-fault.json')")
+    } finally { if ($server -and !$server.HasExited) { Stop-Process -Id $server.Id } }
+    Run-Step 'Served copy unchanged after the tests' 'node' @('scripts/listen-artifact.cjs','hash',$copy)
     $s = (Get-Content -Raw $pv | ConvertFrom-Json).summary
     $gate = [ordered]@{ releaseId=$id.releaseId; treeHash=$id.treeHash; files=$id.files; previewBranch=$PreviewBranch; previewUrl=$branchUrl; deploymentId=$dep.Id; deploymentUrl=$dep.Deployment;
-      verifiedAt=(Get-Date).ToString('o'); filesOk=$s.filesOk; audioOk=$s.audioOk; problems=$s.problems.Count; rangeVerified=[bool]$s.rangeVerified; missingAudio=$s.missingAudio; e2e='pass'; playback='pass' }
+      verifiedAt=(Get-Date).ToString('o'); filesOk=$s.filesOk; audioOk=$s.audioOk; problems=$s.problems.Count; rangeVerified=[bool]$s.rangeVerified; missingAudio=$s.missingAudio;
+      previewE2e=(Get-Content -Raw (Join-Path $evidence 'preview-e2e.json') | ConvertFrom-Json | Select-Object passed,failed,limitations,total,hostRange);
+      localRangeE2e=(Get-Content -Raw (Join-Path $evidence 'local-range-e2e.json') | ConvertFrom-Json | Select-Object passed,total);
+      playbackFault=(Get-Content -Raw (Join-Path $evidence 'playback-fault.json') | ConvertFrom-Json | Select-Object pass,fail,skipped,flaky);
+      e2e='pass'; playback='pass' }
     $gate | ConvertTo-Json -Depth 5 | Set-Content -Encoding UTF8 (Join-Path $evidence 'preview-gate.json')
     Write-Host ''
     Write-Host "PREVIEW CHECKS PASSED: $branchUrl (deployment $($dep.Id), release $($id.releaseId))" -ForegroundColor Green
-    if (-not $s.rangeVerified) { Write-Host 'LIMITATION: pages.dev answered Range requests with 200 + full body, so 206 byte ranges were NOT verified on the preview. The -Publish production check requires 206 on every probe.' -ForegroundColor Yellow }
-    Write-Host 'Fault-injection tests (network loss, retries, SW update) run separately against the frozen directory with scripts/listen-test-server.mjs.'
+    if (-not $s.rangeVerified) { Write-Host 'LIMITATION: pages.dev answered Range requests with 200 + full body, so 206 byte ranges and the seek-dependent browser gates were NOT proven on the preview host. They passed on the served copy of the same artifact; the -Publish production check requires 206 on every probe.' -ForegroundColor Yellow }
     return
   }
   # -Publish

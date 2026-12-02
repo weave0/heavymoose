@@ -19,15 +19,23 @@ for(const base of [import.meta.url,pathToFileURL(path.join(process.cwd(),'x.js')
  if(chromium)break;
 }
 if(!chromium)throw Error('playwright-core not found: run npm i --no-save playwright-core in this folder');
-const opt={base:null,expect:null,chrome:null,channel:null,out:null,shots:null,decodeAll:true};
+const opt={base:null,expect:null,chrome:null,channel:null,out:null,shots:null,decodeAll:true,rangeLimited:false};
 for(let i=2;i<process.argv.length;i++){const a=process.argv[i],v=process.argv[i+1];
  if(a==='--base'){opt.base=v;i++;}else if(a==='--expect-tracks'){opt.expect=Number(v);i++;}else if(a==='--chrome'){opt.chrome=v;i++;}
- else if(a==='--channel'){opt.channel=v;i++;}else if(a==='--out'){opt.out=v;i++;}else if(a==='--shots'){opt.shots=v;i++;}else if(a==='--skip-decode-all')opt.decodeAll=false;else throw Error('Unknown option '+a);}
+ else if(a==='--channel'){opt.channel=v;i++;}else if(a==='--out'){opt.out=v;i++;}else if(a==='--shots'){opt.shots=v;i++;}else if(a==='--skip-decode-all')opt.decodeAll=false;else if(a==='--range-limited')opt.rangeLimited=true;else throw Error('Unknown option '+a);}
 if(!opt.base)throw Error('--base is required');if(!opt.base.endsWith('/'))opt.base+='/';
 if(opt.shots)fs.mkdirSync(opt.shots,{recursive:true});
 const results=[];
+// --range-limited: on a host that is MEASURED to answer Range with 200 + full body (pages.dev), gates that
+// need byte-range seeking are recorded as LIMITATION (not proven, not passed) instead of failing. On a host
+// that answers 206 the flag changes nothing. Range-dependent gates must then be proven on a 206 host.
+const RANGE_GATES=new Set(['seeking jumps via HTTP byte ranges and keeps playing','continuous listening advances automatically at track end','screen off: continuous play advances from the ended event while the page is hidden']);
+let hostRange=null;
+if(opt.rangeLimited){try{const c=await (await fetch(new URL('catalog.json',opt.base),{cache:'no-store'})).json();const r=await fetch(new URL(c.tracks[0].src.replace(/^\.\//,''),opt.base),{headers:{range:'bytes=0-1023'}});hostRange=r.status;await r.body?.cancel?.();}catch(e){hostRange='error '+e.message;}
+ console.log('Range probe on this host: '+hostRange+(hostRange===206?' (ranges supported; --range-limited has no effect)':' (ranges NOT supported: range-dependent gates become LIMITATION)'));}
 async function gate(name,fn){const t0=Date.now();try{const detail=await fn();results.push({gate:name,ok:true,ms:Date.now()-t0,detail});console.log('PASS '+name+(detail?' — '+JSON.stringify(detail):''));}
- catch(e){results.push({gate:name,ok:false,ms:Date.now()-t0,error:e.message});console.error('FAIL '+name+' — '+e.message);}}
+ catch(e){if(opt.rangeLimited&&hostRange===200&&RANGE_GATES.has(name)){results.push({gate:name,ok:null,limitation:'host answers Range with 200; not provable here',ms:Date.now()-t0,error:e.message});console.log('LIMITATION '+name+' — not provable on this host (Range answered 200): '+e.message);return;}
+  results.push({gate:name,ok:false,ms:Date.now()-t0,error:e.message});console.error('FAIL '+name+' — '+e.message);}}
 const assert=(c,m)=>{if(!c)throw Error(m);};
 import os from 'node:os';
 const launch={headless:true,executablePath:opt.chrome||undefined,channel:opt.chrome?undefined:(opt.channel||undefined),args:['--autoplay-policy=no-user-gesture-required']};
@@ -233,7 +241,7 @@ await gate('long-running app adopts a new catalog release when it returns to the
 });
 await gate('no uncaught page errors',async()=>{assert(pageErrors.length===0,pageErrors.join(' | '));return null;});
 await ctx.close();fs.rmSync(profile,{recursive:true,force:true});
-const passed=results.filter(r=>r.ok).length;
-if(opt.out)fs.writeFileSync(opt.out,JSON.stringify({base:opt.base,at:new Date().toISOString(),passed,total:results.length,results},null,1)+'\n');
-console.log(`E2E ${passed}/${results.length} gates passed against ${opt.base}`);
-if(passed!==results.length)process.exitCode=1;
+const passed=results.filter(r=>r.ok===true).length,failed=results.filter(r=>r.ok===false).length,limited=results.filter(r=>r.ok===null).length;
+if(opt.out)fs.writeFileSync(opt.out,JSON.stringify({base:opt.base,at:new Date().toISOString(),passed,failed,limitations:limited,hostRange,total:results.length,results},null,1)+'\n');
+console.log(`E2E ${passed}/${results.length} gates passed against ${opt.base}`+(limited?`; ${limited} LIMITATION (range-dependent, not proven on this host)`:''));
+if(failed)process.exitCode=1;

@@ -1,6 +1,7 @@
 // Listening Room playback-intent regression suite (real Chrome via playwright-core).
 //
-//   node scripts/e2e-listen-playback.mjs <baseUrl> <chromePath> [--fault] [--only=T1,T5] [--out=file.json] [--sw-dir=<served dir>]
+//   node scripts/e2e-listen-playback.mjs <baseUrl> <chromePath> [--fault] [--only=T1,T5] [--out=file.json] [--sw-dir=<served dir>] [--retries=1]
+//   --retries reruns a failed test (max 2); a pass after a retry is reported as FLAKY with the earlier error, never hidden.
 //
 // Every test drives the real UI buttons (#play, #next, #previous, #seek, #repeat, [data-*]) or the
 // handlers the page registered with navigator.mediaSession (captured by wrapping setActionHandler and
@@ -13,7 +14,7 @@ const req=createRequire(pathToFileURL(path.join(process.cwd(),'x.js')).href);
 const pw=await import(pathToFileURL(req.resolve('playwright-core')).href);const chromium=pw.chromium||pw.default?.chromium;
 const args=process.argv.slice(2);const pos=args.filter(a=>!a.startsWith('--'));const opt=k=>{const a=args.find(x=>x.startsWith('--'+k));return a?(a.includes('=')?a.slice(a.indexOf('=')+1):true):null;};
 const base=new URL(pos[0]||'http://127.0.0.1:3021/').href;const chrome=pos[1]||'/usr/bin/google-chrome';
-const FAULT=!!opt('fault');const ONLY=opt('only')?String(opt('only')).split(','):null;const OUT=opt('out');const SWDIR=opt('sw-dir');
+const FAULT=!!opt('fault');const RETRIES=Math.max(0,Math.min(2,Number(opt('retries')||0)));const ONLY=opt('only')?String(opt('only')).split(','):null;const OUT=opt('out');const SWDIR=opt('sw-dir');
 const KEY='gfv-listening-room-v1';const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const catalog=await (await fetch(new URL('catalog.json',base),{cache:'no-store'})).json();
 const byId=new Map(catalog.tracks.map(t=>[t.id,t]));const file=id=>byId.get(id).src.replace(/^\.\//,'');
@@ -59,11 +60,16 @@ const results=[];
 async function test(id,name,{fault=false,newOnly=false}={},fn){
   if(ONLY&&!ONLY.includes(id))return;
   if(fault&&!FAULT){results.push({id,name,status:'skipped',reason:'needs --fault test server (range-capable, fault controls); not available on this host'});console.log(`- ${id} SKIPPED ${name}`);return;}
-  const t0=Date.now();let ctx;
-  if(fault)await ctl('rate=48000&drop=');
-  try{const out=await fn(o=>{ctx=o.ctx;return o;});results.push({id,name,status:'pass',ms:Date.now()-t0,proof:out||null,simulation:fault||undefined});console.log(`✔ ${id} ${name}`);}
-  catch(e){results.push({id,name,status:'fail',ms:Date.now()-t0,error:String(e.message||e).slice(0,400)});console.log(`✖ ${id} ${name}\n    ${String(e.message||e).slice(0,300)}`);}
-  finally{if(FAULT)await ctl('rate=0&drop=').catch(()=>{});if(ctx)await ctx.close().catch(()=>{});}
+  const attempts=[];
+  for(let n=1;n<=1+RETRIES;n++){
+    const t0=Date.now();let ctx;
+    if(fault)await ctl('rate=48000&drop=');
+    try{const out=await fn(o=>{ctx=o.ctx;return o;});attempts.push({ok:true,ms:Date.now()-t0});
+      results.push({id,name,status:'pass',ms:Date.now()-t0,proof:out||null,simulation:fault||undefined,attempts:attempts.length>1?attempts:undefined,flaky:attempts.length>1||undefined});
+      console.log(`✔ ${id} ${name}`+(attempts.length>1?` (FLAKY: passed on attempt ${n}; earlier: ${attempts[0].error})`:''));return;}
+    catch(e){attempts.push({ok:false,ms:Date.now()-t0,error:String(e.message||e).slice(0,300)});if(n>RETRIES){results.push({id,name,status:'fail',error:attempts[attempts.length-1].error,attempts});console.log(`✖ ${id} ${name}\n    ${attempts.map(a=>a.error).join(' | ')}`);}else console.log(`… ${id} attempt ${n} failed (${attempts[n-1].error}); retrying once`);}
+    finally{if(FAULT)await ctl('rate=0&drop=').catch(()=>{});if(ctx)await ctx.close().catch(()=>{});}
+  }
 }
 const assert=(c,m)=>{if(!c)throw new Error(m);};
 
@@ -245,6 +251,6 @@ await test('T13','Diagnostics: off by default; enable, record, export (no URLs),
   return {events:ex.events.length,types:[...types].sort(),bytes:text.length};
 });
 await browser.close();
-const summary={base,fault:FAULT,ranAt:new Date().toISOString(),catalogTracks:catalog.tracks.length,pass:results.filter(r=>r.status==='pass').length,fail:results.filter(r=>r.status==='fail').length,skipped:results.filter(r=>r.status==='skipped').length,results};
+const summary={base,fault:FAULT,retries:RETRIES,flaky:results.filter(r=>r.flaky).map(r=>r.id),ranAt:new Date().toISOString(),catalogTracks:catalog.tracks.length,pass:results.filter(r=>r.status==='pass').length,fail:results.filter(r=>r.status==='fail').length,skipped:results.filter(r=>r.status==='skipped').length,results};
 if(OUT)fs.writeFileSync(OUT,JSON.stringify(summary,null,2));
 console.log(`\n${summary.pass} passed, ${summary.fail} failed, ${summary.skipped} skipped`);process.exit(summary.fail?1:0);

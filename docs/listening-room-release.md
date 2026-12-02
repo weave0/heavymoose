@@ -52,23 +52,23 @@ later step does so automatically and refuses if anything changed.
 
     powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\publish-approved-listening-room.ps1 -Preview -ExpectTracks 178 -ArtifactDir <dir> -PreviewBranch <branch>
 
-Checks: every file 200 with exact length, type and SHA-256 (`verify-listen-deployment.cjs --manifest/--dir`
-of the artifact), missing audio is a 404 with `no-store` (not the app shell), the browser suite
-(`e2e-listen.mjs`: decode all, controls, persistence, mobile layout, stale-queue migration, PWA), and the
-non-fault playback regression tests (`e2e-listen-playback.mjs`). Evidence goes to `<dir>-evidence\`
-(outside the frozen directory), ending with `preview-gate.json`.
+Checks, all against the one frozen directory:
+- On the preview host: every file 200 with exact length, type and SHA-256 (`verify-listen-deployment.cjs`
+  with the artifact's `--manifest/--dir`), missing audio is a 404 with `no-store` (not the app shell), the
+  browser suite (`e2e-listen.mjs --range-limited`: decode all 178, controls, persistence, mobile layout,
+  stale-queue migration, PWA) and the playback tests that need neither seeking nor faults (T8, T9, T10, T12).
+- On a COPY of the same directory served locally with real 206 ranges (`listen-test-server.mjs`, re-hashed
+  before and after): the full browser suite, and the playback regression suite with SIMULATED network faults
+  (T1–T13; a failed test is retried once and a pass after a retry is reported as FLAKY with the first error).
+
+Evidence goes to `<dir>-evidence\` (outside the frozen directory), ending with `preview-gate.json`.
 
 **Range limitation:** `*.pages.dev` answers Range requests with 200 and the full body. The verifier then
-SHA-checks the full body and prints `RANGE LIMITATION`; `rangeVerified` stays `false`. Byte ranges (206) are
-only proven by the production check, which allows no waiver.
-
-**2b. Fault-injection regression tests** (simulated network loss, retries, Media Session commands, SW
-update) against the same frozen directory, served locally with range support:
-
-    node scripts/listen-test-server.mjs <dir>\listen 3021
-    node scripts/e2e-listen-playback.mjs http://127.0.0.1:3021/ "C:\Program Files\Google\Chrome\Application\chrome.exe" --fault --sw-dir=<copy of dir\listen> --out=<dir>-evidence\playback-fault.json
-
-(Use a COPY of `listen\` for `--sw-dir`: test T11 edits `sw.js` temporarily to simulate an app update.)
+SHA-checks the full body and prints `RANGE LIMITATION` (`rangeVerified: false`), and the three seek-dependent
+browser gates (seek, continuous advance at a track end, screen-off advance) are recorded as `LIMITATION`,
+not as passes. They are proven on the 206 served copy, and byte ranges on the real host only by the
+production check, which allows no waiver. (Measured December 2, 2026: the old production code fails the same
+three gates on pages.dev and passes them where ranges work, so this is the host, not the app.)
 
 **3. Production, only after the owner independently validated the same candidate:**
 
