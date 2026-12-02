@@ -4,7 +4,7 @@ on:
     branches: [main]
     paths: ['listen/**', 'scripts/*listen*', 'scripts/*approved*', '.github/workflows/listening-room.yml']
   push:
-    branches: [main, feat/listening-room]
+    branches: [main, feat/listening-room, 'fix/listen-*']
     paths: ['listen/**', 'scripts/*listen*', 'scripts/*approved*', '.github/workflows/listening-room.yml']
 permissions:
   contents: read
@@ -31,6 +31,10 @@ jobs:
           node --check scripts/verify-listen-release.cjs
           node --check scripts/verify-listen-deployment.cjs
           node --check scripts/e2e-listen.mjs
+          node --check scripts/e2e-listen-playback.mjs
+          node --check scripts/listen-artifact.cjs
+          node --check scripts/listen-test-server.mjs
+          node --check listen/diagnostics.mjs
       - name: Build isolated static app and verify published media
         run: |
           node scripts/build-listen.cjs
