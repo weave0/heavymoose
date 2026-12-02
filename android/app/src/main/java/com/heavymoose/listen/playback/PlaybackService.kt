@@ -519,9 +519,10 @@ class PlaybackService : MediaLibraryService() {
                         extra.putBoolean("restoredQueue", summary.restoredQueue)
                         if (!args.getBoolean("dryRun")) {
                             prefsState = CollectionBackup.adoptImported(prefsState, merged)
+                            continuous = prefsState.continuous
                             if (exo.mediaItemCount == 0 && merged.queue.isNotEmpty()) { queueSource = merged.queueSource; restoreQueue(merged, c) }
                             saveState(now = true)
-                            Diagnostics.log("collection_imported", "likes" to summary.addedLikes, "playlists" to summary.addedPlaylists, "skipped" to summary.skippedUnknownTrackReferences)
+                            Diagnostics.log("collection_imported", "continuous" to continuous, "likes" to summary.addedLikes, "playlists" to summary.addedPlaylists, "skipped" to summary.skippedUnknownTrackReferences)
                             reloadCollectionTree()
                         }
                     } catch (e: IllegalArgumentException) {
@@ -531,6 +532,11 @@ class PlaybackService : MediaLibraryService() {
                 else -> return Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))
             }
             return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS, status().apply { putAll(extra) }))
+        }
+
+        override fun onSubscribe(session: MediaLibrarySession, browser: MediaSession.ControllerInfo, parentId: String, params: LibraryParams?): ListenableFuture<LibraryResult<Void>> {
+            Diagnostics.log("browse_subscribe", "source" to browser.packageName, "parent" to parentId)
+            return Futures.immediateFuture(LibraryResult.ofVoid())
         }
 
         override fun onGetLibraryRoot(session: MediaLibrarySession, browser: MediaSession.ControllerInfo, params: LibraryParams?): ListenableFuture<LibraryResult<MediaItem>> {

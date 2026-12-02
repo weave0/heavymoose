@@ -87,7 +87,14 @@ object CollectionBackup {
         )
     }
 
-    /** The service's collection/preferences after a confirmed import of [merged]. */
+    /**
+     * The service's collection/preferences after a confirmed import of [merged]. [merge] already
+     * decided which preferences win (the backup's on a fresh install, the device's otherwise), so the
+     * merged continuous-play and volume values are adopted as they are.
+     */
     fun adoptImported(prefs: QueueState, merged: QueueState): QueueState =
-        prefs.copy(likes = merged.likes, playlists = merged.playlists, recent = merged.recent)
+        prefs.copy(
+            likes = merged.likes, playlists = merged.playlists, recent = merged.recent,
+            continuous = merged.continuous, volume = merged.volume,
+        )
 }

@@ -18,8 +18,27 @@ cd android
 bash scripts/emulator-e2e.sh app/build/outputs/apk/debug/app-debug.apk build-e2e 10   # host-side e2e
 ```
 
-GitHub Actions (`.github/workflows/android.yml`) runs the same on free hosted runners and uploads the debug
-APK and test evidence as artifacts. It never deploys anything.
+GitHub Actions (`.github/workflows/android.yml`) runs the same on free hosted runners (emulators API 34 and
+35) and uploads the debug APK and test evidence as artifacts. It never deploys anything. The CI debug APK is
+for inspection only: it is debug-signed, so it is **not** an update for the owner-signed test release.
+
+`emulator-e2e.sh` treats every check as required (non-zero exit on any failure): discovery, Shuffle everything
+covering the whole live catalog, a GSM call, an extended locked run with natural transitions, mid-song
+recovery on a throttled link with a 45 s dead zone, a long pause resumed by a media key, and process death
+followed by a controller-only (media key, no Activity) start.
+
+### Testing the exact signed test APK
+Test builds keep in-process test hooks (`BuildConfig.TEST_HOOKS`: fixture-catalog override, AUTOPLAY launch
+extra, diagnostics mirrored to logcat tag `HMDiag`), so the suites run against the signed binary itself:
+
+```
+./gradlew -PhmTestBuildType=release :app:assembleRelease :app:assembleReleaseAndroidTest   # with HM_* env set
+adb install -r app/build/outputs/apk/release/app-release.apk
+adb install -r -t app/build/outputs/apk/androidTest/release/app-release-androidTest.apk
+adb shell am instrument -w -r com.heavymoose.listen.test/androidx.test.runner.AndroidJUnitRunner
+bash scripts/emulator-e2e.sh app/build/outputs/apk/release/app-release.apk e2e-out 15 12
+```
+The e2e script records the SHA-256 of the APK and of the copy installed on the device and fails if they differ.
 
 ## Signing (test builds)
 
@@ -27,7 +46,8 @@ APK and test evidence as artifacts. It never deploys anything.
 `HM_KEYSTORE`, `HM_KEYSTORE_PASSWORD`, optional `HM_KEY_ALIAS` (default `hm-test`), `HM_KEY_PASSWORD`.
 The owner's test keystore lives on WeaverASUS under `C:\Users\brett\hm-release\android\` and is never
 committed (`*.jks`, `*.keystore` are git-ignored). Keep using the same keystore so updates install over the
-previous test build; a debug-signed APK from CI is a different signature and requires uninstalling first.
+previous test build (0.1.0-test → 0.1.1-test installs as an update); a debug-signed APK from CI is a different
+signature and requires uninstalling first, which deletes the saved collection.
 
 ## Installing on a phone (sideload, no Play Store)
 

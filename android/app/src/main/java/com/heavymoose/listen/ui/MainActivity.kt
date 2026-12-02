@@ -25,7 +25,9 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.core.content.ContextCompat
 import androidx.media3.session.MediaBrowser
+import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionResult
 import androidx.media3.session.SessionToken
@@ -69,14 +71,22 @@ class MainActivity : Activity() {
         setContentView(buildUi())
     }
 
+    /** Library changes pushed by the service (e.g. a catalog refresh adding an album). */
+    private val browserListener = object : MediaBrowser.Listener {
+        override fun onChildrenChanged(browser: MediaBrowser, parentId: String, itemCount: Int, params: MediaLibraryService.LibraryParams?) {
+            if (parentId == LibraryTree.ALBUMS) { loadAlbums(); render() }
+        }
+    }
+
     override fun onStart() {
         super.onStart()
         val token = SessionToken(this, ComponentName(this, PlaybackService::class.java))
-        val future = MediaBrowser.Builder(this, token).buildAsync()
+        val future = MediaBrowser.Builder(this, token).setListener(browserListener).buildAsync()
         browserFuture = future
         future.addListener({
             val b = browser ?: return@addListener
             b.addListener(listener)
+            b.subscribe(LibraryTree.ALBUMS, null)
             command(PlaybackService.CMD_REFRESH_IF_STALE)
             loadAlbums()
             render()
@@ -124,7 +134,7 @@ class MainActivity : Activity() {
         val controls = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setPadding(0, dp(12), 0, dp(8)) }
         val weight = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         controls.addView(button("⏮") { browser?.seekToPrevious() }.apply { contentDescription = "Previous" }, weight)
-        playButton = button("▶") { browser?.let { if (it.isPlaying) it.pause() else { if (it.mediaItemCount == 0) shuffleAll() else { it.prepare(); it.play() } } } }
+        playButton = button("▶") { browser?.let { onPlayPausePressed(it) } }
         controls.addView(playButton, weight)
         controls.addView(button("⏭") { browser?.seekToNext() }.apply { contentDescription = "Next" }, weight)
         likeButton = button("♡") { toggleLike() }.apply { contentDescription = "Like" }
@@ -146,8 +156,9 @@ class MainActivity : Activity() {
         val m = b.mediaMetadata
         nowTitle.text = m.title ?: if (b.mediaItemCount == 0) "Nothing playing" else "…"
         nowSub.text = listOfNotNull(m.artist, m.albumTitle).joinToString(" · ")
-        playButton.text = if (b.playWhenReady) "Ⅱ" else "▶"
-        playButton.contentDescription = if (b.playWhenReady) "Pause" else "Play"
+        val pause = showsPause(b)
+        playButton.text = if (pause) "Ⅱ" else "▶"
+        playButton.contentDescription = if (pause) "Pause" else "Play"
         command(PlaybackService.CMD_STATUS) { r ->
             val e = r.extras
             val checked = e.getLong("checkedAt")
@@ -160,6 +171,26 @@ class MainActivity : Activity() {
                 e.getString("lastError")?.let { append(" · offline: using saved catalog") }
                 if (b.shuffleModeEnabled) append(" · shuffle")
                 if (b.repeatMode == Player.REPEAT_MODE_ALL) append(" · repeat all")
+            }
+        }
+    }
+
+    /**
+     * The button shows Pause whenever the player intends to play (playWhenReady), including while it
+     * is buffering, held back by a call or waiting for the network, and the press does exactly what
+     * the label says. Deciding the action from isPlaying instead turned a visible Pause into Play
+     * during those interruptions, so playback resumed by itself afterwards.
+     */
+    private fun showsPause(p: Player) = p.playWhenReady && p.playbackState != Player.STATE_ENDED
+
+    private fun onPlayPausePressed(p: Player) {
+        when {
+            showsPause(p) -> p.pause()
+            p.mediaItemCount == 0 -> shuffleAll()
+            else -> {
+                if (p.playbackState == Player.STATE_ENDED) p.seekToDefaultPosition()
+                if (p.playbackState == Player.STATE_IDLE || p.playbackState == Player.STATE_ENDED) p.prepare()
+                p.play()
             }
         }
     }
@@ -204,18 +235,42 @@ class MainActivity : Activity() {
 
     private fun shuffleAll() { play(LibraryTree.SHUFFLE_ALL); toast("Nonstop shuffle: every song once before any repeats.") }
 
-    private fun toggleLike() = command(PlaybackService.CMD_TOGGLE_LIKE) { r ->
+    private fun toggleLike() = command(PlaybackService.CMD_TOGGLE_LIKE, what = "Like") { r ->
         if (r.extras.containsKey("liked")) toast(if (r.extras.getBoolean("liked")) "Added to Liked songs" else "Removed from Liked songs")
         render()
     }
 
-    private fun command(action: String, args: Bundle = Bundle.EMPTY, done: ((SessionResult) -> Unit)? = null) {
-        val b = browser ?: return
-        val f = b.sendCustomCommand(SessionCommand(action, Bundle.EMPTY), args)
-        if (done != null) f.addListener({
-            runCatching { f.get() }.getOrNull()?.takeIf { it.resultCode == SessionResult.RESULT_SUCCESS }?.let { runOnUiThread { done(it) } }
-        }, MoreExecutors.directExecutor())
+    /**
+     * Runs [op] once this screen's MediaBrowser is connected. A file picker's result arrives right
+     * after onStart, before the reconnection completes, so the operation waits for the connection
+     * instead of being dropped; if the service cannot be reached, [what] is reported as failed.
+     */
+    private fun withBrowser(what: String?, op: (MediaBrowser) -> Unit) {
+        browser?.takeIf { it.isConnected }?.let { return op(it) }
+        val future = browserFuture
+        if (future == null) { what?.let { failed(it, "the playback service is not connected") }; return }
+        Diagnostics.log("ui_operation_queued", "op" to what)
+        future.addListener({
+            val b = runCatching { future.get() }.getOrNull()
+            if (b != null && b.isConnected) op(b) else what?.let { failed(it, "the playback service could not be reached") }
+        }, ContextCompat.getMainExecutor(this))
     }
+
+    private fun failed(what: String, why: String) {
+        Diagnostics.log("ui_operation_failed", "op" to what, "why" to why)
+        toast("$what failed: $why.")
+    }
+
+    /** Sends a custom command; with [what] set, a missing connection or an error result is reported. */
+    private fun command(action: String, args: Bundle = Bundle.EMPTY, what: String? = null, done: ((SessionResult) -> Unit)? = null) =
+        withBrowser(what) { b ->
+            val f = b.sendCustomCommand(SessionCommand(action, Bundle.EMPTY), args)
+            f.addListener({
+                val r = runCatching { f.get() }.getOrNull()
+                if (r != null && r.resultCode == SessionResult.RESULT_SUCCESS) done?.invoke(r)
+                else what?.let { failed(it, "the playback service returned an error (${r?.resultCode ?: "no result"})") }
+            }, ContextCompat.getMainExecutor(this))
+        }
 
     /** The last message shown to the listener (read by instrumented tests). */
     @Volatile var lastMessage: String? = null; private set
@@ -242,7 +297,7 @@ class MainActivity : Activity() {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
-            1 -> { command(PlaybackService.CMD_REFRESH); toast("Checking listen.heavymoose.com for new music…") }
+            1 -> { command(PlaybackService.CMD_REFRESH, what = "Catalog refresh"); toast("Checking listen.heavymoose.com for new music…") }
             2 -> startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
                 .setType("application/json").putExtra(Intent.EXTRA_TITLE, "heavy-moose-collection-${LocalDate.now()}.json"), REQ_EXPORT_COLLECTION)
             3 -> startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
@@ -262,20 +317,46 @@ class MainActivity : Activity() {
         val uri = data?.data
         if (resultCode != RESULT_OK || uri == null) return
         when (requestCode) {
-            REQ_EXPORT_COLLECTION -> command(PlaybackService.CMD_EXPORT_COLLECTION) { r ->
-                r.extras.getString("backup")?.let { write(uri, it); toast("Collection exported (song IDs and preferences only, no music).") }
+            REQ_EXPORT_COLLECTION -> command(PlaybackService.CMD_EXPORT_COLLECTION, what = "Collection export") { r ->
+                val backup = r.extras.getString("backup") ?: return@command failed("Collection export", "no collection was returned")
+                if (write("Collection export", uri, backup)) toast("Collection exported (song IDs and preferences only, no music).")
             }
             REQ_IMPORT_COLLECTION -> importCollection(uri)
-            REQ_EXPORT_DIAGNOSTICS -> command(PlaybackService.CMD_STATUS) { r ->
-                Diagnostics.flush()
-                write(uri, Diagnostics.exportReport(JSONObject(r.extras.getString("summary") ?: "{}")))
-                toast("Diagnostics exported")
-            }
+            REQ_EXPORT_DIAGNOSTICS -> exportDiagnostics(uri)
         }
     }
 
-    private fun write(uri: Uri, body: String) {
-        contentResolver.openOutputStream(uri, "wt")?.use { it.write(body.toByteArray()) }
+    /**
+     * Diagnostics live in this process, so they are exported even if the playback service cannot
+     * be reached; its summary is added when it answers (waiting for the reconnection if needed).
+     */
+    private fun exportDiagnostics(uri: Uri) {
+        var finished = false
+        fun finish(summary: String?) {
+            if (finished) return
+            finished = true
+            Diagnostics.flush()
+            val head = JSONObject(summary ?: "{}").apply { if (summary == null) put("serviceSummary", "unavailable") }
+            if (write("Diagnostics export", uri, Diagnostics.exportReport(head))) {
+                toast(if (summary == null) "Diagnostics exported (playback service summary unavailable)" else "Diagnostics exported")
+            }
+        }
+        withBrowser(null) { b ->
+            val f = b.sendCustomCommand(SessionCommand(PlaybackService.CMD_STATUS, Bundle.EMPTY), Bundle.EMPTY)
+            f.addListener({
+                finish(runCatching { f.get() }.getOrNull()?.takeIf { it.resultCode == SessionResult.RESULT_SUCCESS }?.extras?.getString("summary"))
+            }, ContextCompat.getMainExecutor(this))
+        }
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ finish(null) }, 15_000)
+    }
+
+    private fun write(what: String, uri: Uri, body: String): Boolean = try {
+        val out = contentResolver.openOutputStream(uri, "wt") ?: throw java.io.IOException("no output stream")
+        out.use { it.write(body.toByteArray()) }
+        true
+    } catch (e: Exception) {
+        failed(what, "the file could not be written (${e.javaClass.simpleName})")
+        false
     }
 
     private fun importCollection(uri: Uri) {
@@ -283,12 +364,12 @@ class MainActivity : Activity() {
             contentResolver.openInputStream(uri)?.use { s -> s.readBytes().takeIf { it.size <= 512 * 1024 } }?.toString(Charsets.UTF_8)
         } catch (_: Exception) { null } ?: return toast("Backup is too large or unreadable (512 KB maximum here).")
         val args = Bundle().apply { putString("backup", raw); putBoolean("dryRun", true) }
-        command(PlaybackService.CMD_IMPORT_COLLECTION, args) { r ->
+        command(PlaybackService.CMD_IMPORT_COLLECTION, args, what = "Collection import") { r ->
             r.extras.getString("error")?.let { return@command toast(it) }
             AlertDialog.Builder(this).setTitle("Import this collection?")
                 .setMessage("${r.extras.getInt("addedLikes")} new likes, ${r.extras.getInt("addedPlaylists")} new playlists. Existing saved songs and playlists will be kept.")
                 .setPositiveButton("Import") { _, _ ->
-                    command(PlaybackService.CMD_IMPORT_COLLECTION, Bundle(args).apply { putBoolean("dryRun", false) }) { done ->
+                    command(PlaybackService.CMD_IMPORT_COLLECTION, Bundle(args).apply { putBoolean("dryRun", false) }, what = "Collection import") { done ->
                         val skipped = done.extras.getInt("skipped")
                         toast("Collection restored." + if (skipped > 0) " Unavailable songs skipped: $skipped." else "")
                     }

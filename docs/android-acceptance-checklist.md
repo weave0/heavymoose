@@ -1,71 +1,73 @@
-# Native app — physical phone and parked-vehicle acceptance checklist
+# Native app — physical phone and parked-vehicle acceptance checklist (0.1.1-test)
 
-Everything in `docs/android-test-evidence.md` marked **SIMULATED** ran on an Android emulator. These steps
-are the physical proof. Android Auto must not be described as production-proven until section D passes in a
-real car.
+Everything in `docs/android-test-evidence.md` ran on Android **emulators (SIMULATED)**. These steps are the
+physical proof. The original in-car incident (steering-wheel Next starting Amazon Music) stays **unresolved
+until it is observed not to happen on the actual phone and head unit**. Android Auto stays **unproven** until
+section E passes in the car.
 
-Record for each run: phone make/model, Android version, Android Auto app version, car make/model/year (or
-head unit), connection (USB / wireless Android Auto / Bluetooth only), network (Wi-Fi / cellular), and
-pass/fail with the time of any failure. Keep *Playback diagnostics* on and export the report after each
-section (⋮ → Export diagnostics).
+**Build:** install `heavymoose-listening-room-0.1.1-test.apk` and check its SHA-256 against
+`SHA256SUMS.txt`. It is signed with the same owner test key as 0.1.0-test, so it installs **as an update**
+(likes, playlists and queue are kept). Do not install the CI debug APK over it — that one has a different
+signature and Android will refuse it or require uninstalling first.
 
-## A. Install (phone)
-1. Install `heavymoose-listening-room-0.1.0-test.apk` (allow "Install unknown apps" for the browser/Files app
-   used). Icon "Heavy Moose" appears.
-2. Open it: "178 songs · 14 albums" (or the current count); Albums list shows every playable release.
-3. Settings → Apps → Heavy Moose → Battery: leave at the default (Optimised) for the first run — the
-   foreground media service should not need "Unrestricted". Note the setting used.
-4. Android 13+: allow notifications if asked (media controls appear regardless on most phones).
+**Record once:** phone model, Android version, Android Auto app version, car make/model/year (or head unit),
+battery setting for Heavy Moose (leave the default first).
+**After every section:** ⋮ → *Export diagnostics* → save it (name it after the section, e.g. `C-calls.txt`).
+A section is not complete until its export saved successfully; a "failed" message is itself a result to report.
 
-## B. Phone, locked screen
-5. Tap **Shuffle everything**. Lock-screen card shows title, artist, album art, ⏮ ⏯ ⏭.
-6. Lock the phone. **Extended locked-screen test: leave it locked for at least 60 minutes (≈12–15 songs)**
-   on cellular with Wi-Fi off. Pass = continuous music, no gap longer than ~2 s between songs, no song
-   repeated. Note the songs heard (or read them from the diagnostics `transition` events).
-7. While locked: lock-screen ⏭ ×5, ⏮ ×2, ⏸ and ▶. Each acts on Heavy Moose.
-8. Swipe the app away from Recents while playing: music continues; notification stays.
-9. Pause, wait 15 minutes with the screen off, press ▶ on the lock screen: resumes the same song.
-10. Reboot the phone. Do not open the app. Press ▶ on Bluetooth headphones or the media resumption card:
-    Heavy Moose resumes the saved queue (playback resumption).
+## A. Install and update (phone)
+1. Install the APK over 0.1.0-test (allow "Install unknown apps" for the file manager). Expect "App updated",
+   not a signature error. Open it: version line shows 0.1.1-test; songs/albums count shown.
+2. ⋮ → Export collection backup → save. Then ⋮ → Import collection backup → pick that file → confirm.
+   Expect "Collection restored" (or a clear error) — never silence. **Export diagnostics.**
 
-## C. Interruptions (phone)
-11. Navigation: start Google Maps navigation; spoken prompts duck the music, which continues.
-12. Incoming call: music pauses on ring; after hanging up it resumes by itself at the same point.
-13. Another music app: play something in YouTube/Spotify — Heavy Moose stops and **stays stopped** after the
-    other app pauses. Press ▶ in Heavy Moose: it resumes.
-14. Cellular dead zone (or airplane mode for 30 s then off while playing): the song continues from the
-    buffer or resumes the **same** song when the signal returns. Airplane mode for >10 min: when the signal
-    returns nothing starts by itself; ▶ resumes the same song.
-15. Pause, enable airplane mode, disable it: no sound starts on its own.
+## B. Locked phone on cellular — 60 minutes minimum
+3. Wi-Fi **off**, mobile data on. Tap **Shuffle everything**. Lock the phone.
+4. Leave it locked **at least 60 minutes**, no touching. Pass: continuous music, every change of song happens
+   by itself (≈15+ natural transitions), no song repeated, no gap over ~2 s. **Export diagnostics**
+   (the `transition … "reason":"auto"` lines are the natural transitions).
 
-## D. Bluetooth and parked vehicle (car must be in Park)
-16. Bluetooth only (no Android Auto): connect, start Shuffle everything. Car display shows title/artist.
-    Steering-wheel **Next ×20** (one press per ~2 s) and **Previous ×5**: every press changes the Heavy
-    Moose song; **no other app (Amazon Music etc.) starts**. Then Pause/Play from the wheel or head unit.
-17. Turn the car off and on (Bluetooth disconnect/reconnect) while playing: music pauses on disconnect (never
-    blasts from the phone speaker). After reconnect, the car's ▶ resumes Heavy Moose.
-18. Android Auto (USB or wireless). First time only, because this is a sideloaded test build:
-    Android Auto settings → tap *Version* ~10× → ⋮ → *Developer settings* → enable **Unknown sources**;
-    then Android Auto settings → *Customise launcher* → tick Heavy Moose. (In-app: ⋮ → *Android Auto setup*.)
-19. Heavy Moose appears in the car's media app list with its icon.
-20. Browse on the car screen: **Home** (Shuffle everything, Liked songs, playlists), **Albums** (grid with
-    covers) → an album → its songs, **Songs** (A–Z). Start a song from an album: that album plays, then
-    continues into the rest of the library.
-21. Car now-playing screen shows title, artist, album art; touchscreen ⏭/⏮/⏯ work.
-22. **Repeated steering-wheel controls under Android Auto: Next ×20, Previous ×5, Play/Pause ×5.** Every
-    press acts on Heavy Moose; no other media app activates.
-23. Navigation prompt from Android Auto Maps: music ducks, continues.
-24. Phone call through the car: music pauses, resumes after the call.
-25. Voice: "Hey Google, play Knock Knock Merica on Heavy Moose" (optional; search is supported).
-26. Extended parked/driving-equivalent run: leave Android Auto playing 30+ minutes; all transitions automatic.
-27. Disconnect, reconnect: Heavy Moose remains the selected media source and resumes on ▶.
+## C. Interruptions and network (phone, locked where possible)
+5. Navigation: start Google Maps directions; prompts lower the music, which keeps playing.
+6. Phone call: have someone call. Music holds during the call and **resumes by itself** after hang-up.
+7. **Explicit pause during a call:** call again; during the call open Heavy Moose — the button shows **Ⅱ**
+   (Pause). Tap it. Hang up. Pass: music **stays paused**; the button shows ▶.
+8. Another media app: play something in YouTube/Spotify. Heavy Moose stops and **stays stopped** after the
+   other app pauses. ▶ in Heavy Moose resumes it.
+9. Network recovery: while playing, airplane mode **on for 60 s**, then off. Pass: the **same song**
+   continues (from the buffer or from where it stalled), nothing skipped.
+10. **Explicit pause during a network outage:** airplane mode on; wait until the music stops; tap **Ⅱ** in the
+    app; airplane mode off; wait 1 minute. Pass: no sound starts by itself.
+11. Long pause: pause, lock, wait **15 minutes**, press ▶ on the lock screen. Same song, same place.
+    **Export diagnostics.**
 
-## E. Collection and catalog
-28. ⋮ → Export collection backup → import that file in the web Listening Room (Your collection → Import):
-    likes and playlists appear. And the reverse direction.
-29. When a new album is published to listen.heavymoose.com: reopen the app (or wait ≤6 h) → song count
-    increases; a running Shuffle everything includes the new songs without reinstalling.
+## D. Bluetooth only — no Android Auto (car in Park, or Bluetooth headphones)
+Do this with Android Auto **not** running (unplug USB / turn wireless Android Auto off for this section).
+12. Pair/connect, start Shuffle everything, confirm the car shows title/artist.
+13. **Repeated controls:** steering-wheel **Next ×20** (one press per ~2 s), **Previous ×5**,
+    **Play/Pause ×5**. Every press acts on Heavy Moose; **no other app (Amazon Music etc.) starts**. Note the
+    count of any press that did something else.
+14. Disconnect (turn the car off, or switch Bluetooth off) while playing: music pauses, never blasts from the
+    phone speaker. Reconnect: the car's ▶ resumes Heavy Moose.
+15. Explicit pause from the wheel during a phone call through the car: stays paused after the call.
+    **Export diagnostics.**
 
-## F. Reporting a failure
-Note the step, the time, what you pressed and what happened; export diagnostics immediately (the last 3,000
-events are kept) and attach it with the device details above.
+## E. Android Auto (car in Park)
+16. First time only (sideloaded test build): Android Auto settings → tap *Version* ~10× → ⋮ →
+    *Developer settings* → **Unknown sources** on; *Customise launcher* → Heavy Moose ticked.
+17. **Discovery:** Heavy Moose appears in the car's media app list with its icon.
+18. **Browsing:** Home (Shuffle everything, Liked songs, playlists), **Albums** → an album → its songs,
+    **Songs** (A–Z). Start a song from an album: it plays; the album then continues into the library.
+19. Now-playing screen shows title, artist and cover; touch ⏭ ⏮ ⏯ work.
+20. **Repeated controls:** steering-wheel **Next ×20**, **Previous ×5**, **Play/Pause ×5** — every press
+    on Heavy Moose, no other media app activates.
+21. Navigation prompt (Android Auto Maps) ducks; a call through the car holds then resumes; an explicit
+    Pause during the call stays paused; picking another media app on the car screen stops Heavy Moose.
+22. Disconnect and reconnect Android Auto: Heavy Moose is still the media source and resumes on ▶.
+23. 30+ minutes of driving-equivalent playback under Android Auto with only natural transitions.
+    **Export diagnostics.**
+
+## F. Reporting
+For any failure: the step number, the time, what you pressed, what happened, and the diagnostics export from
+that section with the device details above. Diagnostics stay on the phone until you export them; they hold
+track IDs, button/controller names and timings — no account, location, contacts or Bluetooth addresses.
