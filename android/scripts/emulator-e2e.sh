@@ -80,8 +80,8 @@ require "still playing after the locked period" playing
 require "songs advanced by themselves while locked" [ "$autos" -ge "$need" ]
 require "no skipped songs or automatic pauses while locked" [ "$(count '"e":"skipped_unplayable"\|"e":"automatic_pause"')" -eq "$problems_before" ]
 
-# 5. Mid-song recovery on the real network: throttle the emulator link below the recording's bitrate,
-#    start a new song so the buffer runs dry, then a 45 s dead zone, then full speed again.
+# 5. Mid-song dead zone on the real network: 45 s with no network part-way into a song, then back.
+#    Required: no skip, playing again, same recording, no restart from the beginning.
 adb emu network speed 96:96 >/dev/null
 key next
 sleep 25
@@ -97,7 +97,11 @@ P5b=$(position_ms)
 log "recovered: track=$(now_track) position=${P5b}ms"
 require "same recording after network recovery" [ "$(now_track)" = "$T5" ]
 require "did not restart the recording from the beginning" [ "${P5b:-0}" -ge "$(( ${P5:-0} - 2000 ))" ]
-require "the buffer really ran dry mid-song (throttled link)" [ "$mid" -ge 1 ]
+# Not a gate here: on current emulator images `adb emu network speed` does not throttle the virtio
+# Wi-Fi/cellular path (measured 2026-12-02: 110 s at "32 kbps" with no stall), and the app buffers up to
+# 240 s, so a host-side dead zone usually lands inside the buffer. Genuine mid-song buffer exhaustion and
+# recovery is gated by the instrumented BufferExhaustionTest (local server streaming below the bitrate).
+log "observed mid-song buffer exhaustion on the emulator link: $mid event(s) (informational; see BufferExhaustionTest)"
 
 # 6. Long pause, then resume from a hardware/Bluetooth-style media key with the screen off.
 key pause; sleep 3
