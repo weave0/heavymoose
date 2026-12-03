@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Generate Listening Room brand assets from the owner-approved masters.
-usage: make-brand-assets.py <app-icon.png (square emblem on flat background)> <logo-card 16:9 .png> <out-dir>
+usage: make-brand-assets.py <app-icon.png (square emblem on flat background)> <logo-card 16:9 .png> <out-dir> <share-card ~1.9:1 .png>
 Outputs (relative to listen/): icon-192.png icon-512.png icon-maskable-192.png icon-maskable-512.png
 apple-touch-icon.png favicon-16.png favicon-32.png favicon-48.png favicon.ico hm-emblem-96.webp
 brand/heavy-moose-cinema-1024.webp brand/heavy-moose-cinema-640.webp og-card.jpg  + sources.json"""
 import sys, os, json, hashlib, io
 from PIL import Image, ImageDraw, ImageFilter
 BG=(9,6,15)  # fallback only; replaced below by the master's sampled corner colour
-emb_p, card_p, out = sys.argv[1:4]
+emb_p, card_p, out, share_p = sys.argv[1:5]
 os.makedirs(os.path.join(out,'brand'),exist_ok=True)
 sha=lambda p:hashlib.sha256(open(p,'rb').read()).hexdigest()
 E=Image.open(emb_p).convert('RGB'); C=Image.open(card_p).convert('RGB')
@@ -37,16 +37,16 @@ p=os.path.join(out,'hm-emblem-96.webp'); fit(ET,96).save(p,'WEBP',quality=88,met
 # cinematic logo card: hero (desktop 1024 / mobile 640), keep the approved 16:9 art uncropped
 for w in (1024,640):
     p=os.path.join(out,'brand',f'heavy-moose-cinema-{w}.webp'); C.resize((w,round(w*C.size[1]/C.size[0])),Image.LANCZOS).save(p,'WEBP',quality=76,method=6); made[f'brand/heavy-moose-cinema-{w}.webp']=p
-# Open Graph 1200x630: scale to 630 tall (no crop of the art), pad sides with the card's own edge tone
-h=630; w=round(C.size[0]*h/C.size[1]); cs=C.resize((w,h),Image.LANCZOS)
-edge=lambda x:tuple(int(v) for v in cs.crop((x,0,x+4,h)).resize((1,1),Image.BOX).getpixel((0,0)))
-og=Image.new('RGB',(1200,630),BG); pad=(1200-w)//2
-l,r=edge(0),edge(w-4)
-for x in range(pad): ImageDraw.Draw(og).line((x,0,x,h),fill=l)
-for x in range(pad+w,1200): ImageDraw.Draw(og).line((x,0,x,h),fill=r)
-og.paste(cs,(pad,0)); p=os.path.join(out,'og-card.jpg'); og.save(p,'JPEG',quality=74,optimize=True,progressive=True); made['og-card.jpg']=p
+# Open Graph / Twitter 1200x630 from the share card: scale to 1200 wide, then centre-crop (or pad with the card's own
+# edge colour) to 630 tall. The share card is 1.904:1, so at most a pixel or two is trimmed; all text and the emblem keep wide margins.
+S=Image.open(share_p).convert('RGB'); sh=round(S.size[1]*1200/S.size[0]); ss=S.resize((1200,sh),Image.LANCZOS)
+if sh>=630: og=ss.crop((0,(sh-630)//2,1200,(sh-630)//2+630))
+else:
+    edge=tuple(int(v) for v in ss.crop((0,0,1200,3)).resize((1,1),Image.BOX).getpixel((0,0))); og=Image.new('RGB',(1200,630),edge); og.paste(ss,(0,(630-sh)//2))
+p=os.path.join(out,'og-card.jpg'); og.save(p,'JPEG',quality=80,optimize=True,progressive=True); made['og-card.jpg']=p
 rep={'padColor':'#%02x%02x%02x'%BG,'sources':{'appIcon':{'file':os.path.basename(emb_p),'size':E.size,'bytes':os.path.getsize(emb_p),'sha256':sha(emb_p)},
- 'logoCard':{'file':os.path.basename(card_p),'size':C.size,'bytes':os.path.getsize(card_p),'sha256':sha(card_p)}},
+ 'logoCard':{'file':os.path.basename(card_p),'size':C.size,'bytes':os.path.getsize(card_p),'sha256':sha(card_p)},
+ 'shareCard':{'file':os.path.basename(share_p),'size':S.size,'bytes':os.path.getsize(share_p),'sha256':sha(share_p)}},
  'outputs':{k:{'bytes':os.path.getsize(v),'size':Image.open(v).size,'sha256':sha(v)} for k,v in made.items()}}
 rep['totalBytes']=sum(o['bytes'] for o in rep['outputs'].values())
 json.dump(rep,open(os.path.join(out,'sources.json'),'w'),indent=1); print(json.dumps({k:v['bytes'] for k,v in rep['outputs'].items()}),'TOTAL',rep['totalBytes'])

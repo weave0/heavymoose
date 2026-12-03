@@ -22,12 +22,13 @@ Owner-approved masters, supplied 2026-12-03. Masters are NOT in git or the shipp
 | Role | Original / working file | Size | Bytes | SHA-256 |
 |---|---|---|---|---|
 | **App-icon master**: PWA icons 192/512, maskable 192/512, apple-touch 180, favicons 16/32/48 + .ico, nav emblem | app-icon.png (robotic HM emblem centred ~70% on flat near-black, no floor reflection) | 1254x1254 | 1,463,228 | ff0f4d5cc5d5ac2e2328dab2101ffcbfea11399a74d23be4de9303bc73464fae |
-| **Cinematic logo card** (HM, headphone moose, HEAVY MOOSE, MUSIC / VIDEOS / CINEMA): home hero, Open Graph / Twitter | Neon Heavy Moose Cyberpunk Emblem.png (logo-card.png) | 1672x941 | 2,301,935 | be90d22175efae27d75d1389556121ffea476c7dbb5825091bfbcc64adc1a6fb |
+| **Cinematic logo card** (HM, headphone moose, HEAVY MOOSE, MUSIC / VIDEOS / CINEMA): in-app home hero only | Neon Heavy Moose Cyberpunk Emblem.png (logo-card.png) | 1672x941 | 2,301,935 | be90d22175efae27d75d1389556121ffea476c7dbb5825091bfbcc64adc1a6fb |
+| **Share card** (emblem left, HEAVY MOOSE / THE LISTENING ROOM, waveform): Open Graph / Twitter image | share-card.png | 1731x909 | 1,683,321 | 9411303ac0407e063408528d09bb555b147fb7569e4c5e2ac07e57346d6d8f69 |
 | Reference only, superseded for icons: same emblem with a floor reflection | Neon Heavy Moose Emblem.png (emblem.png) | 1254x1254 | 1,836,011 | 3f2e44906bd32a9d78b0d79c829d5de7dfa4636f1acebfa15b8d30e77fe541d2 |
 
 Brand sheets ("Heavy Moose Neon Brand Asset Suite-1", "...Board-2") are style references only and are not shipped. The canonical palette stays #09060F / #181025 / #30154B / #FF55CD / #52F5EC / #A66CFF (sheet 1); sheet 2's variant hexes are not canonical. heavy_moose_after_dark_brand_kit.zip is superseded by these masters and is not needed.
 
-Derived files (total 323558 bytes, budget 400 KiB, enforced by scripts/test-listen-brand.mjs):
+Derived files (total 272719 bytes, budget 400 KiB, enforced by scripts/test-listen-brand.mjs):
 
 | File | Pixels | Bytes |
 |---|---|---|
@@ -43,14 +44,14 @@ Derived files (total 323558 bytes, budget 400 KiB, enforced by scripts/test-list
 | listen/hm-emblem-96.webp | 96x96 | 2424 |
 | listen/brand/heavy-moose-cinema-1024.webp | 1024x576 | 68984 |
 | listen/brand/heavy-moose-cinema-640.webp | 640x360 | 33756 |
-| listen/og-card.jpg | 1200x630 | 111864 |
+| listen/og-card.jpg | 1200x630 | 61025 |
 
 - **Pad colour** is sampled from the app-icon master's corners (#07030e), not assumed.
 - **Any-purpose icons** (192/512) and **apple-touch** (180): the full app-icon master.
 - **Maskable** (192/512): the master's antler tips reach 0.427 of the width from centre, just past the 0.40 safe circle, so the master is scaled to 92% on its own background (tips at about 0.393). Verified: no non-pad pixels outside radius 0.42, and a circle/squircle/rounded/square mask render in scripts/e2e-listen-brand.mjs.
 - **Favicons and the 96 px nav emblem**: the master with the outer 10% of empty background cropped (the glyph spans 12-88%) so the moose reads at 16-46 px.
 - **Hero:** the logo card, uncropped (object-fit contain), is the first section on Home: 640w WebP on phones, 1024w on desktop, max 320 px tall so Shuffle stays above the fold.
-- **Open Graph / Twitter:** og-card.jpg 1200x630, the card scaled to 630 px tall (no crop) with side pads sampled from the card's edge tones.
+- **Open Graph / Twitter:** og-card.jpg 1200x630 from the share card, scaled to 1200 wide and centre-cropped to 630 tall (1.904:1 source, so under 1 px is trimmed; text and emblem keep wide margins). Tags use absolute https://listen.heavymoose.com/og-card.jpg with og:image:width/height and twitter:card summary_large_image.
 - **Splash:** the installed-PWA splash comes from the manifest background #09060F plus the 512 icon; there are no separate startup images.
 - **Precache:** the SW precaches only the small brand files (ico, favicon-32, apple-touch, maskable-192, hero-640). The 512 icons, hero-1024 and OG card load on demand.
 - The main site's shared assets/favicon/ files are untouched; the Listening Room ships its own apple-touch-icon.png.
