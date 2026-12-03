@@ -16,6 +16,8 @@ async function gate(name,fn){const t0=Date.now();try{const detail=await fn();res
 const launch={headless:true,executablePath:opt.chrome||undefined,args:['--autoplay-policy=no-user-gesture-required']};
 const old=JSON.parse(fs.readFileSync(opt.old,'utf8'));
 const catalog=await (await fetch(new URL('catalog.json',opt.base),{cache:'no-store'})).json();
+// The current shell cache name comes from the deployed service worker (it changes with each app version).
+const SHELL_CACHE=(await (await fetch(new URL('sw.js',opt.base),{cache:'no-store'})).text()).match(/gfv-room-shell-v\d+/)[0];
 const album=catalog.albums.find(a=>a.appExclusive===true&&a.exclusiveReleaseNumber===1);
 const byId=new Map(catalog.tracks.map(t=>[t.id,t]));
 const exclusive=album?album.tracks.map(id=>byId.get(id)):[];
@@ -74,7 +76,7 @@ await gate('returning '+old.tracks.length+'-song client upgrades to '+catalog.tr
   assert(s.playlists.length===1&&s.playlists[0].name===pl.name&&JSON.stringify(s.playlists[0].ids)===JSON.stringify(pl.ids),'playlist changed: '+JSON.stringify(s.playlists));
   assert(s.current===old.tracks[3].id,'current song lost');
   await p.goto(opt.base+'#likes');await p.waitForTimeout(500);const likedRows=await p.locator('tr[data-track]').count();assert(likedRows===3,'liked rows '+likedRows);
-  const sw=await p.evaluate(async()=>{const names=await caches.keys();const cur=names.find(n=>n==='gfv-room-shell-v9');const hit=cur&&await (await caches.open(cur)).match(new URL('./catalog.json',location.href).href);return {names,cachedTracks:hit?(await hit.json()).tracks.length:null};});
+  const sw=await p.evaluate(async shell=>{const names=await caches.keys();const cur=names.find(n=>n===shell);const hit=cur&&await (await caches.open(cur)).match(new URL('./catalog.json',location.href).href);return {names,cachedTracks:hit?(await hit.json()).tracks.length:null};},SHELL_CACHE);
   assert(sw.cachedTracks===catalog.tracks.length,'shell cache still stale: '+sw.cachedTracks);
   return {from:old.tracks.length,to:s.queue.length,likes:s.likes.length,playlist:s.playlists[0].ids.length,release:s.release,cachedCatalogTracks:sw.cachedTracks};
  }finally{await b.close();}});
