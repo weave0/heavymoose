@@ -1,0 +1,99 @@
+import {watchCatalog} from './watch-catalog.mjs';
+const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const validId=id=>typeof id==='string'&&/^[A-Za-z0-9_-]{11}$/.test(id);
+const trackIdOk=id=>typeof id==='string'&&/^[a-z0-9-]{1,120}$/.test(id);
+const videoUrl=id=>'https://www.youtube.com/watch?v='+id;
+const stamp=s=>Number.isFinite(s)&&s>=0?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'';
+export const isEmbedEligible=v=>!!v&&validId(v.id)&&v.availability==='public-verified'&&v.embeddable===true&&v.madeForKids===false;
+export function createWatchIndex(manifest=watchCatalog){
+  const videos=manifest.videos.filter(v=>validId(v.id)&&v.availability!=='unavailable');
+  const byId=new Map(videos.map(v=>[v.id,v]));
+  const byTrack=new Map();
+  for(const v of videos)if(trackIdOk(v.trackId)&&(!byTrack.has(v.trackId)||v.connection==='editorial'))byTrack.set(v.trackId,v);
+  const collections={latest:'Recently added',official:'Official music videos',linked:'Songs on screen',all:'All channel uploads'};
+  const list=(kind='all',query='')=>{
+    const q=String(query).trim().toLocaleLowerCase();
+    return videos.filter(v=>(kind!=='official'||v.officialPlaylist)&&(kind!=='linked'||v.trackId)&&(!q||v.title.toLocaleLowerCase().includes(q))).slice(0,kind==='latest'?12:undefined);
+  };
+  return {manifest,videos,byId,byTrack,collections,list,featured:byId.get(manifest.featuredId)||videos[0]};
+}
+export const watch=createWatchIndex();
+const thumb=v=>typeof v.thumbnail==='string'&&v.thumbnail.startsWith('https://i.ytimg.com/vi/'+v.id+'/')?v.thumbnail:'https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg';
+function card(v){return '<article class="watch-card"><a href="#watch/'+escape(v.id)+'"><div class="watch-thumb"><img src="'+escape(thumb(v))+'" alt="" loading="lazy" decoding="async" width="320" height="180"></div><h3>'+escape(v.title)+'</h3><p>'+escape(stamp(v.seconds))+(v.trackId?' · Related song':'')+'</p></a></article>';}
+export const watchCards=videos=>'<div class="watch-grid">'+videos.map(card).join('')+'</div>';
+export function watchLink(trackId){const v=watch.byTrack.get(trackId);return v?'<a class="track-video-link" href="#watch/'+escape(v.id)+'">'+(v.connection==='editorial'?'Watch video':'Related video')+' ↗</a>':'';}
+export function renderWatch(id,collection,tracks,albums){
+  if(id){
+    const v=watch.byId.get(id);
+    if(!v)return '<h1 class="page-title">Video unavailable.</h1><p class="intro">This production is not in the approved public snapshot.</p><a class="secondary" href="#watch">Back to Watch</a>';
+    const t=tracks.get(v.trackId),a=t&&albums.get(t.albumId);
+    const related=watch.videos.filter(x=>x.id!==id&&(x.officialPlaylist===v.officialPlaylist)).slice(0,6);
+    return '<article class="watch-detail"><a class="eyebrow" href="#watch">← WATCH / ALL PRODUCTIONS</a><div class="watch-title"><span class="eyebrow">HEAVY MOOSE / CINEMA</span><h1 class="page-title">'+escape(v.title)+'</h1><p class="intro">'+escape(stamp(v.seconds))+' · Official Heavy Moose channel</p></div><div class="cinema-stage" id="cinema-stage"><img id="cinema-poster" src="'+escape(thumb(v))+'" alt="'+escape(v.title)+' — official YouTube thumbnail" width="640" height="360"></div><div class="cinema-actions">'+(isEmbedEligible(v)?'<button class="primary" data-watch-load="'+v.id+'">Open YouTube player</button>':'<p class="cinema-note">This production currently opens on YouTube.</p>')+'<a class="secondary" data-watch-external href="'+videoUrl(v.id)+'" target="_blank" rel="noopener">Watch on YouTube ↗</a><a class="secondary" href="#discover">Return to listening</a></div><p class="cinema-note">Opening a player pauses your music without clearing your queue. Resume from the music controls whenever you choose. YouTube playback uses its own controls and privacy terms.</p>'+(a?'<section class="watch-connection"><span class="eyebrow">'+(v.connection==='editorial'?'FROM THE ALBUM':'RELATED SONG / TITLE MATCH')+'</span><h2>'+escape(t.title)+'</h2><p>'+escape(a.title)+(v.connection==='title-match'?' · Video and audio versions may differ.':'')+'</p><a class="secondary" href="#album/'+escape(a.id)+'">Explore the album ↗</a></section>':'')+'<div class="section-heading"><h2>Continue exploring</h2><a href="#watch?collection=all">All videos ↗</a></div>'+watchCards(related)+'</article>';
+  }
+  const kind=Object.hasOwn(watch.collections,collection)?collection:'latest';
+  const v=watch.featured;
+  const hero=v?'<section class="watch-hero"><div class="watch-hero-media"><img src="'+escape(thumb(v))+'" alt="'+escape(v.title)+' — official YouTube thumbnail" width="640" height="360"></div><div class="watch-hero-copy"><span class="tag">FEATURED PRODUCTION / HEAVY MOOSE</span><h2>'+escape(v.title)+'</h2><p>See the music from a different perspective.</p><a class="primary" href="#watch/'+v.id+'">Explore video ↗</a></div></section>':'';
+  const filters=Object.entries(watch.collections).map(([key,label])=>'<a class="pill '+(key===kind?'active':'')+'" '+(key===kind?'aria-current="page" ':'')+'href="#watch?collection='+key+'">'+label+'</a>').join('');
+  return '<span class="eyebrow">AFTER DARK / OFFICIAL HEAVY MOOSE VIDEO LIBRARY</span><h1 class="page-title">See the sound.</h1><p class="intro">'+watch.videos.length+' public channel productions from the verified catalog snapshot. No video loads until you choose one.</p>'+hero+'<nav class="pills" aria-label="Video collections">'+filters+'</nav><div class="section-heading"><h2>'+watch.collections[kind]+'</h2></div>'+watchCards(watch.list(kind))+'<p class="cinema-note"><a href="https://www.youtube.com/@HeavyMoose" target="_blank" rel="noopener" data-watch-external>Official Heavy Moose channel ↗</a></p>';
+}
+export function renderVisual(){
+  return '<section class="visual-page"><span class="eyebrow">AFTER DARK / VISUAL LISTENING</span><h1 class="page-title">Enter the frequency.</h1><p class="intro">A living stage for your music. The visual layer follows your player without changing its audio path.</p><div class="viz-stage" id="viz-stage"><canvas id="viz-canvas" aria-hidden="true"></canvas><div class="viz-top"><span class="tag">HM / VISUALIZE</span><button type="button" class="secondary" data-viz-fullscreen>Full screen ↗</button></div><div class="viz-center"><img id="viz-art" alt="" width="240" height="240" hidden><h2 id="viz-title">Choose a song</h2><p id="viz-album">Your music becomes the atmosphere.</p><p id="viz-source" class="viz-source">Ambient motion · not beat-synchronized</p></div><div class="viz-bottom"><button class="secondary" data-viz-mode="nebula" aria-pressed="true">Nebula</button><button class="secondary" data-viz-mode="spectrum" aria-pressed="false">Spectrum</button><button class="secondary" data-viz-mode="artwork" aria-pressed="false">Artwork</button><button class="secondary" data-viz-motion aria-pressed="true">Motion on</button></div></div><div class="quick-buttons"><a class="secondary" href="#discover">Choose music</a><a class="secondary" href="#watch">Explore videos ↗</a></div><p class="cinema-note">Animation pauses when the music stops or this page is hidden. Reduced-motion preferences are respected. Only tracks with verified timing data display music-synchronized motion.</p></section>';
+}
+export function decodeFeatures(data,id,sha){
+  if(!data||data.schemaVersion!==1||data.trackId!==id||data.sourceSha256!==sha||!Number.isInteger(data.stepMs)||data.stepMs<100||data.stepMs>1000||typeof data.frames!=='string'||data.frames.length>180000)return null;
+  try{const bytes=Uint8Array.from(atob(data.frames),c=>c.charCodeAt(0));if(!bytes.length||bytes.length%3!==0)return null;return {bytes,stepMs:data.stepMs};}catch{return null;}
+}
+export function sampleFeatures(features,time){
+  if(!features)return null;
+  const n=features.bytes.length/3,i=Math.max(0,Math.min(n-1,Math.floor(Math.max(0,time)*1000/features.stepMs))),j=Math.min(n-1,i+1),f=Math.max(0,Math.min(1,time*1000/features.stepMs-i));
+  return [0,1,2].map(k=>(features.bytes[i*3+k]*(1-f)+features.bytes[j*3+k]*f)/255);
+}
+// Read-only visual controller: no Web Audio graph, no media writes, no audio fetch, no timers off-page.
+export function createVisualizer(audio,getTrack){
+  let stage=null,canvas=null,ctx=null,raf=0,lastFrame=0,mode='nebula',motion=true,track=null,features=null,indexPromise=null,controller=null,generation=0;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  function cancel(){if(raf)cancelAnimationFrame(raf);raf=0;}
+  function isMoving(){return !!stage&&motion&&!reduced.matches&&mode!=='artwork'&&!document.hidden&&!audio.paused&&!audio.ended;}
+  function draw(){
+    if(!canvas||!ctx)return;
+    const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
+    const ratio=Math.min(devicePixelRatio||1,1.5,1280/rect.width,900/rect.height),w=Math.max(1,Math.round(rect.width*ratio)),h=Math.max(1,Math.round(rect.height*ratio));
+    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+    const seconds=mode==='artwork'||!motion||reduced.matches?0:(Number.isFinite(audio.currentTime)?audio.currentTime:0);
+    const levels=sampleFeatures(features,seconds)||[.43+.15*Math.sin(seconds*.57),.42+.19*Math.sin(seconds*.83+1),.36+.16*Math.cos(seconds*.71+2)];
+    const cx=w/2,cy=h*.45,r=Math.min(w,h)*.39;
+    ctx.fillStyle='#09060f';ctx.fillRect(0,0,w,h);
+    const glow=ctx.createRadialGradient(cx,cy,0,cx,cy,r*1.6);glow.addColorStop(0,'#30154b');glow.addColorStop(.55,'#181025');glow.addColorStop(1,'#09060f');ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
+    if(mode==='artwork')return;
+    ctx.save();ctx.translate(cx,cy);ctx.lineWidth=Math.max(1,ratio);
+    const colors=['#ff55cd','#a66cff','#52f5ec'];
+    if(mode==='nebula'){
+      for(let k=0;k<12;k++){let band=k%3,rr=r*(.55+k*.045)+levels[band]*r*.10;ctx.beginPath();ctx.ellipse(0,0,rr,rr*(.46+k*.04),seconds*.055+k*.32,0,Math.PI*2);ctx.strokeStyle=colors[band];ctx.globalAlpha=.13+levels[band]*.22;ctx.stroke();}
+      for(let i=0;i<56;i++){const a=i*2.39996+seconds*.04,rr=r*(.55+(i%19)/22),x=Math.cos(a)*rr,y=Math.sin(a)*rr*.72;ctx.beginPath();ctx.arc(x,y,(1+i%3*.25)*ratio,0,Math.PI*2);ctx.fillStyle=colors[i%3];ctx.globalAlpha=.18+(i%4)*.07;ctx.fill();}
+    }else{
+      for(let k=0;k<5;k++){ctx.beginPath();ctx.strokeStyle=colors[k%3];ctx.globalAlpha=.32+k*.06;const amplitude=h*(.035+levels[k%3]*.11);for(let x=-w*.52;x<=w*.52;x+=Math.max(2,w/140)){const z=x/w,y=Math.sin(z*13+k*.6+seconds*.55)*amplitude+Math.sin(z*23-seconds*.37)*amplitude*.22+(k-2)*h*.045; if(x===-w*.52)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.stroke();}
+    }
+    ctx.restore();
+  }
+  function tick(now){raf=0;if(!isMoving())return;if(now-lastFrame>=33){lastFrame=now;draw();}raf=requestAnimationFrame(tick);}
+  function syncMotion(){if(!stage)return;const b=stage.querySelector('[data-viz-motion]');if(b){b.disabled=reduced.matches;b.setAttribute('aria-pressed',String(motion&&!reduced.matches));b.textContent=reduced.matches?'Reduced motion':motion?'Motion on':'Motion off';}stage.querySelectorAll('[data-viz-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.vizMode===mode)));if(isMoving()){if(!raf){draw();raf=requestAnimationFrame(tick);}}else{cancel();draw();}}
+  async function load(id,g){
+    if(!id||!trackIdOk(id))return;
+    try{
+      indexPromise??=fetch('./visual-data/index.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('No visual index');return r.json();}).then(x=>x?.schemaVersion===1&&x.tracks&&typeof x.tracks==='object'?x.tracks:{}).catch(()=>({}));
+      const index=await indexPromise,sha=index[id];if(!stage||g!==generation||typeof sha!=='string'||!/^[a-f0-9]{64}$/.test(sha))return;
+      controller=new AbortController();const res=await fetch('./visual-data/'+id+'.json',{signal:controller.signal,cache:'no-cache'});if(!res.ok)return;const data=await res.json();
+      if(!stage||g!==generation)return;features=decodeFeatures(data,id,sha);const label=stage.querySelector('#viz-source');if(label&&features)label.textContent='Music-synchronized · precomputed track analysis';syncMotion();
+    }catch{}
+  }
+  function update(){
+    if(!stage)return;const t=getTrack(),id=t?.id||null;
+    if(track!==id){track=id;features=null;generation++;controller?.abort();controller=null;const art=stage.querySelector('#viz-art');art.hidden=!t?.cover;if(t?.cover)art.src=t.cover;else art.removeAttribute('src');stage.querySelector('#viz-title').textContent=t?.title||'Choose a song';stage.querySelector('#viz-album').textContent=t?.album||'Your music becomes the atmosphere.';stage.querySelector('#viz-source').textContent='Ambient motion · not beat-synchronized';load(id,generation);}
+    syncMotion();
+  }
+  function fullscreenLabel(){const b=stage?.querySelector('[data-viz-fullscreen]');if(b)b.textContent=document.fullscreenElement===stage?'Exit full screen':'Full screen ↗';if(stage)draw();}
+  function mount(el){unmount();if(!el)return;stage=el;canvas=stage.querySelector('canvas');ctx=canvas?.getContext('2d');track=undefined;window.addEventListener('resize',draw);document.addEventListener('fullscreenchange',fullscreenLabel);reduced.addEventListener?.('change',syncMotion);update();}
+  function unmount(){if(!stage)return;generation++;controller?.abort();controller=null;cancel();window.removeEventListener('resize',draw);document.removeEventListener('fullscreenchange',fullscreenLabel);reduced.removeEventListener?.('change',syncMotion);if(document.fullscreenElement===stage)document.exitFullscreen?.().catch(()=>{});stage=null;canvas=null;ctx=null;track=null;features=null;}
+  async function fullscreen(){if(!stage)return false;try{if(document.fullscreenElement===stage)await document.exitFullscreen();else if(stage.requestFullscreen)await stage.requestFullscreen();else return false;return true;}catch{return false;}}
+  return {mount,unmount,update,fullscreen,setMode(value){if(['nebula','spectrum','artwork'].includes(value))mode=value;syncMotion();},toggleMotion(){if(!reduced.matches)motion=!motion;syncMotion();}};
+}

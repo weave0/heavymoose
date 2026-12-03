@@ -9,16 +9,18 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <link rel="stylesheet" href="./room.css?v=nightclub-1">
-  <script type="module" src="./app.js?v=station-6"></script>
+  <link rel="stylesheet" href="./room.css?v=nightclub-2">
+  <script type="module" src="./app.js?v=station-7"></script>
 </head>
 <body>
   <a class="skip" href="#content">Skip to music</a>
   <aside class="sidebar">
-    <a class="brand" href="#discover" aria-label="Listening Room home"><span class="brand-mark">hm<span>↗</span></span><span>HEAVY MOOSE<small>GOOD FLIPPIN VIBES</small></span></a>
+    <a class="brand" href="#discover" aria-label="Listening Room home"><img class="brand-emblem" src="./hm-emblem-96.webp" width="46" height="46" alt=""><span>HEAVY MOOSE<small>GOOD FLIPPIN VIBES</small></span></a>
     <p class="eyebrow side-label">YOUR LISTENING ROOM</p>
     <nav aria-label="Library">
       <a href="#discover" data-view="discover"><span>◉</span> Discover</a>
+      <a href="#visualize" data-view="visualize"><span>◈</span> Visualize</a>
+      <a href="#watch" data-view="watch"><span>▷</span> Watch</a>
       <a href="#artists" data-view="artists"><span>◎</span> Artists</a>
       <a href="#albums" data-view="albums"><span>▤</span> All releases</a>
       <a href="#likes" data-view="likes"><span>♥</span> Liked songs <small id="like-count">0</small></a>
@@ -27,7 +29,7 @@
       <a href="#queue" data-view="queue"><span>≡</span> Your queue</a>
       <a href="#library" data-view="library"><span>▣</span> Your collection</a>
     </nav>
-    <div class="side-note"><span class="live-dot"></span> INDEPENDENT BY NATURE<p>No subscriptions.<br>No interruptions.<br>Just the music.</p><a href="https://heavymoose.com" target="_blank" rel="noopener">Heavy Moose website ↗</a></div>
+    <div class="side-note"><span class="live-dot"></span> INDEPENDENT BY NATURE<p>No subscriptions.<br>Music. Videos.<br>Visual worlds.</p><a href="https://heavymoose.com" target="_blank" rel="noopener">Heavy Moose website ↗</a></div>
   </aside>
   <div class="page">
     <header class="topbar"><span class="eyebrow">GFV / SOUND WITHOUT BORDERS</span><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search artists, records, songs" aria-label="Search artists, albums and songs"></label><button id="install" class="install-cta" type="button" aria-haspopup="dialog">Get the app <span aria-hidden="true">↗</span></button></header>
@@ -45,7 +47,7 @@
     <div class="full-track"><div><strong id="full-title">Find your next frequency</strong><span id="full-artist">Choose a song to start listening</span></div><button id="full-like" class="icon-button heart" aria-label="Like current song" aria-pressed="false" disabled>♡</button></div>
     <div class="full-timeline"><input id="full-seek" type="range" min="0" max="100" value="0" step="0.1" aria-label="Playback position"><div><span id="full-elapsed">0:00</span><span id="full-duration">0:00</span></div></div>
     <div class="full-controls"><button id="full-shuffle" class="icon-button" aria-label="Shuffle" aria-pressed="false">⤨</button><button id="full-previous" class="icon-button" aria-label="Previous track">Ⅰ◀</button><button id="full-play" class="play-main" aria-label="Play">▶</button><button id="full-next" class="icon-button" aria-label="Next track">▶Ⅰ</button><button id="full-repeat" class="icon-button" aria-label="Repeat off" aria-pressed="false">↻</button></div>
-    <div class="full-bottom"><a href="#queue" id="full-queue">Your queue ↗</a><a href="#likes" id="full-likes">Liked songs ↗</a><a href="#library" id="full-library">Your collection ↗</a></div>
+    <div class="full-bottom"><a href="#visualize" id="full-visualize">Visualize ↗</a><a href="#watch" id="full-watch" hidden>Related video ↗</a><a href="#queue" id="full-queue">Your queue ↗</a><a href="#likes" id="full-likes">Liked songs ↗</a><a href="#library" id="full-library">Your collection ↗</a></div>
     <p class="full-player-note">Works with standard Bluetooth media controls where supported. Android Auto browsing needs a native app.</p>
   </dialog>
   <dialog id="save-dialog" aria-label="Save song to playlist">
