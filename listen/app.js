@@ -7,7 +7,7 @@ const audio=$('#audio'), main=$('#content');
 const storageKey='gfv-listening-room-v1';
 let catalog, state, artists, albums, tracks, timer, installPrompt, savingFailed=false, sourceGeneration=0;
 let history=[],plannedNext=null,lastCatalogCheck=0;
-const APP_VERSION='station-5';
+const APP_VERSION='station-6';
 // --- Playback intent -------------------------------------------------------------------------
 // `intent` is what the listener asked for ('playing' | 'paused' | 'stopped'). Only explicit commands
 // (buttons, Media Session actions, choosing music) change it; browser-generated pause events around
@@ -146,10 +146,10 @@ async function playTrack(id, queue=null, record=true, source='list'){
     state.current=id;state.time=0;lastGoodTime=0;audio.src=t.src;sourceGeneration++;plannedNext=null;
   }
   const generation=sourceGeneration;
-  // Locked-screen safe order: metadata, then play() in the same task (inside the 'ended' handler
-  // when advancing), and only afterwards the storage and DOM work.
-  updateMediaMetadata(t);
+  // Request playback immediately on the same, already user-activated element. Metadata and UI
+  // updates must not delay or prevent the request during a background track handoff.
   const starting=audio.play();
+  updateMediaMetadata(t);
   if('mediaSession' in navigator)navigator.mediaSession.playbackState='playing';
   persist();syncPlayer();
   diag('play-request',{id});
@@ -311,6 +311,7 @@ function setMediaPosition(){
 function diagnosticsPanel(){
   const on=diagnostics.enabled;
   return '<section class="collection-panel diagnostics-panel" aria-labelledby="diag-title"><div><span class="eyebrow">TROUBLESHOOTING</span><h2 id="diag-title">Playback diagnostics</h2>'
+    +'<p class="collection-small">Player version: '+APP_VERSION+'</p>'
     +'<p>Off unless you turn it on. While on, this device keeps a short local log of playback events (play, pause, buffering, network and screen changes) so a problem can be described precisely. Nothing is sent anywhere; export the file only if you choose to share it.</p>'
     +'<label class="setting-row"><input type="checkbox" data-diag-toggle '+(on?'checked':'')+'><span><strong>Record playback diagnostics</strong><small>'+diagnostics.size+' events saved on this device (keeps the most recent 400).</small></span></label>'
     +'<div class="quick-buttons"><button class="secondary" data-diag-export '+(diagnostics.size?'':'disabled')+'>↓ Export diagnostics</button><button class="secondary" data-diag-clear '+(diagnostics.size?'':'disabled')+'>Clear diagnostics</button></div>'
@@ -522,10 +523,18 @@ async function boot(){
   };
   audio.ontimeupdate=updateTimeline;audio.onloadedmetadata=updateTimeline;
   // Advance from the media element's own 'ended' event (fires with the screen off), synchronously.
-  audio.onended=()=>skip(1,true);
+  audio.onended=()=>{
+    // Events may be delivered after a newer command/source change. A late ending must never
+    // restart an explicitly paused/stopped session or skip the newly playing recording.
+    if(intent!=='playing'||!audio.ended||recovery){diag('ended-ignored');return;}
+    diag('auto-advance');skip(1,true);
+  };
   audio.onplay=()=>{internalPause=0;syncPlayer();if('mediaSession'in navigator)navigator.mediaSession.playbackState='playing';};
   audio.onplaying=()=>{if(recovery&&recovery.id===state.current){diag('retry-recovered',{attempt:recovery.attempt,at:audio.currentTime});clearTimeout(recovery.timer);recovery=null;}syncPlayer();};
   audio.onpause=()=>{
+    // Read the element's current state, not just the queued event's name. A source change can
+    // queue a pause that arrives after play() has already resumed the same element.
+    if(!audio.paused){internalPause=0;diag('stale-pause-ignored');return;}
     if(internalPause){internalPause=0;return;}             // our own pause or source change
     // The 'pause' that precedes 'ended' is not a user pause: keep intent and the media session
     // 'playing' so Android keeps the session (and the page) alive across the track change.

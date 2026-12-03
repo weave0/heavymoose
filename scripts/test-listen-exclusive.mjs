@@ -75,8 +75,8 @@ test('app exclusive: HTML, service worker and diagnostics use the same new shell
   const html=fs.readFileSync(new URL('../listen/index.html',import.meta.url),'utf8');
   const sw=fs.readFileSync(new URL('../listen/sw.js',import.meta.url),'utf8');
   const appVersion=source.match(/const APP_VERSION='([^']+)'/)[1];
-  assert.equal(appVersion,'station-5');
+  assert.equal(appVersion,'station-6');
   for(const asset of html.matchAll(/\.\/(?:app\.js|room\.css)\?v=[^"']+/g))assert(sw.includes(asset[0]),asset[0]);
   assert(html.includes(`./app.js?v=${appVersion}`));
-  assert(sw.includes("const CACHE='gfv-room-shell-v9'"));
+  assert(sw.includes("const CACHE='gfv-room-shell-v10'"));
 });

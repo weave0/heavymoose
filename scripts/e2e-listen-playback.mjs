@@ -19,7 +19,7 @@ const KEY='gfv-listening-room-v1';const sleep=ms=>new Promise(r=>setTimeout(r,ms
 const catalog=await (await fetch(new URL('catalog.json',base),{cache:'no-store'})).json();
 const byId=new Map(catalog.tracks.map(t=>[t.id,t]));const file=id=>byId.get(id).src.replace(/^\.\//,'');
 const ctl=async q=>{if(!FAULT)throw new Error('fault server required');const r=await fetch(new URL('__ctl?'+q,base));if(!r.ok)throw new Error('ctl '+r.status);return r.json();};
-const browser=await chromium.launch({headless:true,executablePath:chrome,args:['--autoplay-policy=no-user-gesture-required','--mute-audio']});
+const browser=await chromium.launch({headless:true,executablePath:chrome,args:['--mute-audio']});
 const INIT=()=>{
   window.__ms={};window.__ev=[];
   try{const ms=navigator.mediaSession;const orig=ms.setActionHandler.bind(ms);ms.setActionHandler=(a,h)=>{window.__ms[a]=h;return orig(a,h);};}catch{}
@@ -250,6 +250,33 @@ await test('T13','Diagnostics: off by default; enable, record, export (no URLs),
   page.once('dialog',d=>d.accept());await page.click('#content [data-diag-clear]');await sleep(300);
   const left=await page.evaluate(()=>JSON.parse(localStorage.getItem('gfv-listening-room-diag-v1')).events.length);assert(left===0,'clear left '+left);
   return {events:ex.events.length,types:[...types].sort(),bytes:text.length};
+});
+await test('T14','Delayed media events cannot change a playing source or override Pause',{},async reg=>{
+  const {page}=reg(await open({hash:'#album/mooseium'}));
+  await page.click('#content [data-start="mooseium"]');await playingFor(page,0.5);
+  const id=(await st(page)).current;
+  // Deliberately SIMULATED stale events, delivered after the element has resumed.
+  await page.evaluate(()=>{const a=document.querySelector('#audio');a.dispatchEvent(new Event('pause'));a.dispatchEvent(new Event('ended'));});
+  await sleep(500);let a=await au(page);
+  assert(!a.paused&&a.ms==='playing'&&/^Pause/.test(a.label),'stale event changed playback intent');
+  assert((await st(page)).current===id,'stale ended skipped the playing song');
+  await page.click('#play');await page.evaluate(()=>document.querySelector('#audio').dispatchEvent(new Event('ended')));
+  await sleep(500);a=await au(page);
+  assert(a.paused&&/^Play/.test(a.label)&&(await st(page)).current===id,'late ended overrode Pause');
+  return {simulatedDelayedEvents:true,track:id,pausedAfterCommand:a.paused};
+});
+await test('T15','Mooseium: four real media endings in order with normal autoplay policy',{},async reg=>{
+  const {page}=reg(await open({hash:'#album/mooseium'}));
+  await page.click('#content [data-start="mooseium"]');
+  const ids=catalog.albums.find(a=>a.id==='mooseium').tracks,seen=[];
+  for(let i=0;i<4;i++){
+    await playingFor(page,0.4);assert((await st(page)).current===ids[i],'wrong album sequence');seen.push(ids[i]);
+    const before=await evCount(page,'ended'),d=(await au(page)).d;
+    await media(page,'seekto',{seekTime:d-0.8});
+    await until(page,id=>{const s=JSON.parse(localStorage.getItem('gfv-listening-room-v1'));return s.current===id&&!document.querySelector('#audio').paused;},ids[i+1],30000,'album auto-advance');
+    assert((await evCount(page,'ended'))>before,'must advance through a real media ended event');
+  }
+  return {seen,next:(await st(page)).current,realEndings:4,acceleratedBySeeking:true,physicalDevice:false};
 });
 await browser.close();
 const summary={base,fault:FAULT,retries:RETRIES,flaky:results.filter(r=>r.flaky).map(r=>r.id),ranAt:new Date().toISOString(),catalogTracks:catalog.tracks.length,pass:results.filter(r=>r.status==='pass').length,fail:results.filter(r=>r.status==='fail').length,skipped:results.filter(r=>r.status==='skipped').length,results};

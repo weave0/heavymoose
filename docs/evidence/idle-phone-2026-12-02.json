@@ -1,0 +1,800 @@
+{
+  "recordedAt": "2026-12-03T01:51:38.248Z",
+  "sourceCommit": "45b460a9dc4a65f6276a72b84e620e5d2db69b58",
+  "pullRequest": "https://github.com/weave0/heavymoose/pull/20",
+  "artifact": {
+    "format": "heavymoose-listen-artifact",
+    "version": 1,
+    "frozenAt": "2026-12-03T01:41:58.309Z",
+    "releaseId": "45db9c2bce1e4a14b7db7b5d7617e0d7fe81d735ab44db634faa61585a741e72",
+    "tracks": 196,
+    "files": 252,
+    "audio": 196,
+    "bytes": 1597936655,
+    "treeHash": "f4317c71a578a11d5f51094a13b6399cc294bc41c14e7cce2d7171960251cc76",
+    "commit": "45b460a9dc4a65f6276a72b84e620e5d2db69b58",
+    "trackedChangesAtFreeze": false
+  },
+  "preview": {
+    "id": "d65bf167-e0e2-4517-aeab-0c9dcdd139f0",
+    "url": "https://d65bf167.heavymoose-listen.pages.dev/",
+    "alias": "https://idle-phone-preview.heavymoose-listen.pages.dev/"
+  },
+  "production": {
+    "id": "d717a3aa-d206-491b-ab19-fd7c309b0f22",
+    "tracks": 196,
+    "changed": false
+  },
+  "phoneRootCause": "Unconfirmed. Stale-event defects reproduced; device log and locked-phone acceptance required.",
+  "independentHumanReview": "Pending; requested via coordination comments on PR 19. CI is separate execution, not human review.",
+  "physicalDeviceTested": false,
+  "preservation": {
+    "catalogByteIdentical": true,
+    "mediaPinsByteIdentical": true,
+    "stateModulesByteIdentical": true,
+    "storageKeyUnchanged": true,
+    "costsAdded": false
+  },
+  "nodeTests": {
+    "passed": 44,
+    "failed": 0,
+    "eventOrderBaseline": {
+      "passed": 1,
+      "failed": 4
+    },
+    "eventOrderCandidate": {
+      "passed": 5,
+      "failed": 0
+    }
+  },
+  "githubValidation": {
+    "url": "https://github.com/weave0/heavymoose/actions/runs/47013526212",
+    "conclusion": "success",
+    "commit": "45b460a9dc4a65f6276a72b84e620e5d2db69b58",
+    "releaseGuards": {
+      "windowsPowerShell": 18,
+      "powerShell7": 18
+    }
+  },
+  "liveBaseline": {
+    "base": "https://listen.heavymoose.com/",
+    "fault": false,
+    "retries": 0,
+    "flaky": [],
+    "ranAt": "2026-12-03T01:41:14.186Z",
+    "catalogTracks": 196,
+    "pass": 0,
+    "fail": 1,
+    "skipped": 0,
+    "results": [
+      {
+        "id": "T14",
+        "name": "Delayed media events cannot change a playing source or override Pause",
+        "status": "fail",
+        "error": "stale ended skipped the playing song",
+        "attempts": [
+          {
+            "ok": false,
+            "ms": 2401,
+            "error": "stale ended skipped the playing song"
+          }
+        ]
+      }
+    ]
+  },
+  "frozenLocalBrowser": {
+    "base": "http://127.0.0.1:3022/",
+    "fault": false,
+    "retries": 0,
+    "flaky": [],
+    "ranAt": "2026-12-03T01:45:36.993Z",
+    "catalogTracks": 196,
+    "pass": 6,
+    "fail": 0,
+    "skipped": 0,
+    "results": [
+      {
+        "id": "T7",
+        "name": "Natural endings: shuffle (no repeat), repeat-one, end-of-album stop, continuous advance",
+        "status": "pass",
+        "ms": 10981,
+        "proof": {
+          "shuffle": {
+            "from": "nutha-08",
+            "to": "nutha-15"
+          },
+          "repeatOne": "nutha-15",
+          "endOfAlbumStops": "fwomp-11",
+          "continuous": {
+            "from": "fwomp-11",
+            "to": "heavy-moose-mooseium-1",
+            "toAlbum": "mooseium"
+          }
+        }
+      },
+      {
+        "id": "T9",
+        "name": "Catalog refresh during playback keeps the recording, position and collections",
+        "status": "pass",
+        "ms": 5736,
+        "proof": {
+          "releaseBefore": "195-1v1pb03",
+          "releaseAfter": "196-22ht06",
+          "current": "fwomp-02",
+          "positionBefore": 3,
+          "positionAfter": 5.2,
+          "likes": 1,
+          "playlists": 1
+        }
+      },
+      {
+        "id": "T10",
+        "name": "Likes, playlists and export/import still work (UI)",
+        "status": "pass",
+        "ms": 1153,
+        "proof": {
+          "likes": 2,
+          "playlists": 1,
+          "backupBytes": 951
+        }
+      },
+      {
+        "id": "T12",
+        "name": "Missing audio returns a non-cacheable 404, not the app shell (direct and through the service worker)",
+        "status": "pass",
+        "ms": 434,
+        "proof": {
+          "direct": {
+            "status": 404,
+            "cacheControl": "no-store"
+          },
+          "page": {
+            "status": 404,
+            "cc": "no-store",
+            "shell": false,
+            "viaSW": true
+          }
+        }
+      },
+      {
+        "id": "T14",
+        "name": "Delayed media events cannot change a playing source or override Pause",
+        "status": "pass",
+        "ms": 2127,
+        "proof": {
+          "simulatedDelayedEvents": true,
+          "track": "heavy-moose-mooseium-1",
+          "pausedAfterCommand": true
+        }
+      },
+      {
+        "id": "T15",
+        "name": "Mooseium: four real media endings in order with normal autoplay policy",
+        "status": "pass",
+        "ms": 6307,
+        "proof": {
+          "seen": [
+            "heavy-moose-mooseium-1",
+            "heavy-moose-mooseium-2",
+            "heavy-moose-mooseium-3",
+            "heavy-moose-mooseium-4"
+          ],
+          "next": "heavy-moose-mooseium-5",
+          "realEndings": 4,
+          "acceleratedBySeeking": true,
+          "physicalDevice": false
+        }
+      }
+    ]
+  },
+  "faultBrowser": {
+    "base": "http://127.0.0.1:3021/",
+    "fault": true,
+    "retries": 0,
+    "flaky": [],
+    "ranAt": "2026-12-03T01:45:13.329Z",
+    "catalogTracks": 196,
+    "pass": 10,
+    "fail": 0,
+    "skipped": 0,
+    "results": [
+      {
+        "id": "T1",
+        "name": "Pause (lock-screen Media Session pause) during a pending retry stays paused",
+        "status": "pass",
+        "ms": 51003,
+        "proof": {
+          "afterPauseMs": 14000,
+          "playingEventsAfterPause": 0,
+          "paused": true,
+          "mediaSession": "paused"
+        },
+        "simulation": true
+      },
+      {
+        "id": "T1b",
+        "name": "The on-screen button offers Pause while reconnecting, and pressing it cancels the retry",
+        "status": "pass",
+        "ms": 50751,
+        "proof": {
+          "labelDuringRecovery": "Pause (reconnecting)",
+          "labelAfter": "Play",
+          "playingEventsAfterPause": 0
+        },
+        "simulation": true
+      },
+      {
+        "id": "T2",
+        "name": "Stop (Media Session stop) during recovery stays stopped",
+        "status": "pass",
+        "ms": 51521,
+        "proof": {
+          "playingEventsAfterStop": 0,
+          "paused": true,
+          "mediaSession": "paused"
+        },
+        "simulation": true
+      },
+      {
+        "id": "T3",
+        "name": "A same-track seek made during recovery is not undone by the older retry",
+        "status": "pass",
+        "ms": 40075,
+        "proof": {
+          "duration": 162.4,
+          "seekTarget": 97.4,
+          "resumedAt": 99
+        },
+        "simulation": true
+      },
+      {
+        "id": "T4",
+        "name": "A retry for the previous recording cannot affect the newly selected one",
+        "status": "pass",
+        "ms": 50168,
+        "proof": {
+          "old": "fwomp-01",
+          "new": "fwomp-02",
+          "newPosition": 12,
+          "oldReloadsAfter": 0
+        },
+        "simulation": true
+      },
+      {
+        "id": "T5",
+        "name": "Recovery at a nonzero position keeps the same recording and position (no silent skip)",
+        "status": "pass",
+        "ms": 42021,
+        "proof": {
+          "lostAt": 67.9,
+          "resumedAt": 69,
+          "sameRecording": true
+        },
+        "simulation": true
+      },
+      {
+        "id": "T6",
+        "name": "Rapid Next/Previous: the last command wins, stale play() completions do not",
+        "status": "pass",
+        "ms": 12081,
+        "proof": {
+          "sequence": [
+            "fwomp-02",
+            "fwomp-03",
+            "fwomp-04",
+            "fwomp-05",
+            "fwomp-04"
+          ],
+          "final": "fwomp-04"
+        },
+        "simulation": true
+      },
+      {
+        "id": "T8",
+        "name": "Shuffle Everything covers the full catalog with no repeat before the cycle ends",
+        "status": "pass",
+        "ms": 4717,
+        "proof": {
+          "cycle": 196,
+          "unique": 196,
+          "albums": 15,
+          "newestIncluded": [
+            "fwomp",
+            "nutha",
+            "pas-de-l-art"
+          ]
+        }
+      },
+      {
+        "id": "T11",
+        "name": "A service-worker/app update does not reload or interrupt playback",
+        "status": "pass",
+        "ms": 7437,
+        "proof": {
+          "controllerChanged": true,
+          "reloaded": false,
+          "positionBefore": 2.1,
+          "positionAfter": 5.3
+        },
+        "simulation": true
+      },
+      {
+        "id": "T13",
+        "name": "Diagnostics: off by default; enable, record, export (no URLs), persist, clear via the Library page",
+        "status": "pass",
+        "ms": 38647,
+        "proof": {
+          "events": 31,
+          "types": [
+            "cmd",
+            "diagnostics-on",
+            "media-emptied",
+            "media-error",
+            "media-loadedmetadata",
+            "media-playing",
+            "media-stalled",
+            "media-suspend",
+            "media-waiting",
+            "pageshow",
+            "play-request",
+            "retry-attempt",
+            "retry-recovered",
+            "retry-scheduled"
+          ],
+          "bytes": 10492
+        },
+        "simulation": true
+      }
+    ]
+  },
+  "previewBrowser": {
+    "base": "https://d65bf167.heavymoose-listen.pages.dev/",
+    "fault": false,
+    "retries": 0,
+    "flaky": [],
+    "ranAt": "2026-12-03T01:43:01.047Z",
+    "catalogTracks": 196,
+    "pass": 4,
+    "fail": 0,
+    "skipped": 0,
+    "results": [
+      {
+        "id": "T9",
+        "name": "Catalog refresh during playback keeps the recording, position and collections",
+        "status": "pass",
+        "ms": 7127,
+        "proof": {
+          "releaseBefore": "195-1v1pb03",
+          "releaseAfter": "196-22ht06",
+          "current": "fwomp-02",
+          "positionBefore": 3.1,
+          "positionAfter": 5.5,
+          "likes": 1,
+          "playlists": 1
+        }
+      },
+      {
+        "id": "T10",
+        "name": "Likes, playlists and export/import still work (UI)",
+        "status": "pass",
+        "ms": 2279,
+        "proof": {
+          "likes": 2,
+          "playlists": 1,
+          "backupBytes": 951
+        }
+      },
+      {
+        "id": "T12",
+        "name": "Missing audio returns a non-cacheable 404, not the app shell (direct and through the service worker)",
+        "status": "pass",
+        "ms": 1698,
+        "proof": {
+          "direct": {
+            "status": 404,
+            "cacheControl": "no-store"
+          },
+          "page": {
+            "status": 404,
+            "cc": "no-store",
+            "shell": false,
+            "viaSW": true
+          }
+        }
+      },
+      {
+        "id": "T14",
+        "name": "Delayed media events cannot change a playing source or override Pause",
+        "status": "pass",
+        "ms": 2815,
+        "proof": {
+          "simulatedDelayedEvents": true,
+          "track": "heavy-moose-mooseium-1",
+          "pausedAfterCommand": true
+        }
+      }
+    ]
+  },
+  "previewUi": {
+    "base": "https://d65bf167.heavymoose-listen.pages.dev/",
+    "at": "2026-12-03T01:49:35.844Z",
+    "passed": 11,
+    "failed": 1,
+    "limitations": 3,
+    "hostRange": 200,
+    "total": 15,
+    "results": [
+      {
+        "gate": "app shell loads over https: with catalog",
+        "ok": true,
+        "ms": 1412,
+        "detail": {
+          "tracks": 196,
+          "albums": 39
+        }
+      },
+      {
+        "gate": "every catalog MP3 decodes in the browser (loadedmetadata, finite duration)",
+        "ok": true,
+        "ms": 22333,
+        "detail": {
+          "decoded": 196,
+          "totalMinutes": 711
+        }
+      },
+      {
+        "gate": "shuffle everything starts real playback",
+        "ok": true,
+        "ms": 2366,
+        "detail": {
+          "current": "double-t-moose-04",
+          "t": 1.8,
+          "duration": 223.4
+        }
+      },
+      {
+        "gate": "seeking jumps via HTTP byte ranges and keeps playing",
+        "ok": null,
+        "limitation": "host answers Range with 200; not provable here",
+        "ms": 30020,
+        "error": "page.waitForFunction: Timeout 30000ms exceeded."
+      },
+      {
+        "gate": "continuous listening advances automatically at track end",
+        "ok": null,
+        "limitation": "host answers Range with 200; not provable here",
+        "ms": 30014,
+        "error": "page.waitForFunction: Timeout 30000ms exceeded."
+      },
+      {
+        "gate": "screen off: continuous play advances from the ended event while the page is hidden",
+        "ok": null,
+        "limitation": "host answers Range with 200; not provable here",
+        "ms": 30570,
+        "error": "page.waitForFunction: Timeout 30000ms exceeded."
+      },
+      {
+        "gate": "next and previous transport",
+        "ok": true,
+        "ms": 814,
+        "detail": {
+          "next": "double-t-moose-05",
+          "previous": "double-t-moose-04"
+        }
+      },
+      {
+        "gate": "favorites persist across reload",
+        "ok": true,
+        "ms": 15878,
+        "detail": {
+          "liked": "double-t-moose-04"
+        }
+      },
+      {
+        "gate": "playlists: create, add a song, play it",
+        "ok": true,
+        "ms": 144,
+        "detail": {
+          "playlist": "Release QA mix",
+          "songs": 1
+        }
+      },
+      {
+        "gate": "collection backup: export, then import on a fresh device profile restores likes and playlists",
+        "ok": true,
+        "ms": 17897,
+        "detail": {
+          "likes": 1,
+          "playlists": 1,
+          "backupBytes": 6032,
+          "confirm": "Import this collection? 1 new likes, 1 new playlists. Existing saved songs and playlists will be kept."
+        }
+      },
+      {
+        "gate": "PWA installability (manifest, icons, service worker, Chrome installability check)",
+        "ok": true,
+        "ms": 31809,
+        "detail": {
+          "name": "Heavy Moose — The Listening Room",
+          "installabilityErrors": 0,
+          "swControlled": true,
+          "cachedShellFiles": 12
+        }
+      },
+      {
+        "gate": "mobile layout (412x915 touch) has no sideways scrolling and visible controls",
+        "ok": true,
+        "ms": 8445,
+        "detail": {
+          "routes": 8,
+          "playControl": "51px"
+        }
+      },
+      {
+        "gate": "installed client with an old cached catalog and a saved pre-release queue picks up the full library",
+        "ok": false,
+        "ms": 18363,
+        "error": "current shell cache missing: gfv-room-shell-v10,gfv-room-shell-v6"
+      },
+      {
+        "gate": "long-running app adopts a new catalog release when it returns to the foreground",
+        "ok": true,
+        "ms": 16642,
+        "detail": {
+          "from": 146,
+          "to": 196,
+          "queue": 196,
+          "notice": "New music is here: 50 more songs. Shuffle All now includes them."
+        }
+      },
+      {
+        "gate": "no uncaught page errors",
+        "ok": true,
+        "ms": 0,
+        "detail": null
+      }
+    ]
+  },
+  "previewCorrectedCacheRecheck": {
+    "base": "https://d65bf167.heavymoose-listen.pages.dev/",
+    "at": "2026-12-03T01:50:55.744Z",
+    "passed": 4,
+    "failed": 0,
+    "limitations": 0,
+    "hostRange": null,
+    "total": 4,
+    "results": [
+      {
+        "gate": "app shell loads over https: with catalog",
+        "ok": true,
+        "ms": 1459,
+        "detail": {
+          "tracks": 196,
+          "albums": 39
+        }
+      },
+      {
+        "gate": "installed client with an old cached catalog and a saved pre-release queue picks up the full library",
+        "ok": true,
+        "ms": 18410,
+        "detail": {
+          "shown": 196,
+          "queue": 196,
+          "release": "196-22ht06",
+          "cachedCatalogTracks": 196
+        }
+      },
+      {
+        "gate": "long-running app adopts a new catalog release when it returns to the foreground",
+        "ok": true,
+        "ms": 16819,
+        "detail": {
+          "from": 146,
+          "to": 196,
+          "queue": 196,
+          "notice": "New music is here: 50 more songs. Shuffle All now includes them."
+        }
+      },
+      {
+        "gate": "no uncaught page errors",
+        "ok": true,
+        "ms": 0,
+        "detail": null
+      }
+    ]
+  },
+  "previewUiNote": "The broad preview run used the original stale v9 cache assertion and reported one test failure plus three range limitations. The corrected v10 cache assertion was rechecked on preview; all 15 corrected local frozen-build gates passed. No application payload change was needed.",
+  "frozenLocalUi": {
+    "base": "http://127.0.0.1:3022/",
+    "at": "2026-12-03T01:49:50.869Z",
+    "passed": 15,
+    "failed": 0,
+    "limitations": 0,
+    "hostRange": null,
+    "total": 15,
+    "results": [
+      {
+        "gate": "app shell loads over http: with catalog",
+        "ok": true,
+        "ms": 1070,
+        "detail": {
+          "tracks": 196,
+          "albums": 39
+        }
+      },
+      {
+        "gate": "every catalog MP3 decodes in the browser (loadedmetadata, finite duration)",
+        "ok": true,
+        "ms": 1137,
+        "detail": {
+          "decoded": 196,
+          "totalMinutes": 711
+        }
+      },
+      {
+        "gate": "shuffle everything starts real playback",
+        "ok": true,
+        "ms": 1838,
+        "detail": {
+          "current": "pas-de-l-art-13",
+          "t": 1.6,
+          "duration": 221.8
+        }
+      },
+      {
+        "gate": "seeking jumps via HTTP byte ranges and keeps playing",
+        "ok": true,
+        "ms": 2278,
+        "detail": {
+          "position": 135.3,
+          "of": 221.8,
+          "partialResponses": 197,
+          "newRequests": 0
+        }
+      },
+      {
+        "gate": "continuous listening advances automatically at track end",
+        "ok": true,
+        "ms": 3893,
+        "detail": {
+          "from": "pas-de-l-art-13",
+          "to": "dj-shariff-merica-dj-shariff-merica"
+        }
+      },
+      {
+        "gate": "simulated hidden-page flag: continuous play advances from the ended event",
+        "ok": true,
+        "ms": 4459,
+        "detail": {
+          "method": "visibilityState override",
+          "from": "dj-shariff-merica-dj-shariff-merica",
+          "to": "heavy-moose-mooseium-11",
+          "mediaSession": "playing"
+        }
+      },
+      {
+        "gate": "next and previous transport",
+        "ok": true,
+        "ms": 823,
+        "detail": {
+          "next": "pas-de-l-art-20",
+          "previous": "heavy-moose-mooseium-11"
+        }
+      },
+      {
+        "gate": "favorites persist across reload",
+        "ok": true,
+        "ms": 638,
+        "detail": {
+          "liked": "heavy-moose-mooseium-11"
+        }
+      },
+      {
+        "gate": "playlists: create, add a song, play it",
+        "ok": true,
+        "ms": 179,
+        "detail": {
+          "playlist": "Release QA mix",
+          "songs": 1
+        }
+      },
+      {
+        "gate": "collection backup: export, then import on a fresh device profile restores likes and playlists",
+        "ok": true,
+        "ms": 2118,
+        "detail": {
+          "likes": 1,
+          "playlists": 1,
+          "backupBytes": 6118,
+          "confirm": "Import this collection? 1 new likes, 1 new playlists. Existing saved songs and playlists will be kept."
+        }
+      },
+      {
+        "gate": "PWA installability (manifest, icons, service worker, Chrome installability check)",
+        "ok": true,
+        "ms": 1193,
+        "detail": {
+          "name": "Heavy Moose — The Listening Room",
+          "installabilityErrors": 0,
+          "swControlled": true,
+          "cachedShellFiles": 12
+        }
+      },
+      {
+        "gate": "mobile layout (412x915 touch) has no sideways scrolling and visible controls",
+        "ok": true,
+        "ms": 6673,
+        "detail": {
+          "routes": 8,
+          "playControl": "51px"
+        }
+      },
+      {
+        "gate": "installed client with an old cached catalog and a saved pre-release queue picks up the full library",
+        "ok": true,
+        "ms": 2504,
+        "detail": {
+          "shown": 196,
+          "queue": 196,
+          "release": "196-22ht06",
+          "cachedCatalogTracks": 196
+        }
+      },
+      {
+        "gate": "long-running app adopts a new catalog release when it returns to the foreground",
+        "ok": true,
+        "ms": 1360,
+        "detail": {
+          "from": 146,
+          "to": 196,
+          "queue": 196,
+          "notice": "New music is here: 50 more songs. Shuffle All now includes them."
+        }
+      },
+      {
+        "gate": "no uncaught page errors",
+        "ok": true,
+        "ms": 0,
+        "detail": null
+      }
+    ]
+  },
+  "previewFileVerification": {
+    "releaseId": "45db9c2bce1e4a14b7db7b5d7617e0d7fe81d735ab44db634faa61585a741e72",
+    "base": "https://d65bf167.heavymoose-listen.pages.dev/",
+    "checkedAt": "2026-12-03T01:43:43.267Z",
+    "files": 251,
+    "filesOk": 251,
+    "audio": 196,
+    "audioOk": 196,
+    "rangeProbes": 588,
+    "rangeProbes206": 0,
+    "waiver": {
+      "type": "pages.dev range 200 (full SHA-verified body) accepted for preview only",
+      "approvedBy": "owner decision t10s2, 2026-11-30",
+      "filesWaived": 196
+    },
+    "missingAudio": {
+      "status": 404,
+      "contentType": "text/html; charset=utf-8",
+      "cacheControl": "no-store",
+      "cfCacheStatus": null
+    },
+    "liveTracks": 196,
+    "problems": [],
+    "rangeVerified": false
+  },
+  "localRanges": {
+    "releaseId": "45db9c2bce1e4a14b7db7b5d7617e0d7fe81d735ab44db634faa61585a741e72",
+    "tracks": 196,
+    "probes": 588,
+    "passed": true,
+    "host": "local frozen artifact; not pages.dev or physical phone"
+  },
+  "limitations": [
+    "Event-order and OS media commands are simulated; desktop headless Chrome does not emulate a locked phone.",
+    "Four real media endings accelerated by seeking; not five full physical-phone tracks.",
+    "Preview host returned 200 full bodies to all 588 range requests; 206 seeking was proven only on the local frozen copy.",
+    "Preview uses separate origin storage and does not update the installed production PWA."
+  ]
+}
