@@ -1,4 +1,5 @@
 import test from 'node:test';
+import './test-listen-exclusive.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -109,7 +110,7 @@ test('mobile controls, explicit all-library actions and restricted audio safegua
   const sw=fs.readFileSync(path.join(root,'listen/sw.js'),'utf8');
   for(const value of ['id="full-player"','id="full-seek"','id="full-like"','id="save-dialog"','#playlists','#recent'])assert(html.includes(value),value);
   for(const value of ['data-shuffle-all','data-playlist-start','data-save-queue','setPositionState','seekbackward','seekforward','state.continuous'])assert(app.includes(value),value);
-  assert(css.includes('min-width:44px'));assert(sw.includes('gfv-room-shell-v8'));
+  assert(css.includes('min-width:44px'));assert(sw.includes('gfv-room-shell-v9'));
   assert(!/const SHELL=[^\n]*\.(mp3|wav|m4a)/.test(sw));
   assert(catalog.tracks.filter(t=>t.albumId==='80s-maybe-included').every(t=>t.downloadAllowed===false));
 });
@@ -261,7 +262,7 @@ test('PWA install has real 192/512 icons, visible entry point and noncached list
   assert(app.includes('mergeLibraryBackup'));
   assert(app.includes('data-export-library'));
   const sw=fs.readFileSync(path.join(root,'listen/sw.js'),'utf8');
-  assert(sw.includes('gfv-room-shell-v8'));
+  assert(sw.includes('gfv-room-shell-v9'));
   assert(sw.includes('library-backup.mjs'));
   assert(!/const SHELL=[^\n]*\.(mp3|wav|m4a)/.test(sw));
 });
@@ -384,7 +385,7 @@ test('missing audio answers a non-cacheable 404 page, never the SPA shell; batch
   for(const tr of catalog.tracks.filter(x=>['fwomp','nutha','pas-de-l-art'].includes(x.albumId)))assert.match(tr.src,/^\.\/assets\/audio\/listen\/heavy-moose\/b3r2\//);
 });
 
-test('Shuffle All over the full 178-song library reaches every song, Batch 3 included, before repeating',()=>{
+test('Shuffle All over the full catalog reaches every song, Batch 3 included, before repeating',()=>{
   const library=libraryIds(catalog);
   assert.equal(library.length,catalog.tracks.length);assert.equal(new Set(library).size,library.length);
   for(const album of ['fwomp','nutha','pas-de-l-art'])assert(library.some(id=>catalog.tracks.find(t=>t.id===id).albumId===album),album+' missing from the library');
@@ -402,13 +403,15 @@ test('a queue saved under an older catalog release is rebuilt with the new songs
   const release=catalogRelease(catalog.tracks);assert.match(release,/^\d+-[0-9a-z]+$/);
   assert.notEqual(release,catalogRelease(catalog.tracks.slice(0,128)));
   assert.equal(release,catalogRelease([...catalog.tracks].reverse()));
-  const old=catalog.tracks.filter(t=>!['fwomp','nutha','pas-de-l-art'].includes(t.albumId)).map(t=>t.id);
+  // Freeze the historical 128-song fixture positively: newer albums must not become part of it.
+  const historicalAlbums=new Set(['knock-knock-merica','flipside-rituals','dj-shariff-merica','80s-maybe-included','argh','dark-cloud-circuit','december-in-july','double-t-moose','nebulous-breakfast','word','yippee-ki-yay']);
+  const old=catalog.tracks.filter(t=>historicalAlbums.has(t.albumId)).map(t=>t.id);
   assert.equal(old.length,128);
   // Legacy state (before release/queueSource existed): Shuffle All queue of the 128 earlier songs.
   const legacy=restore(JSON.stringify({queue:old,current:old[5],shuffle:true,repeat:'all',shuffleSeen:old.slice(0,10),likes:[old[1]],playlists:[{id:'p1',name:'Mine',ids:[old[2]]}]}),catalog.tracks);
   assert.equal(legacy.release,null);assert.equal(legacy.queueSource,null);
   const r=reconcileRelease(legacy,catalog);
-  assert(r.changed&&r.rebuilt);assert.equal(r.state.queue.length,178);assert.equal(r.state.queueSource,'all');assert.equal(r.state.release,release);
+  assert(r.changed&&r.rebuilt);assert.equal(r.state.queue.length,libraryIds(catalog).length);assert.deepEqual(new Set(r.state.queue),new Set(libraryIds(catalog)));assert.equal(r.state.queueSource,'all');assert.equal(r.state.release,release);
   assert(r.state.queue.includes('nutha-07')&&r.state.queue.includes('pas-de-l-art-02'));
   assert.equal(r.state.current,old[5]);assert.deepEqual(r.state.shuffleSeen,old.slice(0,10));
   assert.deepEqual(r.state.likes,[old[1]]);assert.deepEqual(r.state.playlists[0].ids,[old[2]]);

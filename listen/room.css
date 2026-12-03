@@ -126,3 +126,17 @@
   .full-bottom{flex-wrap:wrap;gap:8px 15px}
 }
 .title-review{color:#b8c6b5;font-size:10px;font-weight:500;white-space:normal;letter-spacing:.01em}
+
+/* Optional catalog-designated app exclusive; existing featured releases remain below. */
+.exclusive-feature{display:grid;grid-template-columns:180px minmax(0,1fr);align-items:center;gap:27px;padding:24px;margin:0 0 25px;border:1px solid #645278;border-radius:10px;background:linear-gradient(120deg,#292236,#191e1b 75%)}
+.exclusive-art{display:block;border-radius:7px;min-width:0}
+.exclusive-art img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:7px}
+.exclusive-copy{min-width:0}.exclusive-copy .eyebrow{color:#d5b9ef;line-height:1.7}
+.exclusive-copy h2{font:800 clamp(29px,4vw,43px)/1.12 'Manrope',sans-serif;letter-spacing:-1px;margin:9px 0;overflow-wrap:anywhere}
+.exclusive-copy p{font-size:13px;line-height:1.7;color:#c5ccc4;margin:0}
+.exclusive-copy .quick-buttons{margin:17px 0 0;gap:10px 19px}
+.exclusive-link{display:inline-flex;align-items:center;min-height:44px;font-size:12px;color:var(--lime)}
+.badge.app-exclusive{color:#e5cafb;border-color:#79608d;background:#2d2337;margin-right:6px}
+.detail .app-exclusive{display:table;margin:10px 0 0}
+@media(max-width:700px){.exclusive-feature{grid-template-columns:100px minmax(0,1fr);gap:16px;padding:18px;margin-bottom:24px;align-items:start}.exclusive-copy h2{font-size:29px}.exclusive-copy .eyebrow{font-size:9px;letter-spacing:1.3px}.exclusive-copy p{font-size:12px}.exclusive-copy .quick-buttons{gap:5px 12px;margin-top:12px}}
+@media(max-width:380px){.exclusive-feature{grid-template-columns:76px minmax(0,1fr);gap:12px;padding:15px}.exclusive-copy h2{font-size:25px}}

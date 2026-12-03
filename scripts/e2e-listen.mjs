@@ -217,8 +217,8 @@ await gate('installed client with an old cached catalog and a saved pre-release 
   assert(s.queue.length===catalog.tracks.length,'saved queue not rebuilt: '+s.queue.length);assert(s.queueSource==='all'&&s.release,'release/queueSource not recorded');
   assert(BATCH3.every(al=>s.queue.some(id=>catalog.tracks.find(t=>t.id===id)?.albumId===al)),'new albums missing from the rebuilt queue');
   assert(s.likes.length===1&&s.current===old.tracks[3].id,'likes or current song lost');
-  const sw=await p.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();const names=await caches.keys();const cur=names.find(n=>n==='gfv-room-shell-v8');const hit=cur&&await (await caches.open(cur)).match(new URL('./catalog.json',location.href).href);return {script:reg?.active?.scriptURL,names,cachedTracks:hit?(await hit.json()).tracks.length:null};});
-  assert(sw.names.includes('gfv-room-shell-v8'),'current shell cache missing: '+sw.names);assert(sw.cachedTracks===catalog.tracks.length,'shell cache still holds a stale catalog: '+sw.cachedTracks);
+  const sw=await p.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();const names=await caches.keys();const cur=names.find(n=>n==='gfv-room-shell-v9');const hit=cur&&await (await caches.open(cur)).match(new URL('./catalog.json',location.href).href);return {script:reg?.active?.scriptURL,names,cachedTracks:hit?(await hit.json()).tracks.length:null};});
+  assert(sw.names.includes('gfv-room-shell-v9'),'current shell cache missing: '+sw.names);assert(sw.cachedTracks===catalog.tracks.length,'shell cache still holds a stale catalog: '+sw.cachedTracks);
   return {shown:catalog.tracks.length,queue:s.queue.length,release:s.release,cachedCatalogTracks:sw.cachedTracks};
  }finally{await b.close();}
 });

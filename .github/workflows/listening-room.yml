@@ -24,6 +24,7 @@ jobs:
       - name: Test player, PWA, approved importer, and metadata
         run: |
           node --test scripts/test-listen.mjs
+          node --test scripts/test-listen-artifact.mjs
           node --check listen/app.js
           node --check listen/sw.js
           node --check scripts/prepare-approved-albums.cjs

@@ -18,6 +18,38 @@
   ],
   "albums": [
     {
+      "id": "mooseium",
+      "artistId": "heavy-moose",
+      "title": "Mooseium",
+      "year": "2026",
+      "releaseDate": "2026-12-02",
+      "genre": "Independent",
+      "cover": "./assets/images/listen/mooseium.png",
+      "expectedTracks": 18,
+      "tracks": [
+        "heavy-moose-mooseium-1",
+        "heavy-moose-mooseium-2",
+        "heavy-moose-mooseium-3",
+        "heavy-moose-mooseium-4",
+        "heavy-moose-mooseium-5",
+        "heavy-moose-mooseium-6",
+        "heavy-moose-mooseium-7",
+        "heavy-moose-mooseium-8",
+        "heavy-moose-mooseium-9",
+        "heavy-moose-mooseium-10",
+        "heavy-moose-mooseium-11",
+        "heavy-moose-mooseium-12",
+        "heavy-moose-mooseium-13",
+        "heavy-moose-mooseium-14",
+        "heavy-moose-mooseium-15",
+        "heavy-moose-mooseium-16",
+        "heavy-moose-mooseium-17",
+        "heavy-moose-mooseium-18"
+      ],
+      "appExclusive": true,
+      "exclusiveReleaseNumber": 1
+    },
+    {
       "id": "80s-maybe-included",
       "artistId": "heavy-moose",
       "title": "80s Maybe Included",
@@ -2205,6 +2237,168 @@
       "src": "./assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/24.mp3",
       "downloadAllowed": false,
       "metadataStatus": "published"
+    },
+    {
+      "id": "heavy-moose-mooseium-1",
+      "albumId": "mooseium",
+      "artistId": "heavy-moose",
+      "title": "Poofs For Blazin",
+      "src": "./assets/audio/listen/heavy-moose/mooseium/01.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "artist-approved"
+    },
+    {
+      "id": "heavy-moose-mooseium-2",
+      "albumId": "mooseium",
+      "artistId": "heavy-moose",
+      "title": "Hrm Trot",
+      "src": "./assets/audio/listen/heavy-moose/mooseium/02.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "artist-approved"
+    },
+    {
+      "id": "heavy-moose-mooseium-3",
+      "albumId": "mooseium",
+      "artistId": "heavy-moose",
+      "title": "Home",
+      "src": "./assets/audio/listen/heavy-moose/mooseium/03.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "artist-approved"
+    },
+    {
+      "id": "heavy-moose-mooseium-4",
+      "albumId": "mooseium",
+      "artistId": "heavy-moose",
+      "title": "Cloud Fluffs",
+      "src": "./assets/audio/listen/heavy-moose/mooseium/04.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "artist-approved"
+    },
+    {
+      "id": "heavy-moose-mooseium-5",
+      "albumId": "mooseium",
+      "artistId": "heavy-moose",
+      "title": "Just Be Chill",
+      "src": "./assets/audio/listen/heavy-moose/mooseium/05.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "artist-approved"
+    },
+    {
+      "id": "heavy-moose-mooseium-6",
+      "albumId": "mooseium",
+      "artistId": "heavy-moose",
+      "title": "Peace",
+      "src": "./assets/audio/listen/heavy-moose/mooseium/06.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "artist-approved"
+    },
+    {
+      "id": "heavy-moose-mooseium-7",
+      "albumId": "mooseium",
+      "artistId": "heavy-moose",
+      "title": "Indeed It Does",
+      "src": "./assets/audio/listen/heavy-moose/mooseium/07.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "artist-approved"
+    },
+    {
+      "id": "heavy-moose-mooseium-8",
+      "albumId": "mooseium",
+      "artistId": "heavy-moose",
+      "title": "Catitude",
+      "src": "./assets/audio/listen/heavy-moose/mooseium/08.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "artist-approved"
+    },
+    {
+      "id": "heavy-moose-mooseium-9",
+      "albumId": "mooseium",
+      "artistId": "heavy-moose",
+      "title": "Mooseium",
+      "src": "./assets/audio/listen/heavy-moose/mooseium/09.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "artist-approved"
+    },
+    {
+      "id": "heavy-moose-mooseium-10",
+      "albumId": "mooseium",
+      "artistId": "heavy-moose",
+      "title": "Imagine",
+      "src": "./assets/audio/listen/heavy-moose/mooseium/10.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "artist-approved"
+    },
+    {
+      "id": "heavy-moose-mooseium-11",
+      "albumId": "mooseium",
+      "artistId": "heavy-moose",
+      "title": "Hrm Trot Dos",
+      "src": "./assets/audio/listen/heavy-moose/mooseium/11.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "artist-approved"
+    },
+    {
+      "id": "heavy-moose-mooseium-12",
+      "albumId": "mooseium",
+      "artistId": "heavy-moose",
+      "title": "Homenuts",
+      "src": "./assets/audio/listen/heavy-moose/mooseium/12.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "artist-approved"
+    },
+    {
+      "id": "heavy-moose-mooseium-13",
+      "albumId": "mooseium",
+      "artistId": "heavy-moose",
+      "title": "Cloudy Fluff",
+      "src": "./assets/audio/listen/heavy-moose/mooseium/13.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "artist-approved"
+    },
+    {
+      "id": "heavy-moose-mooseium-14",
+      "albumId": "mooseium",
+      "artistId": "heavy-moose",
+      "title": "JBC",
+      "src": "./assets/audio/listen/heavy-moose/mooseium/14.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "artist-approved"
+    },
+    {
+      "id": "heavy-moose-mooseium-15",
+      "albumId": "mooseium",
+      "artistId": "heavy-moose",
+      "title": "Peace Nownuts",
+      "src": "./assets/audio/listen/heavy-moose/mooseium/15.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "artist-approved"
+    },
+    {
+      "id": "heavy-moose-mooseium-16",
+      "albumId": "mooseium",
+      "artistId": "heavy-moose",
+      "title": "It Is",
+      "src": "./assets/audio/listen/heavy-moose/mooseium/16.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "artist-approved"
+    },
+    {
+      "id": "heavy-moose-mooseium-17",
+      "albumId": "mooseium",
+      "artistId": "heavy-moose",
+      "title": "Noice",
+      "src": "./assets/audio/listen/heavy-moose/mooseium/17.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "artist-approved"
+    },
+    {
+      "id": "heavy-moose-mooseium-18",
+      "albumId": "mooseium",
+      "artistId": "heavy-moose",
+      "title": "Song Song",
+      "src": "./assets/audio/listen/heavy-moose/mooseium/18.mp3",
+      "downloadAllowed": false,
+      "metadataStatus": "artist-approved"
     }
   ],
   "feature": {

@@ -1,0 +1,256 @@
+{
+  "schemaVersion": 1,
+  "releaseId": "mooseium-2026-12-02-v1",
+  "artistId": "heavy-moose",
+  "trackCount": 18,
+  "downloadAllowed": false,
+  "sourceArchive": {
+    "name": "R3.zip",
+    "bytes": 160300991,
+    "sha256": "cbd5f70b8832f33acdaee1bbfebeb0d2440006e38a38df65f2251b4eb645e603"
+  },
+  "approval": {
+    "albumTitle": "Owner-confirmed Mooseium",
+    "openingTrack": "Owner-selected Poofs For Blazin",
+    "sequence": "Fixed selected sequence; obvious related title pairs separated by nine positions. No runtime randomization.",
+    "distribution": "First Heavy Moose Listening Room app-exclusive release; streaming only."
+  },
+  "album": {
+    "id": "mooseium",
+    "artistId": "heavy-moose",
+    "title": "Mooseium",
+    "year": "2026",
+    "releaseDate": "2026-12-02",
+    "genre": "Independent",
+    "cover": "./assets/images/listen/mooseium.png",
+    "expectedTracks": 18,
+    "tracks": [
+      "heavy-moose-mooseium-1",
+      "heavy-moose-mooseium-2",
+      "heavy-moose-mooseium-3",
+      "heavy-moose-mooseium-4",
+      "heavy-moose-mooseium-5",
+      "heavy-moose-mooseium-6",
+      "heavy-moose-mooseium-7",
+      "heavy-moose-mooseium-8",
+      "heavy-moose-mooseium-9",
+      "heavy-moose-mooseium-10",
+      "heavy-moose-mooseium-11",
+      "heavy-moose-mooseium-12",
+      "heavy-moose-mooseium-13",
+      "heavy-moose-mooseium-14",
+      "heavy-moose-mooseium-15",
+      "heavy-moose-mooseium-16",
+      "heavy-moose-mooseium-17",
+      "heavy-moose-mooseium-18"
+    ],
+    "appExclusive": true,
+    "exclusiveReleaseNumber": 1
+  },
+  "cover": {
+    "sourceFile": "Violet Antlers Behind Glass.png",
+    "relativeTarget": "assets/images/listen/mooseium.png",
+    "bytes": 2223115,
+    "sha256": "dcee06d96a66ffac3383fc14c692ab15522dbec0192635d29c204eb22853488c"
+  },
+  "tracks": [
+    {
+      "number": 1,
+      "id": "heavy-moose-mooseium-1",
+      "title": "Poofs For Blazin",
+      "sourceFile": "Poofs For Blazin.mp3",
+      "durationSeconds": 181.603265,
+      "relativeTarget": "assets/audio/listen/heavy-moose/mooseium/01.mp3",
+      "bytes": 7265323,
+      "sha256": "065ef7ab2b3de221d359ad00d27671328346f354bbbc35584c0727cf8fb3a378",
+      "downloadAllowed": false
+    },
+    {
+      "number": 2,
+      "id": "heavy-moose-mooseium-2",
+      "title": "Hrm Trot",
+      "sourceFile": "Hrm Trot.mp3",
+      "durationSeconds": 142.811429,
+      "relativeTarget": "assets/audio/listen/heavy-moose/mooseium/02.mp3",
+      "bytes": 5713650,
+      "sha256": "0f657a4d7b83ad1604ae015a8ec01b957d24dcd8690cb40a6241dff28eb9e842",
+      "downloadAllowed": false
+    },
+    {
+      "number": 3,
+      "id": "heavy-moose-mooseium-3",
+      "title": "Home",
+      "sourceFile": "Home.mp3",
+      "durationSeconds": 184.999184,
+      "relativeTarget": "assets/audio/listen/heavy-moose/mooseium/03.mp3",
+      "bytes": 7401160,
+      "sha256": "1f6e91c977314ab20a9c8a895b73862274b05b665857a499dc06eacc669638d1",
+      "downloadAllowed": false
+    },
+    {
+      "number": 4,
+      "id": "heavy-moose-mooseium-4",
+      "title": "Cloud Fluffs",
+      "sourceFile": "Cloud Fluffs.mp3",
+      "durationSeconds": 184.946939,
+      "relativeTarget": "assets/audio/listen/heavy-moose/mooseium/04.mp3",
+      "bytes": 7399070,
+      "sha256": "736e8108d0bd369c2cd2a3cc22672f540c08c8e834018eb0df09dbc22273c4be",
+      "downloadAllowed": false
+    },
+    {
+      "number": 5,
+      "id": "heavy-moose-mooseium-5",
+      "title": "Just Be Chill",
+      "sourceFile": "Just Be Chill.mp3",
+      "durationSeconds": 147.435102,
+      "relativeTarget": "assets/audio/listen/heavy-moose/mooseium/05.mp3",
+      "bytes": 5898597,
+      "sha256": "ea23e1bee4ea5f783e80551ef0dcd7d91079e4e760bd54c07ba5cdefaa709d0f",
+      "downloadAllowed": false
+    },
+    {
+      "number": 6,
+      "id": "heavy-moose-mooseium-6",
+      "title": "Peace",
+      "sourceFile": "Peace.mp3",
+      "durationSeconds": 228.806531,
+      "relativeTarget": "assets/audio/listen/heavy-moose/mooseium/06.mp3",
+      "bytes": 9153454,
+      "sha256": "a99927ff6f7a694559cfcead96202f39b98fed3bf7b0122f25a2aa7c134e87af",
+      "downloadAllowed": false
+    },
+    {
+      "number": 7,
+      "id": "heavy-moose-mooseium-7",
+      "title": "Indeed It Does",
+      "sourceFile": "Indeed It Does.mp3",
+      "durationSeconds": 338.155102,
+      "relativeTarget": "assets/audio/listen/heavy-moose/mooseium/07.mp3",
+      "bytes": 13527397,
+      "sha256": "de0563a24c7a5e2c551d8999feb447818540d8ddedad5847c5691d7fe828ed0c",
+      "downloadAllowed": false
+    },
+    {
+      "number": 8,
+      "id": "heavy-moose-mooseium-8",
+      "title": "Catitude",
+      "sourceFile": "Catitude.mp3",
+      "durationSeconds": 150.83102,
+      "relativeTarget": "assets/audio/listen/heavy-moose/mooseium/08.mp3",
+      "bytes": 6034433,
+      "sha256": "1c63ba079286cfc7bfdb40b8e6819c3e20caea938ac9e746d2af22f38a811324",
+      "downloadAllowed": false
+    },
+    {
+      "number": 9,
+      "id": "heavy-moose-mooseium-9",
+      "title": "Mooseium",
+      "sourceFile": "Mooseium.mp3",
+      "durationSeconds": 221.64898,
+      "relativeTarget": "assets/audio/listen/heavy-moose/mooseium/09.mp3",
+      "bytes": 8867152,
+      "sha256": "9688be118d895a1dd4fc78b7ef3e7cb6408b49b4a143358968aaeb4f2d8fff04",
+      "downloadAllowed": false
+    },
+    {
+      "number": 10,
+      "id": "heavy-moose-mooseium-10",
+      "title": "Imagine",
+      "sourceFile": "Imagine.mp3",
+      "durationSeconds": 181.002449,
+      "relativeTarget": "assets/audio/listen/heavy-moose/mooseium/10.mp3",
+      "bytes": 7241291,
+      "sha256": "c4c6924256a6945bfd376235142d9268f420799ef397d0c2bf2166b489164738",
+      "downloadAllowed": false
+    },
+    {
+      "number": 11,
+      "id": "heavy-moose-mooseium-11",
+      "title": "Hrm Trot Dos",
+      "sourceFile": "Hrm Trot Dos.mp3",
+      "durationSeconds": 207.229388,
+      "relativeTarget": "assets/audio/listen/heavy-moose/mooseium/11.mp3",
+      "bytes": 8290368,
+      "sha256": "96e5dfb3b1222702734d7508488ac145c19bbd44b674fdd1dd65db26d32682df",
+      "downloadAllowed": false
+    },
+    {
+      "number": 12,
+      "id": "heavy-moose-mooseium-12",
+      "title": "Homenuts",
+      "sourceFile": "Homenuts.mp3",
+      "durationSeconds": 219.637551,
+      "relativeTarget": "assets/audio/listen/heavy-moose/mooseium/12.mp3",
+      "bytes": 8786695,
+      "sha256": "bb14308f530c5f2c5751653ca4da2e1b33fc1449640b08c10c030ad40db7e98e",
+      "downloadAllowed": false
+    },
+    {
+      "number": 13,
+      "id": "heavy-moose-mooseium-13",
+      "title": "Cloudy Fluff",
+      "sourceFile": "Cloudy Fluff.mp3",
+      "durationSeconds": 292.832653,
+      "relativeTarget": "assets/audio/listen/heavy-moose/mooseium/13.mp3",
+      "bytes": 11714499,
+      "sha256": "f1a20f2c7a69f8c9f5e5dd13833b2edda7f0129b1530dfd98ee2ac99ec211c1f",
+      "downloadAllowed": false
+    },
+    {
+      "number": 14,
+      "id": "heavy-moose-mooseium-14",
+      "title": "JBC",
+      "sourceFile": "JBC.mp3",
+      "durationSeconds": 157.44,
+      "relativeTarget": "assets/audio/listen/heavy-moose/mooseium/14.mp3",
+      "bytes": 6298793,
+      "sha256": "e05c4149659dcf37b8cf1d74ff00951e0ce9acfa136955d3fa1b76629d74758e",
+      "downloadAllowed": false
+    },
+    {
+      "number": 15,
+      "id": "heavy-moose-mooseium-15",
+      "title": "Peace Nownuts",
+      "sourceFile": "Peace Nownuts.mp3",
+      "durationSeconds": 271.490612,
+      "relativeTarget": "assets/audio/listen/heavy-moose/mooseium/15.mp3",
+      "bytes": 10860817,
+      "sha256": "ed431a8adfb52abff26e00fa8253271b5a4dae4afbdda9715840367b394b45b4",
+      "downloadAllowed": false
+    },
+    {
+      "number": 16,
+      "id": "heavy-moose-mooseium-16",
+      "title": "It Is",
+      "sourceFile": "It Is.mp3",
+      "durationSeconds": 272.84898,
+      "relativeTarget": "assets/audio/listen/heavy-moose/mooseium/16.mp3",
+      "bytes": 10915152,
+      "sha256": "f96b58c30fd6e639958779f2287f8f90ed098064cdf4306e6a8ad43e231fca5a",
+      "downloadAllowed": false
+    },
+    {
+      "number": 17,
+      "id": "heavy-moose-mooseium-17",
+      "title": "Noice",
+      "sourceFile": "Noice.mp3",
+      "durationSeconds": 207.229388,
+      "relativeTarget": "assets/audio/listen/heavy-moose/mooseium/17.mp3",
+      "bytes": 8290368,
+      "sha256": "a43333f017987f1b0cb0c21fb944dc426b517268c99db5e387e4fa8042ca9a3a",
+      "downloadAllowed": false
+    },
+    {
+      "number": 18,
+      "id": "heavy-moose-mooseium-18",
+      "title": "Song Song",
+      "sourceFile": "Song Song.mp3",
+      "durationSeconds": 372.035918,
+      "relativeTarget": "assets/audio/listen/heavy-moose/mooseium/18.mp3",
+      "bytes": 14882629,
+      "sha256": "b9a26b9fbfdcf2c64f4b1e5e318f7fe71a20ba4c8160719a1cea2bb62639324e",
+      "downloadAllowed": false
+    }
+  ]
+}
