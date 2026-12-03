@@ -7,7 +7,7 @@ const audio=$('#audio'), main=$('#content');
 const storageKey='gfv-listening-room-v1';
 let catalog, state, artists, albums, tracks, timer, installPrompt, savingFailed=false, sourceGeneration=0;
 let history=[],plannedNext=null,lastCatalogCheck=0;
-const APP_VERSION='station-4';
+const APP_VERSION='station-5';
 // --- Playback intent -------------------------------------------------------------------------
 // `intent` is what the listener asked for ('playing' | 'paused' | 'stopped'). Only explicit commands
 // (buttons, Media Session actions, choosing music) change it; browser-generated pause events around
@@ -203,7 +203,13 @@ function skip(direction=1,ended=false){
   if(id){if(id===state.current)audio.currentTime=0;playTrack(id);}
   else{intent='paused';supersede('queue-finished');pauseElement();if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused';if(ended){state.time=0;audio.currentTime=0;persist();}syncPlayer();}
 }
-function albumCard(a){return `<article class="album"><a class="art-link" href="#album/${esc(a.id)}"><img src="${esc(a.cover)}" alt="${esc(a.title)} cover" loading="lazy"><span class="art-arrow" aria-hidden="true">↗</span></a><h3><a href="#album/${esc(a.id)}">${esc(a.title)}</a></h3><p>${esc(artists.get(a.artistId).name)} · ${esc(a.year)}</p><span class="badge ${a.tracks.length?'':'pending'}">${a.tracks.length===a.expectedTracks?'FULL RELEASE':a.tracks.length?`${a.tracks.length} TRACKS AVAILABLE`:'CATALOG ONLY'}</span></article>`;}
+function exclusiveBadge(a){return a.appExclusive===true?'<span class="badge app-exclusive">APP EXCLUSIVE</span>':'';}
+function firstExclusiveFeature(){
+  const a=catalog.albums.find(a=>a.appExclusive===true&&a.exclusiveReleaseNumber===1&&a.tracks.length);
+  if(!a)return '';
+  return `<section class="exclusive-feature" aria-labelledby="first-exclusive-title"><a class="exclusive-art" href="#album/${esc(a.id)}" aria-label="Explore ${esc(a.title)}"><img src="${esc(a.cover)}" alt="${esc(a.title)} cover" width="180" height="180"></a><div class="exclusive-copy"><span class="eyebrow">FIRST APP-EXCLUSIVE ALBUM</span><h2 id="first-exclusive-title">${esc(a.title)}</h2><p>${a.tracks.length} songs. Available here in the Heavy Moose Listening Room.</p><div class="quick-buttons"><button class="primary" data-start="${esc(a.id)}">▶ &nbsp; Play the album</button><a class="exclusive-link" href="#album/${esc(a.id)}">Explore the album ↗</a></div></div></section>`;
+}
+function albumCard(a){return `<article class="album"><a class="art-link" href="#album/${esc(a.id)}"><img src="${esc(a.cover)}" alt="${esc(a.title)} cover" loading="lazy"><span class="art-arrow" aria-hidden="true">↗</span></a><h3><a href="#album/${esc(a.id)}">${esc(a.title)}</a></h3><p>${esc(artists.get(a.artistId).name)} · ${esc(a.year)}</p>${exclusiveBadge(a)}<span class="badge ${a.tracks.length?'':'pending'}">${a.tracks.length===a.expectedTracks?'FULL RELEASE':a.tracks.length?`${a.tracks.length} TRACKS AVAILABLE`:'CATALOG ONLY'}</span></article>`;}
 function cards(list,all=false){return `<div class="grid ${all?'all-albums':''}">${list.map(albumCard).join('')}</div>`;}
 function artistCard(a){return `<a class="artist-card" href="#artist/${esc(a.id)}"><img src="${esc(a.image)}" alt="" loading="lazy"><div><h3>${esc(a.name)}</h3><p>${catalog.albums.filter(x=>x.artistId===a.id).length} releases · ${catalog.tracks.filter(x=>x.artistId===a.id).length} songs available</p></div><span aria-hidden="true">↗</span></a>`;}
 function songTable(ids,{queue=false}={}){
@@ -238,7 +244,7 @@ function render(){
   }else if(route==='discover'){
     const available=catalog.albums.filter(a=>a.tracks.length);
     main.innerHTML=`<section class="quick-start" aria-label="Start listening"><div><span class="eyebrow">YOUR MUSIC. YOUR MOVE.</span><h2>Stay in the music.</h2><p>${catalog.tracks.length} playable songs across the room. No account or subscription.</p></div><div class="quick-buttons"><button class="primary" data-shuffle-all>⤨ &nbsp; Shuffle everything</button><button class="secondary" data-start="all">▶ &nbsp; Play all songs</button><button class="secondary" data-resume>↻ &nbsp; Resume</button></div></section>
-    ${restrictedFeature()}${heading('Stay for the whole record.','Browse all releases','#albums')}${cards(available.slice(0,4))}
+    ${firstExclusiveFeature()}${restrictedFeature()}${heading('Stay for the whole record.','Browse all releases','#albums')}${cards(available.slice(0,4))}
     ${heading('Different artists. Shared instinct.','Explore the roster','#artists')}
     <div class="artist-strip">${catalog.artists.map(artistCard).join('')}</div>
     ${heading('Fresh in the catalog.','Audio availability shown on each release')}${cards(catalog.albums.slice(0,4))}`;
@@ -251,7 +257,7 @@ function render(){
     main.innerHTML=`<span class="eyebrow">THE PEOPLE BEHIND THE SOUND</span><h1 class="page-title">Independent by nature.</h1><p class="intro">Artists and collaborators from the Heavy Moose / Good Flippin Vibes catalog.</p><div class="artist-strip">${catalog.artists.map(artistCard).join('')}</div>`;
   }else if(route==='album'&&albums.has(id)){
     const a=albums.get(id);
-    main.innerHTML=`<a class="eyebrow" href="#albums">← ALL RELEASES</a><div class="detail"><img src="${esc(a.cover)}" alt="${esc(a.title)} cover"><div><span class="eyebrow">${esc(a.genre)} / ${esc(a.year)}</span><h1>${esc(a.title)}</h1><p><a href="#artist/${esc(a.artistId)}">${esc(artists.get(a.artistId)?.name||'Artist')}</a> · ${a.tracks.length} of ${a.expectedTracks} songs available</p><div class="quick-buttons"><button class="primary" data-start="${esc(a.id)}" ${!a.tracks.length?'disabled':''}>▶ Play release</button><button class="secondary" data-shuffle-album="${esc(a.id)}" ${!a.tracks.length?'disabled':''}>⤨ Shuffle release</button></div></div></div>
+    main.innerHTML=`<a class="eyebrow" href="#albums">← ALL RELEASES</a><div class="detail"><img src="${esc(a.cover)}" alt="${esc(a.title)} cover"><div><span class="eyebrow">${esc(a.genre)} / ${esc(a.year)}</span>${exclusiveBadge(a)}<h1>${esc(a.title)}</h1><p><a href="#artist/${esc(a.artistId)}">${esc(artists.get(a.artistId)?.name||'Artist')}</a> · ${a.tracks.length} of ${a.expectedTracks} songs available</p><div class="quick-buttons"><button class="primary" data-start="${esc(a.id)}" ${!a.tracks.length?'disabled':''}>▶ Play release</button><button class="secondary" data-shuffle-album="${esc(a.id)}" ${!a.tracks.length?'disabled':''}>⤨ Shuffle release</button></div></div></div>
     ${!a.tracks.length?'<p class="empty">This release is catalog-only. Recordings have not yet been supplied.</p>':`${a.tracks.length<a.expectedTracks?'<p class="intro">A selection from this release is available. Remaining songs have not been added yet.</p>':''}${songTable(a.tracks)}`}`;
   }else if(route==='artist'&&artists.has(id)){
     const a=artists.get(id),ids=allIds().filter(t=>tracks.get(t)?.artistId===id);
