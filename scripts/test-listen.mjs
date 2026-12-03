@@ -110,7 +110,7 @@ test('mobile controls, explicit all-library actions and restricted audio safegua
   const sw=fs.readFileSync(path.join(root,'listen/sw.js'),'utf8');
   for(const value of ['id="full-player"','id="full-seek"','id="full-like"','id="save-dialog"','#playlists','#recent'])assert(html.includes(value),value);
   for(const value of ['data-shuffle-all','data-playlist-start','data-save-queue','setPositionState','seekbackward','seekforward','state.continuous'])assert(app.includes(value),value);
-  assert(css.includes('min-width:44px'));assert(sw.includes('gfv-room-shell-v9'));
+  assert(css.includes('min-width:44px'));assert(sw.includes('gfv-room-shell-v10'));
   assert(!/const SHELL=[^\n]*\.(mp3|wav|m4a)/.test(sw));
   assert(catalog.tracks.filter(t=>t.albumId==='80s-maybe-included').every(t=>t.downloadAllowed===false));
 });
@@ -262,7 +262,7 @@ test('PWA install has real 192/512 icons, visible entry point and noncached list
   assert(app.includes('mergeLibraryBackup'));
   assert(app.includes('data-export-library'));
   const sw=fs.readFileSync(path.join(root,'listen/sw.js'),'utf8');
-  assert(sw.includes('gfv-room-shell-v9'));
+  assert(sw.includes('gfv-room-shell-v10'));
   assert(sw.includes('library-backup.mjs'));
   assert(!/const SHELL=[^\n]*\.(mp3|wav|m4a)/.test(sw));
 });
@@ -429,10 +429,11 @@ test('locked-screen continuous play: one audio element, advance from ended with 
   const app=fs.readFileSync(path.join(root,'listen/app.js'),'utf8');
   const html=fs.readFileSync(path.join(root,'listen/index.html'),'utf8');
   assert.equal((html.match(/<audio\b/g)||[]).length,1);assert(!/new Audio\(/.test(app),'app must reuse its single audio element');
-  assert(app.includes('audio.onended=()=>skip(1,true);'));
+  assert(app.includes("if(intent!=='playing'||!audio.ended||recovery)"));
   const play=app.slice(app.indexOf('async function playTrack('),app.indexOf('function updateMediaMetadata('));
   assert(play.indexOf('audio.src=t.src')<play.indexOf('const starting=audio.play();'));
   assert(play.indexOf('const starting=audio.play();')<play.indexOf('persist();syncPlayer();'),'play() must be requested before storage/DOM work');
+  assert(play.indexOf('const starting=audio.play();')<play.indexOf('updateMediaMetadata(t);'),'play() precedes metadata work');
   assert(!/await[^;]*\n?[^;]*const starting/.test(play.slice(0,play.indexOf('const starting'))),'no await before play()');
   assert(app.includes("if(audio.ended)return;"),'the pause that precedes ended must not be read as a user pause');
   for(const action of ['play','pause','stop','nexttrack','previoustrack','seekto','seekbackward','seekforward'])assert(new RegExp('\\b'+action+':').test(app),action);
