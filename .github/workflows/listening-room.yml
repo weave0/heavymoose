@@ -26,6 +26,7 @@ jobs:
           node --test scripts/test-listen.mjs
           node --test scripts/test-listen-background.mjs
           node --test scripts/test-listen-artifact.mjs
+          node --test scripts/test-listen-brand.mjs
           node --test scripts/test-listen-exclusive.mjs
           node --test scripts/test-listen-visual-experience.mjs
           node --check scripts/build-listen-visual-data.cjs
@@ -42,6 +43,7 @@ jobs:
           node --check scripts/e2e-listen-playback.mjs
           node --check scripts/listen-artifact.cjs
           node --check scripts/listen-test-server.mjs
+          node --check scripts/e2e-listen-brand.mjs
           node --check listen/diagnostics.mjs
       - name: Build isolated static app
         run: node scripts/build-listen.cjs

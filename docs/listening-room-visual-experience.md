@@ -15,3 +15,39 @@ Full catalog CI run 47045079917 passed all three jobs and generated a 574,125-by
 
 ## Living Artwork and Worlds (station-10 / nightclub-5 / shell v15)
 Corrects the previous Watch assertion (empty array length was compared incorrectly). Adds six optional procedural Canvas worlds, Living art / Nebula / stylized three-band Spectrum / Still art presentation, unchanged original cover art, accessible selector, local static CSS fallback, motion and reduced-motion policy, and honest source labels. No extra visual downloads, no audio graph, no player command changes except the presentation-only world selector. World selection is session-local and does not touch saved player state. No cinematic video loops are bundled; approved cinematic assets may be introduced later as optional muted, visibility-controlled loops after QA. New tests exercise all six scene renderers with instrumented Canvas calls, static rendering independence, and the motion-policy matrix. The browser gate requires the complete metadata release, then checks world switching, reduced motion and queue continuity; actual browser/phone and visual approval remain separate. No deployment.
+
+## Approved brand sources (station-11 / nightclub-6 / shell v16)
+Owner-approved masters, supplied 2026-12-03. Masters are NOT in git or the shipped payload; only the derived files below ship. Regenerate with `python scripts/make-listen-brand-assets.py <emblem> <logo-card> <out>` (Pillow).
+
+| Role | Original file name | Size | Bytes | SHA-256 |
+|---|---|---|---|---|
+| Robotic HM emblem: PWA icons, maskable icons, apple-touch, favicons, nav emblem | Neon Heavy Moose Emblem.png | 1254x1254 | 1,836,011 | 3f2e44906bd32a9d78b0d79c829d5de7dfa4636f1acebfa15b8d30e77fe541d2 |
+| Cinematic logo card (HM, headphone moose, MUSIC / VIDEOS / CINEMA): home hero, Open Graph | Neon Heavy Moose Cyberpunk Emblem.png | 1672x941 | 2,301,935 | be90d22175efae27d75d1389556121ffea476c7dbb5825091bfbcc64adc1a6fb |
+
+Brand sheets ("Heavy Moose Neon Brand Asset Suite-1", "...Board-2") are style references only and are not shipped. Canonical palette stays #09060F / #181025 / #30154B / #FF55CD / #52F5EC / #A66CFF (sheet 1); sheet 2's variant hexes are not canonical. heavy_moose_after_dark_brand_kit.zip is superseded by these masters and is not needed.
+
+Derived files (total 372777 bytes, budget 400 KiB, enforced by scripts/test-listen-brand.mjs):
+
+| File | Pixels | Bytes |
+|---|---|---|
+| listen/icon-192.png | 192x192 | 14233 |
+| listen/icon-512.png | 512x512 | 63554 |
+| listen/icon-maskable-192.png | 192x192 | 9059 |
+| listen/icon-maskable-512.png | 512x512 | 39662 |
+| listen/apple-touch-icon.png | 180x180 | 12945 |
+| listen/favicon-16.png | 16x16 | 741 |
+| listen/favicon-32.png | 32x32 | 2416 |
+| listen/favicon-48.png | 48x48 | 4808 |
+| listen/favicon.ico | 48x48 | 8087 |
+| listen/hm-emblem-96.webp | 96x96 | 2668 |
+| listen/brand/heavy-moose-cinema-1024.webp | 1024x576 | 68984 |
+| listen/brand/heavy-moose-cinema-640.webp | 640x360 | 33756 |
+| listen/og-card.jpg | 1200x630 | 111864 |
+
+- **Any-purpose icons** (192/512, apple-touch 180, favicons 16/32/48 + .ico): full-bleed emblem; the master already sits on near-#09060F.
+- **Maskable icons** (192/512): the emblem's farthest glyph point is 0.548 of the width from centre, so it is scaled to 72% (not 80%) to keep every antler tip inside the 80% safe circle (radius 0.40), then radially feathered into a #09060F pad. Verified: no non-pad pixels outside radius 0.42.
+- **Hero:** the logo card, uncropped (object-fit contain), is the first section on Home: 640w WebP on phones, 1024w on desktop, max 320 px tall so Shuffle stays above the fold.
+- **Open Graph / Twitter:** og-card.jpg 1200x630, the card scaled to 630 px tall (no crop) with side pads sampled from the card's own edge tones.
+- **Splash:** the installed-PWA splash comes from the manifest background #09060F plus the 512 icon; no separate startup images.
+- **Precache:** the SW precaches only the small brand files (ico, favicon-32, apple-touch, maskable-192, hero-640). The 512 icons, hero-1024 and OG card load on demand.
+- The main site's shared assets/favicon/ files are untouched; the Listening Room now ships its own apple-touch-icon.png.

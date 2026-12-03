@@ -5,7 +5,7 @@
 // copy on its own, so a missing local MP3 then answers the no-store 404 instead of production's bytes.
 import http from 'node:http';import {Transform} from 'node:stream';import fs from 'node:fs';import path from 'node:path';import https from 'node:https';
 const [dir,port='3020',upstream='https://listen.heavymoose.com']=process.argv.slice(2);
-const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webmanifest':'application/manifest+json','.mp3':'audio/mpeg'};
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.ico':'image/x-icon','.webmanifest':'application/manifest+json','.mp3':'audio/mpeg'};
 // Fault controls for SIMULATED network failures (test use only):
 //   /__ctl?rate=BYTES_PER_SEC   throttle audio bodies (0 = unthrottled)
 //   /__ctl?drop=SUBSTRING        destroy active and new audio connections whose path contains it ('' clears)

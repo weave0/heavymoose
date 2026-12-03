@@ -8,7 +8,7 @@ const audio=$('#audio'), main=$('#content');
 const storageKey='gfv-listening-room-v1';
 let catalog, state, artists, albums, tracks, timer, installPrompt, savingFailed=false, sourceGeneration=0;
 let history=[],plannedNext=null,lastCatalogCheck=0;
-const APP_VERSION='station-10';
+const APP_VERSION='station-11';
 let cinema=null;
 const visualizer=createVisualizer(audio,()=>{const t=tracks?.get(state?.current),a=t&&albums?.get(t.albumId);return t?{id:t.id,title:t.title,album:a?.title,cover:a?.cover}:null;});
 const AUDIO_ACTIONS=['play','pause','stop','nexttrack','previoustrack','seekto','seekbackward','seekforward'];
@@ -232,6 +232,7 @@ function skip(direction=1,ended=false){
   else{intent='paused';supersede('queue-finished');pauseElement();if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused';if(ended){state.time=0;audio.currentTime=0;persist();}syncPlayer();}
 }
 function exclusiveBadge(a){return a.appExclusive===true?'<span class="badge app-exclusive">APP EXCLUSIVE</span>':'';}
+function brandHero(){return '<section class="brand-hero" aria-label="Heavy Moose"><picture><source media="(max-width:700px)" srcset="./brand/heavy-moose-cinema-640.webp" width="640" height="360"><img src="./brand/heavy-moose-cinema-1024.webp" width="1024" height="576" alt="Heavy Moose. Music, videos, cinema." decoding="async" fetchpriority="high"></picture></section>';}
 function firstExclusiveFeature(){
   const a=catalog.albums.find(a=>a.appExclusive===true&&a.exclusiveReleaseNumber===1&&a.tracks.length);
   if(!a)return '';
@@ -277,7 +278,7 @@ function render(){
     main.innerHTML=renderVisual();visualizer.mount(main.querySelector('#viz-stage'));
   }else if(route==='discover'){
     const available=catalog.albums.filter(a=>a.tracks.length);
-    main.innerHTML=`<section class="quick-start" aria-label="Start listening"><div><span class="eyebrow">YOUR MUSIC. YOUR MOVE.</span><h2>Stay in the music.</h2><p>${catalog.tracks.length} playable songs across the room. No account or subscription.</p></div><div class="quick-buttons"><button class="primary" data-shuffle-all>⤨ &nbsp; Shuffle everything</button><button class="secondary" data-start="all">▶ &nbsp; Play all songs</button><button class="secondary" data-resume>↻ &nbsp; Resume</button></div></section>
+    main.innerHTML=`${brandHero()}<section class="quick-start" aria-label="Start listening"><div><span class="eyebrow">YOUR MUSIC. YOUR MOVE.</span><h2>Stay in the music.</h2><p>${catalog.tracks.length} playable songs across the room. No account or subscription.</p></div><div class="quick-buttons"><button class="primary" data-shuffle-all>⤨ &nbsp; Shuffle everything</button><button class="secondary" data-start="all">▶ &nbsp; Play all songs</button><button class="secondary" data-resume>↻ &nbsp; Resume</button></div></section>
     ${firstExclusiveFeature()}<section class="experience-entry" aria-label="Explore Heavy Moose"><a href="#visualize"><span class="eyebrow">VISUAL LISTENING</span><strong>Enter the frequency.</strong><small>Moving artwork and neon environments ↗</small></a><a href="#watch"><span class="eyebrow">WATCH / CINEMA</span><strong>See the sound.</strong><small>Official Heavy Moose productions ↗</small></a></section>${restrictedFeature()}${heading('Stay for the whole record.','Browse all releases','#albums')}${cards(available.slice(0,4))}
     ${heading('Different artists. Shared instinct.','Explore the roster','#artists')}
     <div class="artist-strip">${catalog.artists.map(artistCard).join('')}</div>
