@@ -7,8 +7,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#111414",
-  "theme_color": "#111414",
+  "background_color": "#09060f",
+  "theme_color": "#09060f",
   "categories": [
     "music",
     "entertainment"
@@ -30,12 +30,6 @@
       "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "./assets/favicon/apple-touch-icon.png",
-      "sizes": "180x180",
-      "type": "image/png",
       "purpose": "any"
     }
   ]

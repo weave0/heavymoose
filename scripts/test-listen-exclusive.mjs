@@ -78,5 +78,5 @@ test('app exclusive: HTML, service worker and diagnostics use the same new shell
   assert.equal(appVersion,'station-6');
   for(const asset of html.matchAll(/\.\/(?:app\.js|room\.css)\?v=[^"']+/g))assert(sw.includes(asset[0]),asset[0]);
   assert(html.includes(`./app.js?v=${appVersion}`));
-  assert(sw.includes("const CACHE='gfv-room-shell-v10'"));
+  assert(sw.includes("const CACHE='gfv-room-shell-v11'"));
 });

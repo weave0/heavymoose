@@ -110,7 +110,7 @@ test('mobile controls, explicit all-library actions and restricted audio safegua
   const sw=fs.readFileSync(path.join(root,'listen/sw.js'),'utf8');
   for(const value of ['id="full-player"','id="full-seek"','id="full-like"','id="save-dialog"','#playlists','#recent'])assert(html.includes(value),value);
   for(const value of ['data-shuffle-all','data-playlist-start','data-save-queue','setPositionState','seekbackward','seekforward','state.continuous'])assert(app.includes(value),value);
-  assert(css.includes('min-width:44px'));assert(sw.includes('gfv-room-shell-v10'));
+  assert(css.includes('min-width:44px'));assert(sw.includes('gfv-room-shell-v11'));
   assert(!/const SHELL=[^\n]*\.(mp3|wav|m4a)/.test(sw));
   assert(catalog.tracks.filter(t=>t.albumId==='80s-maybe-included').every(t=>t.downloadAllowed===false));
 });
@@ -262,7 +262,7 @@ test('PWA install has real 192/512 icons, visible entry point and noncached list
   assert(app.includes('mergeLibraryBackup'));
   assert(app.includes('data-export-library'));
   const sw=fs.readFileSync(path.join(root,'listen/sw.js'),'utf8');
-  assert(sw.includes('gfv-room-shell-v10'));
+  assert(sw.includes('gfv-room-shell-v11'));
   assert(sw.includes('library-backup.mjs'));
   assert(!/const SHELL=[^\n]*\.(mp3|wav|m4a)/.test(sw));
 });
@@ -482,4 +482,24 @@ test('diagnostics: off by default, bounded, debounced writes, sanitized, export/
   assert(!diagCalls.some(c=>/steering|bluetooth|audio.?focus|android.?auto|headset|car\b/i.test(c)),'no invented event sources in diagnostics');
   assert(!/sendBeacon|navigator\.sendBeacon|XMLHttpRequest/.test(app),'no remote telemetry');
   const sw=fs.readFileSync(path.join(root,'listen/sw.js'),'utf8');assert(sw.includes("'./diagnostics.mjs'"));
+});
+
+
+test('After Dark canon uses accessible neon controls and a coherent PWA shell',()=>{
+  const css=fs.readFileSync(path.join(root,'listen/room.css'),'utf8');
+  const html=fs.readFileSync(path.join(root,'listen/index.html'),'utf8');
+  const sw=fs.readFileSync(path.join(root,'listen/sw.js'),'utf8');
+  const manifest=JSON.parse(fs.readFileSync(path.join(root,'listen/manifest.webmanifest'),'utf8'));
+  assert(css.includes('--accent:#ff55cd')&&css.includes('--cyan:#52f5ec')&&css.includes('--bg:#09060f'));
+  assert(!/--lime|#d7fa7c|#111414/i.test(css));
+  assert(html.includes('room.css?v=nightclub-1')&&sw.includes('room.css?v=nightclub-1'));
+  assert.equal(manifest.theme_color,'#09060f');assert.equal(manifest.background_color,'#09060f');
+  const lum=hex=>{const rgb=hex.match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];};
+  const contrast=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
+  for(const [a,b] of [['ff55cd','18091a'],['52f5ec','181025'],['b7a6c8','30154b'],['f8f2ff','09060f']])assert(contrast(a,b)>=4.5,a+' / '+b);
+  for(const size of [192,512]){
+    const png=fs.readFileSync(path.join(root,'listen','icon-'+size+'.png'));
+    assert(png.includes(Buffer.from([255,85,205]))&&png.includes(Buffer.from([82,245,236])));
+    assert(!png.includes(Buffer.from([215,250,124])));
+  }
 });
