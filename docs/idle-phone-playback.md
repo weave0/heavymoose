@@ -60,6 +60,37 @@ subscription, paid dependency, service, or recurring job.
 Additional browser/fault results and the immutable preview identity are recorded with the
 candidate's review handoff. A passing automated run is not independent human review.
 
+## Frozen preview and final evidence
+
+- Draft review: https://github.com/weave0/heavymoose/pull/20 (stacked on Mooseium PR #19).
+- Immutable preview: https://d65bf167.heavymoose-listen.pages.dev/
+  (`d65bf167-e0e2-4517-aeab-0c9dcdd139f0`); convenient alias:
+  https://idle-phone-preview.heavymoose-listen.pages.dev/
+- Application source commit: `45b460a9dc4a65f6276a72b84e620e5d2db69b58`.
+  Later follow-up changes correct test expectations/labels and retain evidence only;
+  the frozen deployed application payload is unchanged.
+- Full release ID: `45db9c2bce1e4a14b7db7b5d7617e0d7fe81d735ab44db634faa61585a741e72`.
+- Full payload tree hash: `f4317c71a578a11d5f51094a13b6399cc294bc41c14e7cce2d7171960251cc76`.
+- 252 payload files, including configuration `_headers`; 251 served files, 196 MP3s,
+  1,597,936,655 total payload bytes. Preview full-body checks match all served files.
+- All 588 start/middle/end range checks returned correct 206 bytes on the local frozen
+  copy. All 588 preview-host range checks returned 200 full bodies; 206 behavior there
+  remains unverified. The frozen artifact's hash and external-manifest binding pass again.
+- All 16 playback tests passed in real Chrome: ten fault/recovery/update/shuffle/diagnostics
+  checks and six checks on the exact frozen copy, without an autoplay-policy override.
+  Four additional deployed-preview playback/collection checks passed.
+- The broad local PWA/mobile suite passed all 15 gates with normal autoplay rules. The
+  first preview run reported 11 passes, three range limitations, and one outdated v9 cache
+  assertion. Correcting that assertion to v10 does not change the application; the
+  returning-user checks are rerun separately against the deployed preview.
+- Existing CI passed on the application source:
+  https://github.com/weave0/heavymoose/actions/runs/47013526212
+- Detailed machine-readable results: `docs/evidence/idle-phone-2026-12-02.json`.
+
+The previously named "screen off" browser gate only overrides document.visibilityState.
+It is now labeled "simulated hidden-page flag". It never proved actual OS lock/background
+scheduling, power saving, Bluetooth routing, or physical-phone reliability.
+
 ## Required release gate
 
 1. Keep production deployment `d717a3aa-d206-491b-ab19-fd7c309b0f22` (196 songs) untouched.
@@ -71,8 +102,9 @@ candidate's review handoff. A passing automated run is not independent human rev
    diagnostics in Library, start Mooseium from Poofs For Blazin, then lock the screen and
    leave the phone unplugged/idle for at least five complete consecutive tracks. Do not seek
    through this acceptance run. Repeat shuffle and lock-screen Pause/Resume/Next; verify Pause
-   remains paused. Export the local log if it stops. Record phone, OS/browser, battery policy,
-   output route, duration, and result. Preview has separate storage; it does not modify the
+   remains paused. Export the local log if it stops and record the duration and result.
+   The phone model is not a prerequisite for fixing the demonstrated player defects.
+   Preview has separate storage; it does not modify the
    production collection or prove that the installed production PWA loaded the new code.
 4. Require independent verification and device acceptance before a separate production
    release decision. After publication, confirm station-6 in the installed PWA after reopening

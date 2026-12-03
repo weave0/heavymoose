@@ -29,7 +29,7 @@ const results=[];
 // --range-limited: on a host that is MEASURED to answer Range with 200 + full body (pages.dev), gates that
 // need byte-range seeking are recorded as LIMITATION (not proven, not passed) instead of failing. On a host
 // that answers 206 the flag changes nothing. Range-dependent gates must then be proven on a 206 host.
-const RANGE_GATES=new Set(['seeking jumps via HTTP byte ranges and keeps playing','continuous listening advances automatically at track end','screen off: continuous play advances from the ended event while the page is hidden']);
+const RANGE_GATES=new Set(['seeking jumps via HTTP byte ranges and keeps playing','continuous listening advances automatically at track end','simulated hidden-page flag: continuous play advances from the ended event']);
 let hostRange=null;
 if(opt.rangeLimited){try{const c=await (await fetch(new URL('catalog.json',opt.base),{cache:'no-store'})).json();const r=await fetch(new URL(c.tracks[0].src.replace(/^\.\//,''),opt.base),{headers:{range:'bytes=0-1023'}});hostRange=r.status;await r.body?.cancel?.();}catch(e){hostRange='error '+e.message;}
  console.log('Range probe on this host: '+hostRange+(hostRange===206?' (ranges supported; --range-limited has no effect)':' (ranges NOT supported: range-dependent gates become LIMITATION)'));}
@@ -38,7 +38,7 @@ async function gate(name,fn){const t0=Date.now();try{const detail=await fn();res
   results.push({gate:name,ok:false,ms:Date.now()-t0,error:e.message});console.error('FAIL '+name+' — '+e.message);}}
 const assert=(c,m)=>{if(!c)throw Error(m);};
 import os from 'node:os';
-const launch={headless:true,executablePath:opt.chrome||undefined,channel:opt.chrome?undefined:(opt.channel||undefined),args:['--autoplay-policy=no-user-gesture-required']};
+const launch={headless:true,executablePath:opt.chrome||undefined,channel:opt.chrome?undefined:(opt.channel||undefined)};
 // A persistent (non-incognito) profile: Chrome never reports incognito windows as installable.
 const profile=fs.mkdtempSync(path.join(os.tmpdir(),'listen-e2e-'));
 const ctx=await chromium.launchPersistentContext(profile,{...launch,viewport:{width:1280,height:860},acceptDownloads:true});
@@ -97,7 +97,7 @@ await gate('continuous listening advances automatically at track end',async()=>{
  await waitAudio('playing1',null,45000);
  const s1=(await state()).current;assert(s1&&s1!==s0,'did not advance');return {from:s0,to:s1};
 });
-await gate('screen off: continuous play advances from the ended event while the page is hidden',async()=>{
+await gate('simulated hidden-page flag: continuous play advances from the ended event',async()=>{
  // Hide the player tab the way a locked phone does (another tab in front); if this Chrome build keeps
  // the tab visible, fall back to overriding document.visibilityState and firing visibilitychange.
  const cover=await ctx.newPage();await cover.goto('about:blank');await cover.bringToFront();await page.waitForTimeout(500);
@@ -217,8 +217,8 @@ await gate('installed client with an old cached catalog and a saved pre-release 
   assert(s.queue.length===catalog.tracks.length,'saved queue not rebuilt: '+s.queue.length);assert(s.queueSource==='all'&&s.release,'release/queueSource not recorded');
   assert(BATCH3.every(al=>s.queue.some(id=>catalog.tracks.find(t=>t.id===id)?.albumId===al)),'new albums missing from the rebuilt queue');
   assert(s.likes.length===1&&s.current===old.tracks[3].id,'likes or current song lost');
-  const sw=await p.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();const names=await caches.keys();const cur=names.find(n=>n==='gfv-room-shell-v9');const hit=cur&&await (await caches.open(cur)).match(new URL('./catalog.json',location.href).href);return {script:reg?.active?.scriptURL,names,cachedTracks:hit?(await hit.json()).tracks.length:null};});
-  assert(sw.names.includes('gfv-room-shell-v9'),'current shell cache missing: '+sw.names);assert(sw.cachedTracks===catalog.tracks.length,'shell cache still holds a stale catalog: '+sw.cachedTracks);
+  const sw=await p.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();const names=await caches.keys();const cur=names.find(n=>n==='gfv-room-shell-v10');const hit=cur&&await (await caches.open(cur)).match(new URL('./catalog.json',location.href).href);return {script:reg?.active?.scriptURL,names,cachedTracks:hit?(await hit.json()).tracks.length:null};});
+  assert(sw.names.includes('gfv-room-shell-v10'),'current shell cache missing: '+sw.names);assert(sw.cachedTracks===catalog.tracks.length,'shell cache still holds a stale catalog: '+sw.cachedTracks);
   return {shown:catalog.tracks.length,queue:s.queue.length,release:s.release,cachedCatalogTracks:sw.cachedTracks};
  }finally{await b.close();}
 });
