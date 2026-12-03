@@ -31,6 +31,7 @@ jobs:
           node --check scripts/build-listen-visual-data.cjs
           node --check scripts/check-listen-video-status.cjs
           node --check listen/visual-experience.mjs
+          node --check listen/visual-worlds.mjs
           node --check listen/app.js
           node --check listen/sw.js
           node --check scripts/prepare-approved-albums.cjs

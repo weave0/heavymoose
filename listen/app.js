@@ -8,7 +8,7 @@ const audio=$('#audio'), main=$('#content');
 const storageKey='gfv-listening-room-v1';
 let catalog, state, artists, albums, tracks, timer, installPrompt, savingFailed=false, sourceGeneration=0;
 let history=[],plannedNext=null,lastCatalogCheck=0;
-const APP_VERSION='station-9';
+const APP_VERSION='station-10';
 let cinema=null;
 const visualizer=createVisualizer(audio,()=>{const t=tracks?.get(state?.current),a=t&&albums?.get(t.albumId);return t?{id:t.id,title:t.title,album:a?.title,cover:a?.cover}:null;});
 const AUDIO_ACTIONS=['play','pause','stop','nexttrack','previoustrack','seekto','seekbackward','seekforward'];
@@ -425,6 +425,7 @@ async function boot(){
     main.querySelectorAll('[data-watch-collection]').forEach(link=>{link.href=watchHref(link.dataset.watchCollection,query);});
     window.history.replaceState(window.history.state,'',watchHref(kind,query));
   });
+  main.addEventListener('change',e=>{const picker=e.target.closest('[data-viz-world]');if(picker)visualizer.setWorld(picker.value);});
   main.addEventListener('auxclick',e=>{if(e.button===1&&e.target.closest('[data-watch-external]')){releaseVideo();userPause('youtube-external');}});
   main.addEventListener('click',e=>{
     if(e.target.closest('[data-watch-external]')){releaseVideo();userPause('youtube-external');return;}
