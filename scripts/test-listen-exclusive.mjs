@@ -17,7 +17,7 @@ function fixture(overrides={}){
 
 function renderer(catalog){
   const main={innerHTML:''},search={value:''};
-  const context=vm.createContext({catalog,main,artists:new Map(catalog.artists.map(a=>[a.id,a])),albums:new Map(catalog.albums.map(a=>[a.id,a])),tracks:new Map(catalog.tracks.map(t=>[t.id,t])),state:{likes:[],recent:[],queue:[],playlists:[]},location:{hash:'#discover'},document:{querySelectorAll:()=>[]},$:selector=>selector==='#search'?search:null,syncPlayer:()=>{},releaseVideo:()=>{},visualizer:{unmount(){},mount(){}},watchLink:()=>'',watch:{list:()=>[]},URLSearchParams});
+  const context=vm.createContext({catalog,main,artists:new Map(catalog.artists.map(a=>[a.id,a])),albums:new Map(catalog.albums.map(a=>[a.id,a])),tracks:new Map(catalog.tracks.map(t=>[t.id,t])),state:{likes:[],recent:[],queue:[],playlists:[]},location:{hash:'#discover'},document:{querySelectorAll:()=>[]},$:selector=>selector==='#search'?search:null,syncPlayer:()=>{},releaseVideo:()=>{},visualizer:{unmount(){},mount(){},update(){}},watchLink:()=>'',watch:{list:()=>[]},isFreshSnapshot:()=>true,URLSearchParams});
   vm.runInContext(escapeSource+'\n'+renderSource,context);
   return {context,main,run:code=>vm.runInContext(code,context),render:hash=>{context.location.hash=hash;context.render();return main.innerHTML;}};
 }
@@ -75,8 +75,8 @@ test('app exclusive: HTML, service worker and diagnostics use the same new shell
   const html=fs.readFileSync(new URL('../listen/index.html',import.meta.url),'utf8');
   const sw=fs.readFileSync(new URL('../listen/sw.js',import.meta.url),'utf8');
   const appVersion=source.match(/const APP_VERSION='([^']+)'/)[1];
-  assert.equal(appVersion,'station-7');
+  assert.equal(appVersion,'station-8');
   for(const asset of html.matchAll(/\.\/(?:app\.js|room\.css)\?v=[^"']+/g))assert(sw.includes(asset[0]),asset[0]);
   assert(html.includes(`./app.js?v=${appVersion}`));
-  assert(sw.includes("const CACHE='gfv-room-shell-v12'"));
+  assert(sw.includes("const CACHE='gfv-room-shell-v13'"));
 });

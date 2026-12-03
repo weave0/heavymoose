@@ -1,4 +1,4 @@
-import {watch,watchCards,watchLink,renderWatch,renderVisual,createVisualizer,isEmbedEligible} from './visual-experience.mjs';
+import {watch,watchCards,watchLink,renderWatch,renderVisual,createVisualizer,isEmbedEligible,isFreshSnapshot} from './visual-experience.mjs';
 import {createDiagnostics} from './diagnostics.mjs';
 import {restore,nextId,searchCatalog,enqueueNext,moveInQueue,extendQueue,catalogRelease,reconcileRelease,libraryIds} from './player.mjs';
 import {createLibraryBackup,mergeLibraryBackup} from './library-backup.mjs';
@@ -8,7 +8,7 @@ const audio=$('#audio'), main=$('#content');
 const storageKey='gfv-listening-room-v1';
 let catalog, state, artists, albums, tracks, timer, installPrompt, savingFailed=false, sourceGeneration=0;
 let history=[],plannedNext=null,lastCatalogCheck=0;
-const APP_VERSION='station-7';
+const APP_VERSION='station-8';
 let cinema=null;
 const visualizer=createVisualizer(audio,()=>{const t=tracks?.get(state?.current),a=t&&albums?.get(t.albumId);return t?{id:t.id,title:t.title,album:a?.title,cover:a?.cover}:null;});
 const AUDIO_ACTIONS=['play','pause','stop','nexttrack','previoustrack','seekto','seekbackward','seekforward'];
@@ -19,7 +19,7 @@ function audioMediaHandlers(enabled){
 }
 function releaseVideo(){
   if(!cinema)return;
-  const c=cinema;cinema=null;c.frame.remove();if(c.poster.isConnected)c.poster.hidden=false;if(c.button.isConnected)c.button.hidden=false;
+  const c=cinema;cinema=null;c.frame.remove();if(c.poster.isConnected)c.poster.hidden=false;if(c.button.isConnected)c.button.hidden=false;if(c.close?.isConnected)c.close.hidden=true;
   audioMediaHandlers(true);if('mediaSession'in navigator){try{navigator.mediaSession.playbackState='paused';if(state?.current)updateMediaMetadata(tracks.get(state.current));else navigator.mediaSession.metadata=null;}catch{}}
 }
 function openVideo(id,button){
@@ -28,7 +28,7 @@ function openVideo(id,button){
   releaseVideo();userPause('video');audioMediaHandlers(false);
   if('mediaSession'in navigator){try{navigator.mediaSession.metadata=null;navigator.mediaSession.playbackState='none';navigator.mediaSession.setPositionState?.();}catch{}}
   const frame=document.createElement('iframe');frame.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=0&playsinline=1';frame.title=v.title+' — YouTube player';frame.allow='encrypted-media; fullscreen';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';frame.className='cinema-frame';
-  cinema={frame,poster,button};poster.hidden=true;button.hidden=true;stage.append(frame);
+  const close=$('[data-watch-close]');cinema={frame,poster,button,close};poster.hidden=true;button.hidden=true;if(close)close.hidden=false;stage.append(frame);
   frame.focus();
 }
 
@@ -148,7 +148,7 @@ function syncPlayer(){
     b.setAttribute('aria-pressed',String(yes));b.setAttribute('aria-label',(yes?'Unlike ':'Like ')+(tracks.get(b.dataset.like)?.title||'song'));
   });
   document.querySelectorAll('tr[data-track]').forEach(row=>row.classList.toggle('current',row.dataset.track===state.current));
-  const link=$('#full-watch');if(link){const v=watch.byTrack.get(state.current);link.hidden=!v;if(v){link.href='#watch/'+v.id;link.textContent=v.connection==='editorial'?'Watch video ↗':'Related video ↗';}}
+  const link=$('#full-watch');if(link){const v=isFreshSnapshot()?watch.byTrack.get(state.current):null;link.hidden=!v;if(v){link.href='#watch/'+v.id;link.textContent=v.connection==='editorial'?'Watch video ↗':'Related video ↗';}}
   visualizer.update();
 }
 function pushRecent(id){state.recent=[id,...state.recent.filter(x=>x!==id)].slice(0,30);}
@@ -421,6 +421,7 @@ async function boot(){
     if(e.target.closest('[data-watch-external]')){releaseVideo();userPause('youtube-external');return;}
     const b=e.target.closest('button');if(!b||b.disabled)return;
     if(b.dataset.watchLoad){openVideo(b.dataset.watchLoad,b);return;}
+    if(b.hasAttribute('data-watch-close')){const target=cinema?.button;releaseVideo();target?.focus();return;}
     if(b.dataset.vizMode){visualizer.setMode(b.dataset.vizMode);return;}
     if(b.hasAttribute('data-viz-motion')){visualizer.toggleMotion();return;}
     if(b.hasAttribute('data-viz-fullscreen')){visualizer.fullscreen().then(ok=>{if(!ok)toast('Full screen is not supported here.');});return;}
@@ -568,7 +569,7 @@ async function boot(){
     // Read the element's current state, not just the queued event's name. A source change can
     // queue a pause that arrives after play() has already resumed the same element.
     if(!audio.paused){internalPause=0;diag('stale-pause-ignored');return;}
-    if(internalPause){internalPause=0;return;}             // our own pause or source change
+    if(internalPause){internalPause=0;visualizer.update();return;}             // our own pause or source change
     // The 'pause' that precedes 'ended' is not a user pause: keep intent and the media session
     // 'playing' so Android keeps the session (and the page) alive across the track change.
     if(audio.ended)return;

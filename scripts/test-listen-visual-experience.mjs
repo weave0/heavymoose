@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {watchCatalog} from '../listen/watch-catalog.mjs';
-import {createWatchIndex,isEmbedEligible,renderWatch,renderVisual,decodeFeatures,sampleFeatures} from '../listen/visual-experience.mjs';
+import {createWatchIndex,isEmbedEligible,isFreshSnapshot,renderWatch,renderVisual,decodeFeatures,sampleFeatures} from '../listen/visual-experience.mjs';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const cat=JSON.parse(read('listen/catalog.json'));
 const tracks=new Map(cat.tracks.map(t=>[t.id,t])),albums=new Map(cat.albums.map(a=>[a.id,a]));
@@ -12,11 +12,11 @@ test('official snapshot has unique real video references and valid related track
   assert.equal(new Set(watchCatalog.videos.map(v=>v.id)).size,watchCatalog.videos.length);
   assert.equal(cat.tracks.length,196);
   for(const v of watchCatalog.videos){assert.match(v.id,/^[A-Za-z0-9_-]{11}$/);assert(v.title);assert(v.thumbnail.startsWith('https://i.ytimg.com/vi/'+v.id+'/'));if(v.trackId)assert(tracks.has(v.trackId));}
-  const i=createWatchIndex();assert.equal(i.featured.id,'zfSzvucnFX8');assert(i.list('official').length>80);assert(i.list('linked').length>0);assert(i.byId.has(cat.feature.videoId));
+  const i=createWatchIndex();assert.equal(i.featured.id,'zfSzvucnFX8');assert(i.list('official').length>80);assert(i.list('linked').length>0);assert(i.byId.has(cat.feature.videoId));assert.equal(i.videos.filter(v=>isEmbedEligible(v)).length,129);
 });
 test('video embeds are opt-in and fail closed on unknown, kids, unavailable or blocked status',()=>{
   const v={id:'zfSzvucnFX8',availability:'public-verified',embeddable:true,madeForKids:false};
-  assert(isEmbedEligible(v));
+  assert(isEmbedEligible(v,watchCatalog,Date.parse(watchCatalog.statusCheckedAt)));
   for(const delta of [{availability:'public-snapshot'},{availability:'unavailable'},{madeForKids:true},{madeForKids:null},{embeddable:false},{embeddable:null},{id:'bad'}])assert(!isEmbedEligible({...v,...delta}));
   const detail=renderWatch(v.id,'all',tracks,albums);
   assert(detail.includes('data-watch-external'));assert(!detail.includes('<iframe'));assert(!detail.includes('autoplay=1'));
@@ -33,6 +33,8 @@ test('precomputed samples are validated, bounded and interpolated',()=>{
   assert.equal(decodeFeatures(data,'y','a'.repeat(64)),null);assert.equal(decodeFeatures({...data,frames:'bad'},'x','a'.repeat(64)),null);
 });
 test('shell assets are consistent and audio cache guard remains',()=>{
-  const sw=read('listen/sw.js'),html=read('listen/index.html');for(const s of ['visual-experience.mjs','watch-catalog.mjs','hm-emblem-96.webp','app.js?v=station-7','room.css?v=nightclub-2'])assert(sw.includes(s));assert(html.includes('data-view="watch"')&&html.includes('data-view="visualize"'));
+  const sw=read('listen/sw.js'),html=read('listen/index.html');for(const s of ['visual-experience.mjs','watch-catalog.mjs','hm-emblem-96.webp','app.js?v=station-8','room.css?v=nightclub-3'])assert(sw.includes(s));assert(html.includes('data-view="watch"')&&html.includes('data-view="visualize"'));
   assert(sw.includes("event.request.headers.has('Range')"));
 });
+
+test('freshness and future status receipts fail closed',()=>{const t=Date.parse(watchCatalog.statusCheckedAt);assert(isFreshSnapshot(watchCatalog,t));assert(!isFreshSnapshot(watchCatalog,t+30*86400000));assert(!isFreshSnapshot(watchCatalog,t-2*86400000));assert(!isEmbedEligible(watchCatalog.videos[0],watchCatalog,t+30*86400000));});

@@ -13,5 +13,12 @@
   for(const id of ids){const v=map.get(id),s=v?.status,owned=v?.snippet?.channelId===watchCatalog.channelId;
    statuses.push([id,!!owned&&s?.privacyStatus==='public'&&s?.uploadStatus==='processed',typeof s?.embeddable==='boolean'?s.embeddable:null,typeof s?.madeForKids==='boolean'?s.madeForKids:null]);}
  }
- console.log('HM_VIDEO_STATUS '+JSON.stringify({checkedAt:new Date().toISOString(),channelId:watchCatalog.channelId,statuses}));
+ const receipt={checkedAt:new Date().toISOString(),channelId:watchCatalog.channelId,statuses};
+ console.log('HM_VIDEO_STATUS '+JSON.stringify(receipt));
+ if(process.argv.includes('--apply')){
+  const fs=require('node:fs'),path=require('node:path'),m=structuredClone(watchCatalog),map=new Map(statuses.map(v=>[v[0],v]));
+  m.statusCheckedAt=receipt.checkedAt;
+  for(const v of m.videos){const [,pub,embed,kids]=map.get(v.id);v.availability=pub?'public-verified':'unavailable';v.embeddable=embed;v.madeForKids=kids;}
+  fs.writeFileSync(path.join(__dirname,'../listen/watch-catalog.mjs'),'// Official-channel metadata and verified YouTube status receipt; refresh within 30 days.\nexport const watchCatalog='+JSON.stringify(m)+';\n');
+ }
 })().catch(e=>{console.error(e.message);process.exitCode=1;});

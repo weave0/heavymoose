@@ -4,7 +4,8 @@ const validId=id=>typeof id==='string'&&/^[A-Za-z0-9_-]{11}$/.test(id);
 const trackIdOk=id=>typeof id==='string'&&/^[a-z0-9-]{1,120}$/.test(id);
 const videoUrl=id=>'https://www.youtube.com/watch?v='+id;
 const stamp=s=>Number.isFinite(s)&&s>=0?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'';
-export const isEmbedEligible=v=>!!v&&validId(v.id)&&v.availability==='public-verified'&&v.embeddable===true&&v.madeForKids===false;
+export function isFreshSnapshot(manifest=watchCatalog,now=Date.now()){const stamp=Date.parse(manifest.statusCheckedAt||manifest.sourceUpdatedAt||'');return Number.isFinite(stamp)&&now>=stamp-86400000&&now-stamp<29*86400000;}
+export const isEmbedEligible=(v,manifest=watchCatalog,now=Date.now())=>isFreshSnapshot(manifest,now)&&!!v&&validId(v.id)&&v.availability==='public-verified'&&v.embeddable===true&&v.madeForKids===false;
 export function createWatchIndex(manifest=watchCatalog){
   const videos=manifest.videos.filter(v=>validId(v.id)&&v.availability!=='unavailable');
   const byId=new Map(videos.map(v=>[v.id,v]));
@@ -12,6 +13,7 @@ export function createWatchIndex(manifest=watchCatalog){
   for(const v of videos)if(trackIdOk(v.trackId)&&(!byTrack.has(v.trackId)||v.connection==='editorial'))byTrack.set(v.trackId,v);
   const collections={latest:'Recently added',official:'Official music videos',linked:'Songs on screen',all:'All channel uploads'};
   const list=(kind='all',query='')=>{
+    if(!isFreshSnapshot(manifest))return [];
     const q=String(query).trim().toLocaleLowerCase();
     return videos.filter(v=>(kind!=='official'||v.officialPlaylist)&&(kind!=='linked'||v.trackId)&&(!q||v.title.toLocaleLowerCase().includes(q))).slice(0,kind==='latest'?12:undefined);
   };
@@ -21,14 +23,15 @@ export const watch=createWatchIndex();
 const thumb=v=>typeof v.thumbnail==='string'&&v.thumbnail.startsWith('https://i.ytimg.com/vi/'+v.id+'/')?v.thumbnail:'https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg';
 function card(v){return '<article class="watch-card"><a href="#watch/'+escape(v.id)+'"><div class="watch-thumb"><img src="'+escape(thumb(v))+'" alt="" loading="lazy" decoding="async" width="320" height="180"></div><h3>'+escape(v.title)+'</h3><p>'+escape(stamp(v.seconds))+(v.trackId?' · Related song':'')+'</p></a></article>';}
 export const watchCards=videos=>'<div class="watch-grid">'+videos.map(card).join('')+'</div>';
-export function watchLink(trackId){const v=watch.byTrack.get(trackId);return v?'<a class="track-video-link" href="#watch/'+escape(v.id)+'">'+(v.connection==='editorial'?'Watch video':'Related video')+' ↗</a>':'';}
+export function watchLink(trackId){const v=isFreshSnapshot()?watch.byTrack.get(trackId):null;return v?'<a class="track-video-link" href="#watch/'+escape(v.id)+'">'+(v.connection==='editorial'?'Watch video':'Related video')+' ↗</a>':'';}
 export function renderWatch(id,collection,tracks,albums){
+  if(!isFreshSnapshot())return '<h1 class="page-title">Watch catalog is being refreshed.</h1><p class="intro">Explore the latest official releases directly on the Heavy Moose channel.</p><a class="primary" data-watch-external href="https://www.youtube.com/@HeavyMoose" target="_blank" rel="noopener">Open YouTube ↗</a>';
   if(id){
     const v=watch.byId.get(id);
     if(!v)return '<h1 class="page-title">Video unavailable.</h1><p class="intro">This production is not in the approved public snapshot.</p><a class="secondary" href="#watch">Back to Watch</a>';
     const t=tracks.get(v.trackId),a=t&&albums.get(t.albumId);
     const related=watch.videos.filter(x=>x.id!==id&&(x.officialPlaylist===v.officialPlaylist)).slice(0,6);
-    return '<article class="watch-detail"><a class="eyebrow" href="#watch">← WATCH / ALL PRODUCTIONS</a><div class="watch-title"><span class="eyebrow">HEAVY MOOSE / CINEMA</span><h1 class="page-title">'+escape(v.title)+'</h1><p class="intro">'+escape(stamp(v.seconds))+' · Official Heavy Moose channel</p></div><div class="cinema-stage" id="cinema-stage"><img id="cinema-poster" src="'+escape(thumb(v))+'" alt="'+escape(v.title)+' — official YouTube thumbnail" width="640" height="360"></div><div class="cinema-actions">'+(isEmbedEligible(v)?'<button class="primary" data-watch-load="'+v.id+'">Open YouTube player</button>':'<p class="cinema-note">This production currently opens on YouTube.</p>')+'<a class="secondary" data-watch-external href="'+videoUrl(v.id)+'" target="_blank" rel="noopener">Watch on YouTube ↗</a><a class="secondary" href="#discover">Return to listening</a></div><p class="cinema-note">Opening a player pauses your music without clearing your queue. Resume from the music controls whenever you choose. YouTube playback uses its own controls and privacy terms.</p>'+(a?'<section class="watch-connection"><span class="eyebrow">'+(v.connection==='editorial'?'FROM THE ALBUM':'RELATED SONG / TITLE MATCH')+'</span><h2>'+escape(t.title)+'</h2><p>'+escape(a.title)+(v.connection==='title-match'?' · Video and audio versions may differ.':'')+'</p><a class="secondary" href="#album/'+escape(a.id)+'">Explore the album ↗</a></section>':'')+'<div class="section-heading"><h2>Continue exploring</h2><a href="#watch?collection=all">All videos ↗</a></div>'+watchCards(related)+'</article>';
+    return '<article class="watch-detail"><a class="eyebrow" href="#watch">← WATCH / ALL PRODUCTIONS</a><div class="watch-title"><span class="eyebrow">HEAVY MOOSE / CINEMA</span><h1 class="page-title">'+escape(v.title)+'</h1><p class="intro">'+escape(stamp(v.seconds))+' · Official Heavy Moose channel</p></div><div class="cinema-stage" id="cinema-stage"><img id="cinema-poster" src="'+escape(thumb(v))+'" alt="'+escape(v.title)+' — official YouTube thumbnail" width="640" height="360"></div><div class="cinema-actions">'+(isEmbedEligible(v)?'<button class="primary" data-watch-load="'+v.id+'">Open YouTube player</button><button class="secondary" data-watch-close hidden>Close video</button>':'<p class="cinema-note">This production currently opens on YouTube.</p>')+'<a class="secondary" data-watch-external href="'+videoUrl(v.id)+'" target="_blank" rel="noopener">Watch on YouTube ↗</a><a class="secondary" href="#discover">Return to listening</a></div><p class="cinema-note">Opening a player pauses your music without clearing your queue. Resume from the music controls whenever you choose. YouTube playback uses its own controls and privacy terms.</p>'+(a?'<section class="watch-connection"><span class="eyebrow">'+(v.connection==='editorial'?'FROM THE ALBUM':'RELATED SONG / TITLE MATCH')+'</span><h2>'+escape(t.title)+'</h2><p>'+escape(a.title)+(v.connection==='title-match'?' · Video and audio versions may differ.':'')+'</p><a class="secondary" href="#album/'+escape(a.id)+'">Explore the album ↗</a></section>':'')+'<div class="section-heading"><h2>Continue exploring</h2><a href="#watch?collection=all">All videos ↗</a></div>'+watchCards(related)+'</article>';
   }
   const kind=Object.hasOwn(watch.collections,collection)?collection:'latest';
   const v=watch.featured;
@@ -37,7 +40,7 @@ export function renderWatch(id,collection,tracks,albums){
   return '<span class="eyebrow">AFTER DARK / OFFICIAL HEAVY MOOSE VIDEO LIBRARY</span><h1 class="page-title">See the sound.</h1><p class="intro">'+watch.videos.length+' public channel productions from the verified catalog snapshot. No video loads until you choose one.</p>'+hero+'<nav class="pills" aria-label="Video collections">'+filters+'</nav><div class="section-heading"><h2>'+watch.collections[kind]+'</h2></div>'+watchCards(watch.list(kind))+'<p class="cinema-note"><a href="https://www.youtube.com/@HeavyMoose" target="_blank" rel="noopener" data-watch-external>Official Heavy Moose channel ↗</a></p>';
 }
 export function renderVisual(){
-  return '<section class="visual-page"><span class="eyebrow">AFTER DARK / VISUAL LISTENING</span><h1 class="page-title">Enter the frequency.</h1><p class="intro">A living stage for your music. The visual layer follows your player without changing its audio path.</p><div class="viz-stage" id="viz-stage"><canvas id="viz-canvas" aria-hidden="true"></canvas><div class="viz-top"><span class="tag">HM / VISUALIZE</span><button type="button" class="secondary" data-viz-fullscreen>Full screen ↗</button></div><div class="viz-center"><img id="viz-art" alt="" width="240" height="240" hidden><h2 id="viz-title">Choose a song</h2><p id="viz-album">Your music becomes the atmosphere.</p><p id="viz-source" class="viz-source">Ambient motion · not beat-synchronized</p></div><div class="viz-bottom"><button class="secondary" data-viz-mode="nebula" aria-pressed="true">Nebula</button><button class="secondary" data-viz-mode="spectrum" aria-pressed="false">Spectrum</button><button class="secondary" data-viz-mode="artwork" aria-pressed="false">Artwork</button><button class="secondary" data-viz-motion aria-pressed="true">Motion on</button></div></div><div class="quick-buttons"><a class="secondary" href="#discover">Choose music</a><a class="secondary" href="#watch">Explore videos ↗</a></div><p class="cinema-note">Animation pauses when the music stops or this page is hidden. Reduced-motion preferences are respected. Only tracks with verified timing data display music-synchronized motion.</p></section>';
+  return '<section class="visual-page"><span class="eyebrow">AFTER DARK / VISUAL LISTENING</span><h1 class="page-title">Enter the frequency.</h1><p class="intro">A living stage for your music. The visual layer follows your player without changing its audio path.</p><div class="viz-stage" id="viz-stage"><canvas id="viz-canvas" aria-hidden="true"></canvas><div class="viz-top"><span class="tag">HM / VISUALIZE</span><button type="button" class="secondary" data-viz-fullscreen>Full screen ↗</button></div><div class="viz-center"><img id="viz-art" alt="" width="240" height="240" hidden><h2 id="viz-title">Choose a song</h2><p id="viz-album">Your music becomes the atmosphere.</p><p id="viz-source" class="viz-source">Ambient motion · not beat-synchronized</p></div><div class="viz-bottom"><button class="secondary" data-viz-mode="nebula" aria-pressed="true">Nebula</button><button class="secondary" data-viz-mode="spectrum" aria-pressed="false">Spectrum</button><button class="secondary" data-viz-mode="artwork" aria-pressed="false">Artwork</button><button class="secondary" data-viz-motion aria-pressed="true">Motion on</button></div></div><div class="quick-buttons"><a class="secondary" href="#discover">Choose music</a><a class="secondary" href="#watch">Explore videos ↗</a></div><p class="cinema-note">Animation pauses when the music pauses or this page is hidden. Reduced-motion preferences are respected. Only tracks with verified timing data display music-synchronized motion.</p></section>';
 }
 export function decodeFeatures(data,id,sha){
   if(!data||data.schemaVersion!==1||data.trackId!==id||data.sourceSha256!==sha||!Number.isInteger(data.stepMs)||data.stepMs<100||data.stepMs>1000||typeof data.frames!=='string'||data.frames.length>180000)return null;
@@ -45,6 +48,7 @@ export function decodeFeatures(data,id,sha){
 }
 export function sampleFeatures(features,time){
   if(!features)return null;
+  time=Number.isFinite(time)?Math.max(0,time):0;
   const n=features.bytes.length/3,i=Math.max(0,Math.min(n-1,Math.floor(Math.max(0,time)*1000/features.stepMs))),j=Math.min(n-1,i+1),f=Math.max(0,Math.min(1,time*1000/features.stepMs-i));
   return [0,1,2].map(k=>(features.bytes[i*3+k]*(1-f)+features.bytes[j*3+k]*f)/255);
 }
@@ -53,7 +57,7 @@ export function createVisualizer(audio,getTrack){
   let stage=null,canvas=null,ctx=null,raf=0,lastFrame=0,mode='nebula',motion=true,track=null,features=null,indexPromise=null,controller=null,generation=0;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   function cancel(){if(raf)cancelAnimationFrame(raf);raf=0;}
-  function isMoving(){return !!stage&&motion&&!reduced.matches&&mode!=='artwork'&&!document.hidden&&!audio.paused&&!audio.ended;}
+  function isMoving(){return !!stage&&!!ctx&&motion&&!reduced.matches&&mode!=='artwork'&&!document.hidden&&!audio.paused&&!audio.ended;}
   function draw(){
     if(!canvas||!ctx)return;
     const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
@@ -92,7 +96,7 @@ export function createVisualizer(audio,getTrack){
     syncMotion();
   }
   function fullscreenLabel(){const b=stage?.querySelector('[data-viz-fullscreen]');if(b)b.textContent=document.fullscreenElement===stage?'Exit full screen':'Full screen ↗';if(stage)draw();}
-  function mount(el){unmount();if(!el)return;stage=el;canvas=stage.querySelector('canvas');ctx=canvas?.getContext('2d');track=undefined;window.addEventListener('resize',draw);document.addEventListener('fullscreenchange',fullscreenLabel);reduced.addEventListener?.('change',syncMotion);update();}
+  function mount(el){unmount();if(!el)return;stage=el;canvas=stage.querySelector('canvas');try{ctx=canvas?.getContext('2d');}catch{ctx=null;}track=undefined;window.addEventListener('resize',draw);document.addEventListener('fullscreenchange',fullscreenLabel);reduced.addEventListener?.('change',syncMotion);update();}
   function unmount(){if(!stage)return;generation++;controller?.abort();controller=null;cancel();window.removeEventListener('resize',draw);document.removeEventListener('fullscreenchange',fullscreenLabel);reduced.removeEventListener?.('change',syncMotion);if(document.fullscreenElement===stage)document.exitFullscreen?.().catch(()=>{});stage=null;canvas=null;ctx=null;track=null;features=null;}
   async function fullscreen(){if(!stage)return false;try{if(document.fullscreenElement===stage)await document.exitFullscreen();else if(stage.requestFullscreen)await stage.requestFullscreen();else return false;return true;}catch{return false;}}
   return {mount,unmount,update,fullscreen,setMode(value){if(['nebula','spectrum','artwork'].includes(value))mode=value;syncMotion();},toggleMotion(){if(!reduced.matches)motion=!motion;syncMotion();}};
