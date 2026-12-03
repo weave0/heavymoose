@@ -808,5 +808,95 @@
     "path": "assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/24.mp3",
     "bytes": 8692737,
     "sha256": "3ce8832f6b982a71c6f315dc9e6980a151767f438678254fac2f369f3ca7db59"
+  },
+  {
+    "path": "assets/audio/listen/heavy-moose/mooseium/01.mp3",
+    "bytes": 7265323,
+    "sha256": "065ef7ab2b3de221d359ad00d27671328346f354bbbc35584c0727cf8fb3a378"
+  },
+  {
+    "path": "assets/audio/listen/heavy-moose/mooseium/02.mp3",
+    "bytes": 5713650,
+    "sha256": "0f657a4d7b83ad1604ae015a8ec01b957d24dcd8690cb40a6241dff28eb9e842"
+  },
+  {
+    "path": "assets/audio/listen/heavy-moose/mooseium/03.mp3",
+    "bytes": 7401160,
+    "sha256": "1f6e91c977314ab20a9c8a895b73862274b05b665857a499dc06eacc669638d1"
+  },
+  {
+    "path": "assets/audio/listen/heavy-moose/mooseium/04.mp3",
+    "bytes": 7399070,
+    "sha256": "736e8108d0bd369c2cd2a3cc22672f540c08c8e834018eb0df09dbc22273c4be"
+  },
+  {
+    "path": "assets/audio/listen/heavy-moose/mooseium/05.mp3",
+    "bytes": 5898597,
+    "sha256": "ea23e1bee4ea5f783e80551ef0dcd7d91079e4e760bd54c07ba5cdefaa709d0f"
+  },
+  {
+    "path": "assets/audio/listen/heavy-moose/mooseium/06.mp3",
+    "bytes": 9153454,
+    "sha256": "a99927ff6f7a694559cfcead96202f39b98fed3bf7b0122f25a2aa7c134e87af"
+  },
+  {
+    "path": "assets/audio/listen/heavy-moose/mooseium/07.mp3",
+    "bytes": 13527397,
+    "sha256": "de0563a24c7a5e2c551d8999feb447818540d8ddedad5847c5691d7fe828ed0c"
+  },
+  {
+    "path": "assets/audio/listen/heavy-moose/mooseium/08.mp3",
+    "bytes": 6034433,
+    "sha256": "1c63ba079286cfc7bfdb40b8e6819c3e20caea938ac9e746d2af22f38a811324"
+  },
+  {
+    "path": "assets/audio/listen/heavy-moose/mooseium/09.mp3",
+    "bytes": 8867152,
+    "sha256": "9688be118d895a1dd4fc78b7ef3e7cb6408b49b4a143358968aaeb4f2d8fff04"
+  },
+  {
+    "path": "assets/audio/listen/heavy-moose/mooseium/10.mp3",
+    "bytes": 7241291,
+    "sha256": "c4c6924256a6945bfd376235142d9268f420799ef397d0c2bf2166b489164738"
+  },
+  {
+    "path": "assets/audio/listen/heavy-moose/mooseium/11.mp3",
+    "bytes": 8290368,
+    "sha256": "96e5dfb3b1222702734d7508488ac145c19bbd44b674fdd1dd65db26d32682df"
+  },
+  {
+    "path": "assets/audio/listen/heavy-moose/mooseium/12.mp3",
+    "bytes": 8786695,
+    "sha256": "bb14308f530c5f2c5751653ca4da2e1b33fc1449640b08c10c030ad40db7e98e"
+  },
+  {
+    "path": "assets/audio/listen/heavy-moose/mooseium/13.mp3",
+    "bytes": 11714499,
+    "sha256": "f1a20f2c7a69f8c9f5e5dd13833b2edda7f0129b1530dfd98ee2ac99ec211c1f"
+  },
+  {
+    "path": "assets/audio/listen/heavy-moose/mooseium/14.mp3",
+    "bytes": 6298793,
+    "sha256": "e05c4149659dcf37b8cf1d74ff00951e0ce9acfa136955d3fa1b76629d74758e"
+  },
+  {
+    "path": "assets/audio/listen/heavy-moose/mooseium/15.mp3",
+    "bytes": 10860817,
+    "sha256": "ed431a8adfb52abff26e00fa8253271b5a4dae4afbdda9715840367b394b45b4"
+  },
+  {
+    "path": "assets/audio/listen/heavy-moose/mooseium/16.mp3",
+    "bytes": 10915152,
+    "sha256": "f96b58c30fd6e639958779f2287f8f90ed098064cdf4306e6a8ad43e231fca5a"
+  },
+  {
+    "path": "assets/audio/listen/heavy-moose/mooseium/17.mp3",
+    "bytes": 8290368,
+    "sha256": "a43333f017987f1b0cb0c21fb944dc426b517268c99db5e387e4fa8042ca9a3a"
+  },
+  {
+    "path": "assets/audio/listen/heavy-moose/mooseium/18.mp3",
+    "bytes": 14882629,
+    "sha256": "b9a26b9fbfdcf2c64f4b1e5e318f7fe71a20ba4c8160719a1cea2bb62639324e"
   }
 ]
