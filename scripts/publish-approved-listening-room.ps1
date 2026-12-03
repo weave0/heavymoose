@@ -126,7 +126,9 @@ try {
     Run-Step 'Unit and source-invariant tests' 'node' @('--test','scripts/test-listen.mjs')
     Run-Step 'Validate application syntax' 'node' @('--check','listen/app.js')
     Run-Step 'Build isolated static Listening Room (dist/listen, with Git-ignored audio)' 'node' @('scripts/build-listen.cjs')
-    Run-Step "Require exactly $ExpectTracks playable files, app icons and every media checksum" 'node' @('scripts/verify-listen-release.cjs','--require-approved','--expect-tracks',"$ExpectTracks")
+    Run-Step 'Test checksum-bound visual metadata release verification' 'node' @('--test','scripts/test-listen-visual-data.mjs')
+    Run-Step 'Analyze all recordings with local FFmpeg before freezing (no network or audio graph)' 'node' @('scripts/build-listen-visual-data.cjs','--all')
+    Run-Step "Require exactly $ExpectTracks playable files, app icons, every media checksum and matching visual data" 'node' @('scripts/verify-listen-release.cjs','--require-approved','--require-visual-data','--expect-tracks',"$ExpectTracks")
     Run-Step "Freeze the candidate into $ArtifactDir" 'node' @('scripts/listen-artifact.cjs','freeze',$ArtifactDir)
     Write-Host ''; Write-Host "CANDIDATE FROZEN: $ArtifactDir. Nothing deployed. Next: -Preview with the same -ArtifactDir." -ForegroundColor Green
     return

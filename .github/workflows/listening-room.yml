@@ -42,10 +42,22 @@ jobs:
           node --check scripts/listen-artifact.cjs
           node --check scripts/listen-test-server.mjs
           node --check listen/diagnostics.mjs
-      - name: Build isolated static app and verify published media
+      - name: Build isolated static app
+        run: node scripts/build-listen.cjs
+      - name: Install free build-only FFmpeg for full catalog
+        run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+      - name: Generate and verify full-catalog visual metadata (no deployment)
         run: |
-          node scripts/build-listen.cjs
-          node scripts/verify-listen-release.cjs
+          node --test scripts/test-listen-visual-data.mjs
+          node scripts/build-listen-visual-data.cjs --all
+          node scripts/verify-listen-release.cjs --require-visual-data --expect-tracks 196 --expect-pins 180
+      - name: Retain compact metadata only for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: listening-room-visual-data
+          path: dist/listen/visual-data/
+          if-no-files-found: error
+          retention-days: 3
       - name: Document deployment safeguard
         run: |
           echo 'Tests and media-integrity checks passed. Automatic deployment is intentionally disabled.' >> "$GITHUB_STEP_SUMMARY"
