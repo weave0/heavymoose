@@ -1,4 +1,4 @@
-import {watch,watchCards,watchLink,renderWatch,renderVisual,createVisualizer,isEmbedEligible,isFreshSnapshot} from './visual-experience.mjs';
+import {watch,watchCards,watchLink,renderWatch,renderWatchResults,watchHref,renderVisual,createVisualizer,isEmbedEligible,isFreshSnapshot} from './visual-experience.mjs';
 import {createDiagnostics} from './diagnostics.mjs';
 import {restore,nextId,searchCatalog,enqueueNext,moveInQueue,extendQueue,catalogRelease,reconcileRelease,libraryIds} from './player.mjs';
 import {createLibraryBackup,mergeLibraryBackup} from './library-backup.mjs';
@@ -8,7 +8,7 @@ const audio=$('#audio'), main=$('#content');
 const storageKey='gfv-listening-room-v1';
 let catalog, state, artists, albums, tracks, timer, installPrompt, savingFailed=false, sourceGeneration=0;
 let history=[],plannedNext=null,lastCatalogCheck=0;
-const APP_VERSION='station-8';
+const APP_VERSION='station-9';
 let cinema=null;
 const visualizer=createVisualizer(audio,()=>{const t=tracks?.get(state?.current),a=t&&albums?.get(t.albumId);return t?{id:t.id,title:t.title,album:a?.title,cover:a?.cover}:null;});
 const AUDIO_ACTIONS=['play','pause','stop','nexttrack','previoustrack','seekto','seekbackward','seekforward'];
@@ -142,6 +142,7 @@ function syncPlayer(){
   for(const id of ['#play','#full-play']){
     const on=intent==='playing';const b=$(id);b.textContent=on?'Ⅱ':'▶';b.setAttribute('aria-label',on?(recovery?'Pause (reconnecting)':'Pause'):'Play');
   }
+  const vizPlay=$('[data-viz-transport="play"]');if(vizPlay){const on=intent==='playing';vizPlay.textContent=on?'Ⅱ Pause':'▶ Play';vizPlay.setAttribute('aria-label',on?(recovery?'Pause (reconnecting)':'Pause'):'Play');}
   $('#like-count').textContent=state.likes.length;
   document.querySelectorAll('[data-like]').forEach(b=>{
     const yes=state.likes.includes(b.dataset.like);b.textContent=yes?'♥':'♡';
@@ -270,7 +271,8 @@ function render(){
       ${heading('Songs',found.tracks.length+' playable')}${songTable(found.tracks.map(t=>t.id))}
       ${heading('Releases',found.albums.length+' found')}${cards(found.albums,true)}${watch.list('all',q).length?heading('Videos',watch.list('all',q).length+' found')+watchCards(watch.list('all',q)):''} `;
   }else if(route==='watch'){
-    main.innerHTML=renderWatch(id,new URLSearchParams(location.hash.split('?')[1]||'').get('collection'),tracks,albums);
+    const params=new URLSearchParams(location.hash.split('?')[1]||'');
+    main.innerHTML=renderWatch(id,params.get('collection'),tracks,albums,(params.get('q')||'').slice(0,120));
   }else if(route==='visualize'){
     main.innerHTML=renderVisual();visualizer.mount(main.querySelector('#viz-stage'));
   }else if(route==='discover'){
@@ -416,12 +418,20 @@ async function boot(){
   }
   $('#year').textContent=new Date().getFullYear();
   $('.skip').onclick=e=>{e.preventDefault();main.focus();};
+  main.addEventListener('input',e=>{
+    const input=e.target.closest('[data-watch-search]');if(!input)return;
+    const kind=input.dataset.collection,query=input.value.slice(0,120),results=main.querySelector('[data-watch-results]');
+    if(!results)return;results.innerHTML=renderWatchResults(kind,query);
+    main.querySelectorAll('[data-watch-collection]').forEach(link=>{link.href=watchHref(link.dataset.watchCollection,query);});
+    window.history.replaceState(window.history.state,'',watchHref(kind,query));
+  });
   main.addEventListener('auxclick',e=>{if(e.button===1&&e.target.closest('[data-watch-external]')){releaseVideo();userPause('youtube-external');}});
   main.addEventListener('click',e=>{
     if(e.target.closest('[data-watch-external]')){releaseVideo();userPause('youtube-external');return;}
     const b=e.target.closest('button');if(!b||b.disabled)return;
     if(b.dataset.watchLoad){openVideo(b.dataset.watchLoad,b);return;}
     if(b.hasAttribute('data-watch-close')){const target=cinema?.button;releaseVideo();target?.focus();return;}
+    if(b.dataset.vizTransport){const cmd=b.dataset.vizTransport;if(cmd==='play'){if(intent==='playing')userPause('visualize');else userPlay('visualize');}else if(cmd==='previous'||cmd==='next')userSkip(cmd==='next'?1:-1,'visualize');return;}
     if(b.dataset.vizMode){visualizer.setMode(b.dataset.vizMode);return;}
     if(b.hasAttribute('data-viz-motion')){visualizer.toggleMotion();return;}
     if(b.hasAttribute('data-viz-fullscreen')){visualizer.fullscreen().then(ok=>{if(!ok)toast('Full screen is not supported here.');});return;}

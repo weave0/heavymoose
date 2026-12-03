@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {watchCatalog} from '../listen/watch-catalog.mjs';
-import {createWatchIndex,isEmbedEligible,isFreshSnapshot,renderWatch,renderVisual,decodeFeatures,sampleFeatures} from '../listen/visual-experience.mjs';
+import {createWatchIndex,isEmbedEligible,isFreshSnapshot,renderWatch,renderWatchResults,watchHref,relatedVideos,renderVisual,decodeFeatures,sampleFeatures} from '../listen/visual-experience.mjs';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const cat=JSON.parse(read('listen/catalog.json'));
 const tracks=new Map(cat.tracks.map(t=>[t.id,t])),albums=new Map(cat.albums.map(a=>[a.id,a]));
@@ -33,8 +33,26 @@ test('precomputed samples are validated, bounded and interpolated',()=>{
   assert.equal(decodeFeatures(data,'y','a'.repeat(64)),null);assert.equal(decodeFeatures({...data,frames:'bad'},'x','a'.repeat(64)),null);
 });
 test('shell assets are consistent and audio cache guard remains',()=>{
-  const sw=read('listen/sw.js'),html=read('listen/index.html');for(const s of ['visual-experience.mjs','watch-catalog.mjs','hm-emblem-96.webp','app.js?v=station-8','room.css?v=nightclub-3'])assert(sw.includes(s));assert(html.includes('data-view="watch"')&&html.includes('data-view="visualize"'));
+  const sw=read('listen/sw.js'),html=read('listen/index.html');for(const s of ['visual-experience.mjs','watch-catalog.mjs','hm-emblem-96.webp','app.js?v=station-9','room.css?v=nightclub-4'])assert(sw.includes(s));assert(html.includes('data-view="watch"')&&html.includes('data-view="visualize"'));
   assert(sw.includes("event.request.headers.has('Range')"));
 });
 
 test('freshness and future status receipts fail closed',()=>{const t=Date.parse(watchCatalog.statusCheckedAt);assert(isFreshSnapshot(watchCatalog,t));assert(!isFreshSnapshot(watchCatalog,t+30*86400000));assert(!isFreshSnapshot(watchCatalog,t-2*86400000));assert(!isEmbedEligible(watchCatalog.videos[0],watchCatalog,t+30*86400000));});
+
+test('Watch search finds multiword matches across the full catalog, preserves URL state and escapes markup',()=>{
+ const i=createWatchIndex();assert(i.list('latest').length===12);
+ assert(i.list('latest','pirate imma').some(v=>v.id==='zfSzvucnFX8'));assert.equal(i.list('all','unmatched ZZZZZZ'),[].length);
+ const results=renderWatchResults('all','unmatched ZZZZZZ');assert(results.includes('No matching productions'));assert(results.includes('0 videos'));
+ const href=watchHref('official','a & b');const params=new URLSearchParams(href.split('?')[1]);assert.equal(params.get('q'),'a & b');assert.equal(params.get('collection'),'official');
+ const page=renderWatch(null,'all',tracks,albums,'"><script>');assert(!page.includes('<script>'));assert(page.includes('data-watch-search'));assert(page.includes('data-watch-results'));
+});
+test('Related videos are distinct and prefer known album connections',()=>{
+ const i=createWatchIndex(),v=i.byId.get('YaSYfBoMBF0'),r=relatedVideos(v,tracks);
+ assert.equal(r.length,6);assert(!r.some(x=>x.id===v.id));assert.equal(new Set(r.map(x=>x.id)).size,6);
+ assert.equal(tracks.get(r[0].trackId)?.albumId,tracks.get(v.trackId).albumId);
+});
+test('Immersive controls remain on the existing command path and hidden drawing stops',()=>{
+ const page=renderVisual();for(const cmd of ['previous','play','next'])assert(page.includes('data-viz-transport="'+cmd+'"'));
+ const app=read('listen/app.js');assert(app.includes("userPause('visualize')"));assert(app.includes("userPlay('visualize')"));assert(app.includes("userSkip(cmd==='next'?1:-1,'visualize')"));
+ assert(read('listen/visual-experience.mjs').includes('if(!canvas||!ctx||document.hidden)return'));
+});

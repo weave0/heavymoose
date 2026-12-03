@@ -110,7 +110,7 @@ test('mobile controls, explicit all-library actions and restricted audio safegua
   const sw=fs.readFileSync(path.join(root,'listen/sw.js'),'utf8');
   for(const value of ['id="full-player"','id="full-seek"','id="full-like"','id="save-dialog"','#playlists','#recent'])assert(html.includes(value),value);
   for(const value of ['data-shuffle-all','data-playlist-start','data-save-queue','setPositionState','seekbackward','seekforward','state.continuous'])assert(app.includes(value),value);
-  assert(css.includes('min-width:44px'));assert(sw.includes('gfv-room-shell-v13'));
+  assert(css.includes('min-width:44px'));assert(sw.includes('gfv-room-shell-v14'));
   assert(!/const SHELL=[^\n]*\.(mp3|wav|m4a)/.test(sw));
   assert(catalog.tracks.filter(t=>t.albumId==='80s-maybe-included').every(t=>t.downloadAllowed===false));
 });
@@ -262,7 +262,7 @@ test('PWA install has real 192/512 icons, visible entry point and noncached list
   assert(app.includes('mergeLibraryBackup'));
   assert(app.includes('data-export-library'));
   const sw=fs.readFileSync(path.join(root,'listen/sw.js'),'utf8');
-  assert(sw.includes('gfv-room-shell-v13'));
+  assert(sw.includes('gfv-room-shell-v14'));
   assert(sw.includes('library-backup.mjs'));
   assert(!/const SHELL=[^\n]*\.(mp3|wav|m4a)/.test(sw));
 });
@@ -492,7 +492,7 @@ test('After Dark canon uses accessible neon controls and a coherent PWA shell',(
   const manifest=JSON.parse(fs.readFileSync(path.join(root,'listen/manifest.webmanifest'),'utf8'));
   assert(css.includes('--accent:#ff55cd')&&css.includes('--cyan:#52f5ec')&&css.includes('--bg:#09060f'));
   assert(!/--lime|#d7fa7c|#111414/i.test(css));
-  assert(html.includes('room.css?v=nightclub-3')&&sw.includes('room.css?v=nightclub-3'));
+  assert(html.includes('room.css?v=nightclub-4')&&sw.includes('room.css?v=nightclub-4'));
   assert.equal(manifest.theme_color,'#09060f');assert.equal(manifest.background_color,'#09060f');
   const lum=hex=>{const rgb=hex.match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];};
   const contrast=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);

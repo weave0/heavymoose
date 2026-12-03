@@ -1,6 +1,6 @@
 // Shell only. Audio is deliberately never cached without explicit download opt-in.
-const CACHE='gfv-room-shell-v13';
-const SHELL=['./','./index.html','./room.css?v=nightclub-3','./app.js?v=station-8','./player.mjs','./library-backup.mjs','./diagnostics.mjs','./visual-experience.mjs','./watch-catalog.mjs','./hm-emblem-96.webp','./catalog.json','./icon.svg','./icon-192.png','./icon-512.png','./manifest.webmanifest'];
+const CACHE='gfv-room-shell-v14';
+const SHELL=['./','./index.html','./room.css?v=nightclub-4','./app.js?v=station-9','./player.mjs','./library-backup.mjs','./diagnostics.mjs','./visual-experience.mjs','./watch-catalog.mjs','./hm-emblem-96.webp','./catalog.json','./icon.svg','./icon-192.png','./icon-512.png','./manifest.webmanifest'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('gfv-room-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
