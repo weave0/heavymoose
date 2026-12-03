@@ -26,6 +26,13 @@ jobs:
           node --test scripts/test-listen.mjs
           node --test scripts/test-listen-background.mjs
           node --test scripts/test-listen-artifact.mjs
+          node --test scripts/test-listen-brand.mjs
+          node --test scripts/test-listen-exclusive.mjs
+          node --test scripts/test-listen-visual-experience.mjs
+          node --check scripts/build-listen-visual-data.cjs
+          node --check scripts/check-listen-video-status.cjs
+          node --check listen/visual-experience.mjs
+          node --check listen/visual-worlds.mjs
           node --check listen/app.js
           node --check listen/sw.js
           node --check scripts/prepare-approved-albums.cjs
@@ -36,11 +43,24 @@ jobs:
           node --check scripts/e2e-listen-playback.mjs
           node --check scripts/listen-artifact.cjs
           node --check scripts/listen-test-server.mjs
+          node --check scripts/e2e-listen-brand.mjs
           node --check listen/diagnostics.mjs
-      - name: Build isolated static app and verify published media
+      - name: Build isolated static app
+        run: node scripts/build-listen.cjs
+      - name: Install free build-only FFmpeg for full catalog
+        run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+      - name: Generate and verify full-catalog visual metadata (no deployment)
         run: |
-          node scripts/build-listen.cjs
-          node scripts/verify-listen-release.cjs
+          node --test scripts/test-listen-visual-data.mjs
+          node scripts/build-listen-visual-data.cjs --all
+          node scripts/verify-listen-release.cjs --require-visual-data --expect-tracks 196 --expect-pins 180
+      - name: Retain compact metadata only for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: listening-room-visual-data
+          path: dist/listen/visual-data/
+          if-no-files-found: error
+          retention-days: 3
       - name: Document deployment safeguard
         run: |
           echo 'Tests and media-integrity checks passed. Automatic deployment is intentionally disabled.' >> "$GITHUB_STEP_SUMMARY"
@@ -58,3 +78,20 @@ jobs:
       - name: Verify release entry guards with PowerShell 7
         shell: pwsh
         run: ./scripts/test-listen-preview-guard.ps1
+
+  visual-metadata-pilot:
+    if: github.ref == 'refs/heads/fix/listen-visual-experience'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify official video status (read-only)
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: node scripts/check-listen-video-status.cjs
+      - name: Install free build-only FFmpeg
+        run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg)
+      - name: Generate pinned audio visualization pilot (no media upload)
+        run: node scripts/build-listen-visual-data.cjs --track heavy-moose-mooseium-1 --from-live --receipt

@@ -4,21 +4,37 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#09060f">
-  <meta name="description" content="The Good Flippin Vibes listening room. Independent artists. Full records. Free listening.">
-  <title>The Listening Room — Heavy Moose / Good Flippin Vibes</title>
+  <meta name="description" content="Heavy Moose After Dark. Music, official videos and immersive visual listening. Full records. Free listening.">
+  <title>Heavy Moose After Dark — The Listening Room</title>
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="./icon-192.png">
-  <link rel="stylesheet" href="./room.css?v=nightclub-1">
-  <script type="module" src="./app.js?v=station-6"></script>
+  <link rel="icon" href="./favicon.ico" sizes="48x48">
+  <link rel="icon" href="./favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="./favicon-16.png" type="image/png" sizes="16x16">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" sizes="180x180">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Heavy Moose">
+  <meta property="og:title" content="Heavy Moose After Dark — The Listening Room">
+  <meta property="og:description" content="Music, official videos and immersive visual listening. Full records. Free listening.">
+  <meta property="og:url" content="https://listen.heavymoose.com/">
+  <meta property="og:image" content="https://listen.heavymoose.com/og-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Heavy Moose. The Listening Room.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://listen.heavymoose.com/og-card.jpg">
+  <meta name="twitter:image:alt" content="Heavy Moose. The Listening Room.">
+  <link rel="stylesheet" href="./room.css?v=nightclub-6">
+  <script type="module" src="./app.js?v=station-11"></script>
 </head>
 <body>
   <a class="skip" href="#content">Skip to music</a>
   <aside class="sidebar">
-    <a class="brand" href="#discover" aria-label="Listening Room home"><span class="brand-mark">hm<span>↗</span></span><span>HEAVY MOOSE<small>GOOD FLIPPIN VIBES</small></span></a>
+    <a class="brand" href="#discover" aria-label="Listening Room home"><img class="brand-emblem" src="./hm-emblem-96.webp" width="46" height="46" alt=""><span>HEAVY MOOSE<small>AFTER DARK</small></span></a>
     <p class="eyebrow side-label">YOUR LISTENING ROOM</p>
     <nav aria-label="Library">
       <a href="#discover" data-view="discover"><span>◉</span> Discover</a>
+      <a href="#visualize" data-view="visualize"><span>◈</span> Visualize</a>
+      <a href="#watch" data-view="watch"><span>▷</span> Watch</a>
       <a href="#artists" data-view="artists"><span>◎</span> Artists</a>
       <a href="#albums" data-view="albums"><span>▤</span> All releases</a>
       <a href="#likes" data-view="likes"><span>♥</span> Liked songs <small id="like-count">0</small></a>
@@ -27,10 +43,10 @@
       <a href="#queue" data-view="queue"><span>≡</span> Your queue</a>
       <a href="#library" data-view="library"><span>▣</span> Your collection</a>
     </nav>
-    <div class="side-note"><span class="live-dot"></span> INDEPENDENT BY NATURE<p>No subscriptions.<br>No interruptions.<br>Just the music.</p><a href="https://heavymoose.com" target="_blank" rel="noopener">Heavy Moose website ↗</a></div>
+    <div class="side-note"><span class="live-dot"></span> INDEPENDENT BY NATURE<p>No subscriptions.<br>Music. Videos.<br>Visual worlds.</p><a href="https://heavymoose.com" target="_blank" rel="noopener">Heavy Moose website ↗</a></div>
   </aside>
   <div class="page">
-    <header class="topbar"><span class="eyebrow">GFV / SOUND WITHOUT BORDERS</span><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search artists, records, songs" aria-label="Search artists, albums and songs"></label><button id="install" class="install-cta" type="button" aria-haspopup="dialog">Get the app <span aria-hidden="true">↗</span></button></header>
+    <header class="topbar"><span class="eyebrow">AFTER DARK / SOUND WITHOUT BORDERS</span><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search songs, albums, videos" aria-label="Search artists, albums, songs and videos"></label><button id="install" class="install-cta" type="button" aria-haspopup="dialog">Get the app <span aria-hidden="true">↗</span></button></header>
     <main id="content" tabindex="-1"><p class="empty">Opening the listening room…</p></main>
     <footer class="page-footer"><span>GOOD FLIPPIN VIBES © <span id="year"></span></span><span>Made to be heard. Free to listen.</span><a href="#about">About this room ↗</a></footer>
   </div>
@@ -45,7 +61,7 @@
     <div class="full-track"><div><strong id="full-title">Find your next frequency</strong><span id="full-artist">Choose a song to start listening</span></div><button id="full-like" class="icon-button heart" aria-label="Like current song" aria-pressed="false" disabled>♡</button></div>
     <div class="full-timeline"><input id="full-seek" type="range" min="0" max="100" value="0" step="0.1" aria-label="Playback position"><div><span id="full-elapsed">0:00</span><span id="full-duration">0:00</span></div></div>
     <div class="full-controls"><button id="full-shuffle" class="icon-button" aria-label="Shuffle" aria-pressed="false">⤨</button><button id="full-previous" class="icon-button" aria-label="Previous track">Ⅰ◀</button><button id="full-play" class="play-main" aria-label="Play">▶</button><button id="full-next" class="icon-button" aria-label="Next track">▶Ⅰ</button><button id="full-repeat" class="icon-button" aria-label="Repeat off" aria-pressed="false">↻</button></div>
-    <div class="full-bottom"><a href="#queue" id="full-queue">Your queue ↗</a><a href="#likes" id="full-likes">Liked songs ↗</a><a href="#library" id="full-library">Your collection ↗</a></div>
+    <div class="full-bottom"><a href="#visualize" id="full-visualize">Visualize ↗</a><a href="#watch" id="full-watch" hidden>Related video ↗</a><a href="#queue" id="full-queue">Your queue ↗</a><a href="#likes" id="full-likes">Liked songs ↗</a><a href="#library" id="full-library">Your collection ↗</a></div>
     <p class="full-player-note">Works with standard Bluetooth media controls where supported. Android Auto browsing needs a native app.</p>
   </dialog>
   <dialog id="save-dialog" aria-label="Save song to playlist">
@@ -57,7 +73,7 @@
   </dialog>
   <dialog id="install-help" class="install-help" aria-labelledby="install-title">
     <div class="install-head"><span class="eyebrow">GOOD FLIPPIN VIBES / HEAVY MOOSE</span><button type="button" id="close-install" class="icon-button" aria-label="Close installation guide">✕</button></div>
-    <div class="install-mark" aria-hidden="true"><img src="./icon.svg" alt=""></div>
+    <div class="install-mark" aria-hidden="true"><img src="./icon-192.png" width="96" height="96" alt=""></div>
     <h2 id="install-title">Your music, one tap away.</h2>
     <p>Put The Listening Room on your home screen. It opens like an app, with no signup or subscription.</p>
     <p id="install-steps" class="install-steps">Use your browser’s menu to add this site to your home screen.</p>

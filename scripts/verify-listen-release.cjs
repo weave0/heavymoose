@@ -86,7 +86,7 @@ function main(){
  }
  // Every published file: Pages free-plan limits, no private staging data, and a full SHA-256 manifest
  // (written OUTSIDE dist/listen) that verify-listen-deployment.cjs uses to check the live site byte for byte.
- const types={'.html':'text/html','.js':'javascript','.mjs':'javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.mp3':'audio/mpeg','.ico':'image/'};
+ const types={'.html':'text/html','.js':'javascript','.mjs':'javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.mp3':'audio/mpeg','.ico':'image/','.webp':'image/webp'};
  const published=[];
  (function walk(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const full=path.join(dir,e.name);
   if(e.isSymbolicLink())throw Error('Symlink in release: '+full);
@@ -111,6 +111,8 @@ function main(){
   audio.push({id:t.id,path:rel,bytes:built.bytes,sha256:built.sha256,pinned:!!want});
  }
  if(new Set(audio.map(a=>a.sha256)).size!==audio.length)throw Error('Two catalog songs point at byte-identical audio');
+ const visualCount=require('./verify-listen-visual-data.cjs').verifyVisualData(output,audio,{requireFull:process.argv.includes('--require-visual-data')});
+ console.log('VERIFIED: '+visualCount+' visual sidecars bound to exact release audio SHA-256.');
  {const {AUDIO_404_PATH,AUDIO_404_HTML}=require('./listen-audio-404.cjs');const distDir=path.resolve(root,'dist','listen');
   if(fs.existsSync(path.join(distDir,'404.html')))throw Error('Top-level 404.html would replace the SPA fallback');
   const nf=path.join(distDir,...AUDIO_404_PATH.split('/'));if(!fs.existsSync(nf)||fs.readFileSync(nf,'utf8')!==AUDIO_404_HTML)throw Error('Missing '+AUDIO_404_PATH+': unknown audio URLs would get the cacheable SPA fallback');}

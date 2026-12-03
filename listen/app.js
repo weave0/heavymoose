@@ -1,3 +1,4 @@
+import {watch,watchCards,watchLink,renderWatch,renderWatchResults,watchHref,renderVisual,createVisualizer,isEmbedEligible,isFreshSnapshot} from './visual-experience.mjs';
 import {createDiagnostics} from './diagnostics.mjs';
 import {restore,nextId,searchCatalog,enqueueNext,moveInQueue,extendQueue,catalogRelease,reconcileRelease,libraryIds} from './player.mjs';
 import {createLibraryBackup,mergeLibraryBackup} from './library-backup.mjs';
@@ -7,7 +8,30 @@ const audio=$('#audio'), main=$('#content');
 const storageKey='gfv-listening-room-v1';
 let catalog, state, artists, albums, tracks, timer, installPrompt, savingFailed=false, sourceGeneration=0;
 let history=[],plannedNext=null,lastCatalogCheck=0;
-const APP_VERSION='station-6';
+const APP_VERSION='station-11';
+let cinema=null;
+const visualizer=createVisualizer(audio,()=>{const t=tracks?.get(state?.current),a=t&&albums?.get(t.albumId);return t?{id:t.id,title:t.title,album:a?.title,cover:a?.cover}:null;});
+const AUDIO_ACTIONS=['play','pause','stop','nexttrack','previoustrack','seekto','seekbackward','seekforward'];
+function audioMediaHandlers(enabled){
+  if(!('mediaSession'in navigator))return;
+  const handlers={play:()=>userPlay('media-session'),pause:()=>userPause('media-session'),stop:()=>userStop('media-session'),nexttrack:()=>userSkip(1,'media-session'),previoustrack:()=>userSkip(-1,'media-session'),seekto:d=>userSeek(d.seekTime,'media-session'),seekbackward:d=>userSeek((recovery?recovery.position:audio.currentTime)-(d.seekOffset||10),'media-session'),seekforward:d=>userSeek((recovery?recovery.position:audio.currentTime)+(d.seekOffset||10),'media-session')};
+  for(const action of AUDIO_ACTIONS)try{navigator.mediaSession.setActionHandler(action,enabled?(d=>{if(!cinema)handlers[action](d);}):null);}catch{}
+}
+function releaseVideo(){
+  if(!cinema)return;
+  const c=cinema;cinema=null;c.frame.remove();if(c.poster.isConnected)c.poster.hidden=false;if(c.button.isConnected)c.button.hidden=false;if(c.close?.isConnected)c.close.hidden=true;
+  audioMediaHandlers(true);if('mediaSession'in navigator){try{navigator.mediaSession.playbackState='paused';if(state?.current)updateMediaMetadata(tracks.get(state.current));else navigator.mediaSession.metadata=null;}catch{}}
+}
+function openVideo(id,button){
+  const v=watch.byId.get(id),stage=$('#cinema-stage'),poster=$('#cinema-poster');
+  if(!isEmbedEligible(v)||!stage||!poster||document.hidden)return;
+  releaseVideo();userPause('video');audioMediaHandlers(false);
+  if('mediaSession'in navigator){try{navigator.mediaSession.metadata=null;navigator.mediaSession.playbackState='none';navigator.mediaSession.setPositionState?.();}catch{}}
+  const frame=document.createElement('iframe');frame.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=0&playsinline=1';frame.title=v.title+' — YouTube player';frame.allow='encrypted-media; fullscreen';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';frame.className='cinema-frame';
+  const close=$('[data-watch-close]');cinema={frame,poster,button,close};poster.hidden=true;button.hidden=true;if(close)close.hidden=false;stage.append(frame);
+  frame.focus();
+}
+
 // --- Playback intent -------------------------------------------------------------------------
 // `intent` is what the listener asked for ('playing' | 'paused' | 'stopped'). Only explicit commands
 // (buttons, Media Session actions, choosing music) change it; browser-generated pause events around
@@ -29,6 +53,7 @@ function cancelRecovery(reason){
 function supersede(reason){playToken++;cancelRecovery(reason);}
 function pauseElement(){if(!audio.paused){internalPause=1;audio.pause();}}
 function userPlay(source){
+  releaseVideo();
   diag('cmd',{cmd:'play',source});
   if(recovery && recovery.id===state.current){intent='playing';clearTimeout(recovery.timer);attemptRecovery(recovery.token,'user-play');syncPlayer();return;}
   if(!state.current){startList(state.queue.length?state.queue:allIds(),{source:state.queue.length?(state.queueSource||'list'):'all'});return;}
@@ -48,7 +73,7 @@ function userStop(source){
   if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused';
   persist();syncPlayer();
 }
-function userSkip(direction,source){diag('cmd',{cmd:direction>0?'next':'previous',source});skip(direction);}
+function userSkip(direction,source){releaseVideo();diag('cmd',{cmd:direction>0?'next':'previous',source});skip(direction);}
 function userSeek(seconds,source){
   if(!Number.isFinite(seconds))return;
   diag('cmd',{cmd:'seek',source,to:seconds});
@@ -117,17 +142,20 @@ function syncPlayer(){
   for(const id of ['#play','#full-play']){
     const on=intent==='playing';const b=$(id);b.textContent=on?'Ⅱ':'▶';b.setAttribute('aria-label',on?(recovery?'Pause (reconnecting)':'Pause'):'Play');
   }
+  const vizPlay=$('[data-viz-transport="play"]');if(vizPlay){const on=intent==='playing';vizPlay.textContent=on?'Ⅱ Pause':'▶ Play';vizPlay.setAttribute('aria-label',on?(recovery?'Pause (reconnecting)':'Pause'):'Play');}
   $('#like-count').textContent=state.likes.length;
   document.querySelectorAll('[data-like]').forEach(b=>{
     const yes=state.likes.includes(b.dataset.like);b.textContent=yes?'♥':'♡';
     b.setAttribute('aria-pressed',String(yes));b.setAttribute('aria-label',(yes?'Unlike ':'Like ')+(tracks.get(b.dataset.like)?.title||'song'));
   });
   document.querySelectorAll('tr[data-track]').forEach(row=>row.classList.toggle('current',row.dataset.track===state.current));
+  const link=$('#full-watch');if(link){const v=isFreshSnapshot()?watch.byTrack.get(state.current):null;link.hidden=!v;if(v){link.href='#watch/'+v.id;link.textContent=v.connection==='editorial'?'Watch video ↗':'Related video ↗';}}
+  visualizer.update();
 }
 function pushRecent(id){state.recent=[id,...state.recent.filter(x=>x!==id)].slice(0,30);}
 async function playTrack(id, queue=null, record=true, source='list'){
   const t=tracks.get(id);if(!t)return;
-  supersede('new-request');intent='playing';const token=playToken;
+  releaseVideo();supersede('new-request');intent='playing';const token=playToken;
   if(record && state.current && state.current!==id)history.push(state.current);
   if(queue){state.queue=[...new Set(queue.filter(x=>tracks.has(x)))];state.upNext=[];state.shuffleSeen=[];state.queueSource=source;}
   if(!state.queue.includes(id))state.queue.push(id);
@@ -204,6 +232,7 @@ function skip(direction=1,ended=false){
   else{intent='paused';supersede('queue-finished');pauseElement();if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused';if(ended){state.time=0;audio.currentTime=0;persist();}syncPlayer();}
 }
 function exclusiveBadge(a){return a.appExclusive===true?'<span class="badge app-exclusive">APP EXCLUSIVE</span>':'';}
+function brandHero(){return '<section class="brand-hero" aria-label="Heavy Moose"><picture><source media="(max-width:700px)" srcset="./brand/heavy-moose-cinema-640.webp" width="640" height="360"><img src="./brand/heavy-moose-cinema-1024.webp" width="1024" height="576" alt="Heavy Moose. Music, videos, cinema." decoding="async" fetchpriority="high"></picture></section>';}
 function firstExclusiveFeature(){
   const a=catalog.albums.find(a=>a.appExclusive===true&&a.exclusiveReleaseNumber===1&&a.tracks.length);
   if(!a)return '';
@@ -220,15 +249,16 @@ function songTable(ids,{queue=false}={}){
     const actions=queue?
       `<button class="icon-button" data-up="${i}" aria-label="Move ${esc(t.title)} up" title="Move up" ${i===0?'disabled':''}>↑</button><button class="icon-button" data-down="${i}" aria-label="Move ${esc(t.title)} down" title="Move down" ${i===ids.length-1?'disabled':''}>↓</button><button class="icon-button" data-remove="${i}" aria-label="Remove ${esc(t.title)} from queue" title="Remove">×</button>`:
       `<button class="icon-button" data-next="${esc(id)}" aria-label="Play ${esc(t.title)} next" title="Play next">↳</button><button class="icon-button" data-add="${esc(id)}" aria-label="Add ${esc(t.title)} to queue" title="Add to queue">+</button><button class="icon-button" data-save="${esc(id)}" aria-label="Save ${esc(t.title)} to a playlist" title="Save to playlist">▦</button>`;
-    return `<tr data-track="${esc(id)}"><td>${String(i+1).padStart(2,'0')}</td><td><button class="song-title" data-play="${esc(id)}">${esc(t.title)}${t.metadataStatus==='provisional'?'<span class="title-review" title="Release title or version awaiting verification"> · working title</span>':''}<small>${esc(artists.get(t.artistId)?.name||'Artist')}</small></button></td><td class="album-column"><a href="#album/${esc(a.id)}">${esc(a.title)}</a></td><td class="tools"><button class="icon-button heart" data-like="${esc(id)}" aria-label="Like ${esc(t.title)}" aria-pressed="false" title="Like song">♡</button>${actions}${t.downloadAllowed?`<a class="icon-button" href="${esc(t.src)}" download aria-label="Download ${esc(t.title)}">↓</a>`:''}</td></tr>`;
+    return `<tr data-track="${esc(id)}"><td>${String(i+1).padStart(2,'0')}</td><td><button class="song-title" data-play="${esc(id)}">${esc(t.title)}${t.metadataStatus==='provisional'?'<span class="title-review" title="Release title or version awaiting verification"> · working title</span>':''}<small>${esc(artists.get(t.artistId)?.name||'Artist')}</small></button>${watchLink(t.id)}</td><td class="album-column"><a href="#album/${esc(a.id)}">${esc(a.title)}</a></td><td class="tools"><button class="icon-button heart" data-like="${esc(id)}" aria-label="Like ${esc(t.title)}" aria-pressed="false" title="Like song">♡</button>${actions}${t.downloadAllowed?`<a class="icon-button" href="${esc(t.src)}" download aria-label="Download ${esc(t.title)}">↓</a>`:''}</td></tr>`;
   }).join('')}</tbody></table>`;
 }
 function heading(title,detail='',link=''){return `<div class="section-heading"><h2>${esc(title)}</h2>${link?`<a href="${link}">${esc(detail)} ↗</a>`:`<p>${esc(detail)}</p>`}</div>`;}
 function restrictedFeature(){
   const f=catalog.feature,a=albums.get(f.albumId);
-  return `<section class="hero restricted-hero"><img src="${esc(a.cover)}" alt="${esc(a.title)} — Cosmic Moose Sentinel artwork"><div class="hero-copy"><span class="tag"><span class="live-dot"></span> HEAVY MOOSE / ${esc(f.label)}</span><h1>Restricted.<br><em>Still playing.</em></h1><p>${esc(f.statement)}</p><button class="primary" data-start="${esc(a.id)}">▶ &nbsp; Play the album</button><a class="text-link" href="#album/${esc(a.id)}">All nine songs ↗</a></div><div class="hero-bottom">THE FEATURED ALBUM<strong>${esc(a.title)}</strong></div></section><section class="restricted-video" aria-labelledby="restricted-video-title"><button class="video-facade" data-video="${esc(f.videoId)}" aria-label="Play Bat Attack video"><img src="https://i.ytimg.com/vi/${esc(f.videoId)}/hqdefault.jpg" alt="Bat Attack video thumbnail" loading="lazy"><span class="video-play" aria-hidden="true">▶</span></button><div class="restricted-video-copy"><span class="tag">RESTRICTED / THE VIDEO</span><h2 id="restricted-video-title">${esc(f.videoTitle)}</h2><p>The third track from ${esc(a.title)}. Watch it here, then get into the full record.</p><a href="https://www.youtube.com/watch?v=${esc(f.videoId)}" target="_blank" rel="noopener">Watch on YouTube ↗</a><a href="https://goodflippinyikes.com/heavy-moose/distrokid" target="_blank" rel="noopener">The story behind Restricted ↗</a></div></section>`;
+  return `<section class="hero restricted-hero"><img src="${esc(a.cover)}" alt="${esc(a.title)} — Cosmic Moose Sentinel artwork"><div class="hero-copy"><span class="tag"><span class="live-dot"></span> HEAVY MOOSE / ${esc(f.label)}</span><h1>Restricted.<br><em>Still playing.</em></h1><p>${esc(f.statement)}</p><button class="primary" data-start="${esc(a.id)}">▶ &nbsp; Play the album</button><a class="text-link" href="#album/${esc(a.id)}">All nine songs ↗</a></div><div class="hero-bottom">THE FEATURED ALBUM<strong>${esc(a.title)}</strong></div></section><section class="restricted-video" aria-labelledby="restricted-video-title"><button class="video-facade" data-video="${esc(f.videoId)}" aria-label="Open Bat Attack video"><img src="https://i.ytimg.com/vi/${esc(f.videoId)}/hqdefault.jpg" alt="Bat Attack video thumbnail" loading="lazy"><span class="video-play" aria-hidden="true">▶</span></button><div class="restricted-video-copy"><span class="tag">RESTRICTED / THE VIDEO</span><h2 id="restricted-video-title">${esc(f.videoTitle)}</h2><p>The third track from ${esc(a.title)}. Explore the video, then get into the full record.</p><a href="https://www.youtube.com/watch?v=${esc(f.videoId)}" target="_blank" rel="noopener" data-watch-external>Watch on YouTube ↗</a><a href="https://goodflippinyikes.com/heavy-moose/distrokid" target="_blank" rel="noopener">The story behind Restricted ↗</a></div></section>`;
 }
 function render(){
+  releaseVideo();visualizer.unmount();
   const q=$('#search').value.trim();
   const [route,id]=(location.hash.replace(/^#/,'')||'discover').split('?')[0].split('/');
   document.querySelectorAll('[data-view]').forEach(a=>{
@@ -240,11 +270,16 @@ function render(){
     const found=searchCatalog(catalog,q);
     main.innerHTML=`<h1 class="page-title">Find your frequency.</h1><p class="intro">Results for “${esc(q)}”</p>
       ${heading('Songs',found.tracks.length+' playable')}${songTable(found.tracks.map(t=>t.id))}
-      ${heading('Releases',found.albums.length+' found')}${cards(found.albums,true)}`;
+      ${heading('Releases',found.albums.length+' found')}${cards(found.albums,true)}${watch.list('all',q).length?heading('Videos',watch.list('all',q).length+' found')+watchCards(watch.list('all',q)):''} `;
+  }else if(route==='watch'){
+    const params=new URLSearchParams(location.hash.split('?')[1]||'');
+    main.innerHTML=renderWatch(id,params.get('collection'),tracks,albums,(params.get('q')||'').slice(0,120));
+  }else if(route==='visualize'){
+    main.innerHTML=renderVisual();visualizer.mount(main.querySelector('#viz-stage'));
   }else if(route==='discover'){
     const available=catalog.albums.filter(a=>a.tracks.length);
-    main.innerHTML=`<section class="quick-start" aria-label="Start listening"><div><span class="eyebrow">YOUR MUSIC. YOUR MOVE.</span><h2>Stay in the music.</h2><p>${catalog.tracks.length} playable songs across the room. No account or subscription.</p></div><div class="quick-buttons"><button class="primary" data-shuffle-all>⤨ &nbsp; Shuffle everything</button><button class="secondary" data-start="all">▶ &nbsp; Play all songs</button><button class="secondary" data-resume>↻ &nbsp; Resume</button></div></section>
-    ${firstExclusiveFeature()}${restrictedFeature()}${heading('Stay for the whole record.','Browse all releases','#albums')}${cards(available.slice(0,4))}
+    main.innerHTML=`${brandHero()}<section class="quick-start" aria-label="Start listening"><div><span class="eyebrow">YOUR MUSIC. YOUR MOVE.</span><h2>Stay in the music.</h2><p>${catalog.tracks.length} playable songs across the room. No account or subscription.</p></div><div class="quick-buttons"><button class="primary" data-shuffle-all>⤨ &nbsp; Shuffle everything</button><button class="secondary" data-start="all">▶ &nbsp; Play all songs</button><button class="secondary" data-resume>↻ &nbsp; Resume</button></div></section>
+    ${firstExclusiveFeature()}<section class="experience-entry" aria-label="Explore Heavy Moose"><a href="#visualize"><span class="eyebrow">VISUAL LISTENING</span><strong>Enter the frequency.</strong><small>Moving artwork and neon environments ↗</small></a><a href="#watch"><span class="eyebrow">WATCH / CINEMA</span><strong>See the sound.</strong><small>Official Heavy Moose productions ↗</small></a></section>${restrictedFeature()}${heading('Stay for the whole record.','Browse all releases','#albums')}${cards(available.slice(0,4))}
     ${heading('Different artists. Shared instinct.','Explore the roster','#artists')}
     <div class="artist-strip">${catalog.artists.map(artistCard).join('')}</div>
     ${heading('Fresh in the catalog.','Audio availability shown on each release')}${cards(catalog.albums.slice(0,4))}`;
@@ -282,7 +317,7 @@ function render(){
       +'<section class="collection-panel"><span class="eyebrow">LISTEN ANYWHERE</span><h2>One tap from your home screen.</h2><p>Add the Listening Room to your phone for an app-like launch. No app store, no subscription, and no sign-in.</p><div class="quick-buttons"><button class="secondary" data-open-install>Get the app ↗</button></div><p class="collection-small">Installed web apps and normal browser tabs may use different storage depending on the browser; export your collection before switching browsers or phones. Android Auto catalog browsing still needs a native app.</p></section>';
     main.insertAdjacentHTML('beforeend',diagnosticsPanel());
   }else if(route==='about'){
-    main.innerHTML=`<article class="about"><span class="eyebrow">WELCOME IN</span><h1 class="page-title">A room for the music.</h1><p>The Heavy Moose / Good Flippin Vibes listening room brings independent artists together. Free listening. No subscriptions or advertisements.</p><h2>Take your music further</h2><p>Play or shuffle the entire available catalog, make playlists, like songs, reorder your queue and continue into the next release automatically. These settings, your recent tracks and playback position are saved in this browser. Clearing browser data removes them; they do not sync between devices.</p><h2>On your phone or in the car</h2><p>Install from your browser’s Add to Home Screen option. Bluetooth and lock-screen playback controls use the browser’s Media Session support, which varies with device and Android version. A web app cannot provide native Android Auto album browsing or guarantee uninterrupted background playback, so test your phone and vehicle. Reopen the app and press Play if playback is interrupted.</p><h2>Listening-only recordings</h2><p>The app shell can load without a connection after your first visit, but streaming requires internet. Restricted recordings are not cached or available for offline downloads. A permitted download button appears only if an artist explicitly enables it.</p><p><a href="https://heavymoose.com" target="_blank" rel="noopener">Heavy Moose ↗</a> · <a href="https://goodflippinvibes.com" target="_blank" rel="noopener">Good Flippin Vibes ↗</a></p></article>`;
+    main.innerHTML=`<article class="about"><span class="eyebrow">WELCOME IN</span><h1 class="page-title">A room for the music.</h1><p>The Heavy Moose / Good Flippin Vibes listening room brings independent artists together. Free listening. No subscriptions. Official YouTube videos may include YouTube advertising.</p><h2>Take your music further</h2><p>Play or shuffle the entire available catalog, make playlists, like songs, reorder your queue and continue into the next release automatically. These settings, your recent tracks and playback position are saved in this browser. Clearing browser data removes them; they do not sync between devices.</p><h2>On your phone or in the car</h2><p>Install from your browser’s Add to Home Screen option. Bluetooth and lock-screen playback controls use the browser’s Media Session support, which varies with device and Android version. A web app cannot provide native Android Auto album browsing or guarantee uninterrupted background playback, so test your phone and vehicle. Reopen the app and press Play if playback is interrupted.</p><h2>Listening-only recordings</h2><p>The app shell can load without a connection after your first visit, but streaming requires internet. Restricted recordings are not cached or available for offline downloads. A permitted download button appears only if an artist explicitly enables it.</p><p><a href="https://heavymoose.com" target="_blank" rel="noopener">Heavy Moose ↗</a> · <a href="https://goodflippinvibes.com" target="_blank" rel="noopener">Good Flippin Vibes ↗</a></p></article>`;
   }else{
     main.innerHTML='<h1 class="page-title">That frequency is quiet.</h1><p class="intro"><a href="#discover">Return to the listening room ↗</a></p>';
   }
@@ -304,7 +339,7 @@ function openPlaylistSave(id){
   $('#save-dialog').showModal();
 }
 function setMediaPosition(){
-  if('mediaSession' in navigator && typeof navigator.mediaSession.setPositionState==='function' && Number.isFinite(audio.duration) && audio.duration>0){
+  if(!cinema && 'mediaSession' in navigator && typeof navigator.mediaSession.setPositionState==='function' && Number.isFinite(audio.duration) && audio.duration>0){
     try{navigator.mediaSession.setPositionState({duration:audio.duration,playbackRate:audio.playbackRate,position:Math.min(audio.duration,Math.max(0,audio.currentTime))});}catch{}
   }
 }
@@ -384,8 +419,24 @@ async function boot(){
   }
   $('#year').textContent=new Date().getFullYear();
   $('.skip').onclick=e=>{e.preventDefault();main.focus();};
+  main.addEventListener('input',e=>{
+    const input=e.target.closest('[data-watch-search]');if(!input)return;
+    const kind=input.dataset.collection,query=input.value.slice(0,120),results=main.querySelector('[data-watch-results]');
+    if(!results)return;results.innerHTML=renderWatchResults(kind,query);
+    main.querySelectorAll('[data-watch-collection]').forEach(link=>{link.href=watchHref(link.dataset.watchCollection,query);});
+    window.history.replaceState(window.history.state,'',watchHref(kind,query));
+  });
+  main.addEventListener('change',e=>{const picker=e.target.closest('[data-viz-world]');if(picker)visualizer.setWorld(picker.value);});
+  main.addEventListener('auxclick',e=>{if(e.button===1&&e.target.closest('[data-watch-external]')){releaseVideo();userPause('youtube-external');}});
   main.addEventListener('click',e=>{
+    if(e.target.closest('[data-watch-external]')){releaseVideo();userPause('youtube-external');return;}
     const b=e.target.closest('button');if(!b||b.disabled)return;
+    if(b.dataset.watchLoad){openVideo(b.dataset.watchLoad,b);return;}
+    if(b.hasAttribute('data-watch-close')){const target=cinema?.button;releaseVideo();target?.focus();return;}
+    if(b.dataset.vizTransport){const cmd=b.dataset.vizTransport;if(cmd==='play'){if(intent==='playing')userPause('visualize');else userPlay('visualize');}else if(cmd==='previous'||cmd==='next')userSkip(cmd==='next'?1:-1,'visualize');return;}
+    if(b.dataset.vizMode){visualizer.setMode(b.dataset.vizMode);return;}
+    if(b.hasAttribute('data-viz-motion')){visualizer.toggleMotion();return;}
+    if(b.hasAttribute('data-viz-fullscreen')){visualizer.fullscreen().then(ok=>{if(!ok)toast('Full screen is not supported here.');});return;}
     if(b.dataset.play){
       const ids=[...main.querySelectorAll('tr[data-track]')].map(r=>r.dataset.track);
       playTrack(b.dataset.play,ids);return;
@@ -448,12 +499,7 @@ async function boot(){
       const p=newPlaylist('Queue mix '+(state.playlists.length+1),state.queue);
       if(p){location.hash='#playlist/'+p.id;render();toast('Queue saved as a playlist.');}return;
     }
-    if(b.dataset.video && /^[a-zA-Z0-9_-]{11}$/.test(b.dataset.video)){
-      userPause('video');const frame=document.createElement('iframe');
-      frame.src='https://www.youtube-nocookie.com/embed/'+b.dataset.video+'?autoplay=1&rel=0';
-      frame.title='Bat Attack — Heavy Moose';frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
-      frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';frame.className='video-frame';b.replaceWith(frame);return;
-    }
+    if(b.dataset.video && watch.byId.has(b.dataset.video)){location.hash='#watch/'+b.dataset.video;return;}
     if(b.dataset.start){
       const key=b.dataset.start;
       if(key==='all')state.repeat='all';
@@ -493,7 +539,7 @@ async function boot(){
   for(const id of ['#repeat','#full-repeat'])$(id).onclick=cycleRepeat;
   $('#expand-player').onclick=()=>$('#full-player').showModal();
   $('#close-player').onclick=()=>$('#full-player').close();
-  for(const id of ['#full-queue','#full-likes','#full-library'])$(id).onclick=()=>$('#full-player').close();
+  for(const id of ['#full-queue','#full-likes','#full-library','#full-visualize','#full-watch'])$(id).onclick=()=>$('#full-player').close();
   $('#save-to-playlist').onclick=()=>{
     const p=state.playlists.find(p=>p.id===$('#playlist-select').value);
     const id=$('#save-to-playlist').dataset.track;
@@ -529,13 +575,13 @@ async function boot(){
     if(intent!=='playing'||!audio.ended||recovery){diag('ended-ignored');return;}
     diag('auto-advance');skip(1,true);
   };
-  audio.onplay=()=>{internalPause=0;syncPlayer();if('mediaSession'in navigator)navigator.mediaSession.playbackState='playing';};
+  audio.onplay=()=>{if(cinema){if(!audio.paused)pauseElement();return;}internalPause=0;syncPlayer();if('mediaSession'in navigator)navigator.mediaSession.playbackState='playing';};
   audio.onplaying=()=>{if(recovery&&recovery.id===state.current){diag('retry-recovered',{attempt:recovery.attempt,at:audio.currentTime});clearTimeout(recovery.timer);recovery=null;}syncPlayer();};
   audio.onpause=()=>{
     // Read the element's current state, not just the queued event's name. A source change can
     // queue a pause that arrives after play() has already resumed the same element.
     if(!audio.paused){internalPause=0;diag('stale-pause-ignored');return;}
-    if(internalPause){internalPause=0;return;}             // our own pause or source change
+    if(internalPause){internalPause=0;visualizer.update();return;}             // our own pause or source change
     // The 'pause' that precedes 'ended' is not a user pause: keep intent and the media session
     // 'playing' so Android keeps the session (and the page) alive across the track change.
     if(audio.ended)return;
@@ -557,17 +603,8 @@ async function boot(){
   window.addEventListener('online',()=>{diag('online',{});if(recovery&&intent==='playing'){clearTimeout(recovery.timer);attemptRecovery(recovery.token,'online');}});
   window.addEventListener('offline',()=>diag('offline',{}));
   for(const type of ['playing','waiting','stalled','ended','loadedmetadata','emptied','suspend'])audio.addEventListener(type,()=>{if(diagnostics.enabled)diag('media-'+type,{});});
-  if('mediaSession'in navigator){
-    const handlers={
-      play:()=>userPlay('media-session'),
-      pause:()=>userPause('media-session'),stop:()=>userStop('media-session'),
-      nexttrack:()=>userSkip(1,'media-session'),previoustrack:()=>userSkip(-1,'media-session'),
-      seekto:d=>userSeek(d.seekTime,'media-session'),
-      seekbackward:d=>userSeek((recovery?recovery.position:audio.currentTime)-(d.seekOffset||10),'media-session'),
-      seekforward:d=>userSeek((recovery?recovery.position:audio.currentTime)+(d.seekOffset||10),'media-session')
-    };
-    for(const [action,handler] of Object.entries(handlers)){try{navigator.mediaSession.setActionHandler(action,handler);}catch{}}
-  }
+  audioMediaHandlers(true);
+  audio.addEventListener('seeked',()=>visualizer.update());
   $('#backup-file').onchange=async event=>{
     const file=event.target.files?.[0];
     event.target.value='';
@@ -608,12 +645,12 @@ async function boot(){
     $('#search').value='';if($('#full-player').open)$('#full-player').close();
     render();window.scrollTo(0,0);
   });
-  window.addEventListener('pagehide',persist);
-  document.addEventListener('visibilitychange',()=>{diag('visibility',{state:document.visibilityState});if(document.visibilityState==='hidden'){persist();diagnostics.flush();}else refreshCatalog();});
+  window.addEventListener('pagehide',()=>{releaseVideo();visualizer.unmount();persist();});
+  document.addEventListener('visibilitychange',()=>{diag('visibility',{state:document.visibilityState});if(document.visibilityState==='hidden'){releaseVideo();visualizer.update();persist();diagnostics.flush();}else{visualizer.update();refreshCatalog();}});
   window.addEventListener('pagehide',e=>{diag('pagehide',{persisted:e.persisted});diagnostics.flush();});
   for(const type of ['freeze','resume'])document.addEventListener(type,()=>{diag('lifecycle-'+type,{});if(type==='freeze')diagnostics.flush();});
   window.addEventListener('online',()=>refreshCatalog());
-  window.addEventListener('pageshow',e=>{diag('pageshow',{persisted:e.persisted});if(e.persisted)refreshCatalog(true);});
+  window.addEventListener('pageshow',e=>{diag('pageshow',{persisted:e.persisted});if(e.persisted){render();refreshCatalog(true);}});
   if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('controllerchange',()=>diag('sw-controllerchange',{}));
   diag('boot',{app:APP_VERSION,release:state.release,tracks:catalog.tracks.length,online:navigator.onLine,visibility:document.visibilityState});
   render();

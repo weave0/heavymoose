@@ -66,6 +66,19 @@ await gate('app shell loads over '+new URL(opt.base).protocol+' with catalog',as
  assert(text.includes(catalog.tracks.length+' playable songs'),'discover page does not show the track count');
  return {tracks:catalog.tracks.length,albums:catalog.albums.length};
 });
+await gate('Watch library search, collection state, and Cinema navigation (no external playback)',async()=>{
+ await page.goto(opt.base+'#watch');await page.waitForSelector('[data-watch-search]');
+ assert(await page.locator('iframe').count()===0,'unexpected video iframe');
+ await page.fill('[data-watch-search]','imma pirate');await page.waitForSelector('[data-watch-results] a[href="#watch/zfSzvucnFX8"]');
+ assert(await page.inputValue('[data-watch-search]')==='imma pirate','search focus/value lost');
+ await page.click('[data-watch-results] a[href="#watch/zfSzvucnFX8"]');await page.waitForSelector('#cinema-stage');
+ assert(await page.locator('iframe').count()===0,'Cinema opened an iframe without consent');
+ await page.goBack();await page.waitForSelector('[data-watch-search]');assert(await page.inputValue('[data-watch-search]')==='imma pirate','Back lost Watch search');
+ await page.fill('[data-watch-search]','zzzzzz-unmatched');await page.waitForSelector('.watch-empty');
+ await page.fill('[data-watch-search]','');await page.click('[data-watch-collection="official"]');
+ assert(await page.locator('[data-watch-results] .watch-card').count()>=80,'official collection incomplete');
+ await page.goto(opt.base+'#discover');await page.waitForSelector('[data-shuffle-all]');
+});
 if(opt.decodeAll)await gate('every catalog MP3 decodes in the browser (loadedmetadata, finite duration)',async()=>{
  const out=await page.evaluate(async tracks=>{const bad=[];let total=0;
   for(const t of tracks){const a=new Audio();a.preload='metadata';
@@ -80,6 +93,26 @@ await gate('shuffle everything starts real playback',async()=>{
  const s=await state();assert(s.shuffle===true,'shuffle not on');assert(s.repeat==='all','repeat not all');
  assert(await page.getAttribute('#shuffle','aria-pressed')==='true','shuffle button not pressed');
  const a=await audio();return {current:s.current,t:+a.t.toFixed(1),duration:+a.d.toFixed(1)};
+});
+await gate('Visual Worlds, verified intensity, motion-off and queue continuity',async()=>{
+ const before=await state(),t0=(await audio()).t;
+ await page.goto(opt.base+'#visualize');await page.waitForSelector('[data-viz-world]');
+ await page.waitForFunction(()=>document.querySelector('#viz-source')?.textContent.includes('recording intensity'),null,{timeout:15000});
+ for(const id of ['after-dark','infinite-within','crystal-chamber','midnight-ocean','moose-machine','listening-room']){
+  await page.selectOption('[data-viz-world]',id);assert(await page.getAttribute('#viz-stage','data-world')===id,'world not applied: '+id);
+ }
+ await page.click('[data-viz-mode="artwork"]');assert(await page.getAttribute('#viz-stage','data-visual-state')==='still','still artwork keeps moving');
+ await page.click('[data-viz-mode="living"]');await page.click('[data-viz-motion]');
+ assert(await page.getAttribute('#viz-stage','data-visual-state')==='still','motion-off keeps moving');
+ await page.click('[data-viz-motion]');
+ await page.emulateMedia({reducedMotion:'reduce'});await page.waitForFunction(()=>document.querySelector('#viz-stage')?.dataset.visualState==='still'&&document.querySelector('[data-viz-motion]')?.disabled);
+ await page.emulateMedia({reducedMotion:'no-preference'});await page.waitForFunction(()=>document.querySelector('#viz-stage')?.dataset.visualState==='moving');
+ await page.selectOption('[data-viz-world]','after-dark');
+ if(opt.shots)await page.screenshot({path:path.join(opt.shots,'after-dark-worlds.png'),fullPage:true});
+ const after=await state();assert(after.current===before.current&&JSON.stringify(after.queue)===JSON.stringify(before.queue),'world selection altered queue or song');
+ const a=await audio();assert(!a.paused&&a.t>=t0,'world selection interrupted playback');
+ await page.goto(opt.base+'#discover');await page.waitForSelector('[data-shuffle-all]');
+ return {worlds:6,current:after.current,queue:after.queue.length};
 });
 await gate('seeking jumps via HTTP byte ranges and keeps playing',async()=>{
  const before=ranged.length;
@@ -217,8 +250,8 @@ await gate('installed client with an old cached catalog and a saved pre-release 
   assert(s.queue.length===catalog.tracks.length,'saved queue not rebuilt: '+s.queue.length);assert(s.queueSource==='all'&&s.release,'release/queueSource not recorded');
   assert(BATCH3.every(al=>s.queue.some(id=>catalog.tracks.find(t=>t.id===id)?.albumId===al)),'new albums missing from the rebuilt queue');
   assert(s.likes.length===1&&s.current===old.tracks[3].id,'likes or current song lost');
-  const sw=await p.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();const names=await caches.keys();const cur=names.find(n=>n==='gfv-room-shell-v11');const hit=cur&&await (await caches.open(cur)).match(new URL('./catalog.json',location.href).href);return {script:reg?.active?.scriptURL,names,cachedTracks:hit?(await hit.json()).tracks.length:null};});
-  assert(sw.names.includes('gfv-room-shell-v11'),'current shell cache missing: '+sw.names);assert(sw.cachedTracks===catalog.tracks.length,'shell cache still holds a stale catalog: '+sw.cachedTracks);
+  const sw=await p.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();const names=await caches.keys();const cur=names.find(n=>n==='gfv-room-shell-v16');const hit=cur&&await (await caches.open(cur)).match(new URL('./catalog.json',location.href).href);return {script:reg?.active?.scriptURL,names,cachedTracks:hit?(await hit.json()).tracks.length:null};});
+  assert(sw.names.includes('gfv-room-shell-v16'),'current shell cache missing: '+sw.names);assert(sw.cachedTracks===catalog.tracks.length,'shell cache still holds a stale catalog: '+sw.cachedTracks);
   return {shown:catalog.tracks.length,queue:s.queue.length,release:s.release,cachedCatalogTracks:sw.cachedTracks};
  }finally{await b.close();}
 });
