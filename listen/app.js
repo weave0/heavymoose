@@ -1,4 +1,5 @@
 import {createDiagnostics} from './diagnostics.mjs';
+import {renderWatch,invalidateWatch,trackWatchId} from './watch.mjs';
 import {restore,nextId,searchCatalog,enqueueNext,moveInQueue,extendQueue,catalogRelease,reconcileRelease,libraryIds} from './player.mjs';
 import {createLibraryBackup,mergeLibraryBackup} from './library-backup.mjs';
 const $=s=>document.querySelector(s);
@@ -7,7 +8,7 @@ const audio=$('#audio'), main=$('#content');
 const storageKey='gfv-listening-room-v1';
 let catalog, state, artists, albums, tracks, timer, installPrompt, savingFailed=false, sourceGeneration=0;
 let history=[],plannedNext=null,lastCatalogCheck=0;
-const APP_VERSION='station-6';
+const APP_VERSION='station-6-watch-1';
 // --- Playback intent -------------------------------------------------------------------------
 // `intent` is what the listener asked for ('playing' | 'paused' | 'stopped'). Only explicit commands
 // (buttons, Media Session actions, choosing music) change it; browser-generated pause events around
@@ -117,6 +118,7 @@ function syncPlayer(){
   for(const id of ['#play','#full-play']){
     const on=intent==='playing';const b=$(id);b.textContent=on?'Ⅱ':'▶';b.setAttribute('aria-label',on?(recovery?'Pause (reconnecting)':'Pause'):'Play');
   }
+  const video=trackWatchId(state.current),watchNow=$('#full-watch');watchNow.hidden=!video;if(video)watchNow.href='#watch/'+video;else watchNow.removeAttribute('href');
   $('#like-count').textContent=state.likes.length;
   document.querySelectorAll('[data-like]').forEach(b=>{
     const yes=state.likes.includes(b.dataset.like);b.textContent=yes?'♥':'♡';
@@ -220,7 +222,7 @@ function songTable(ids,{queue=false}={}){
     const actions=queue?
       `<button class="icon-button" data-up="${i}" aria-label="Move ${esc(t.title)} up" title="Move up" ${i===0?'disabled':''}>↑</button><button class="icon-button" data-down="${i}" aria-label="Move ${esc(t.title)} down" title="Move down" ${i===ids.length-1?'disabled':''}>↓</button><button class="icon-button" data-remove="${i}" aria-label="Remove ${esc(t.title)} from queue" title="Remove">×</button>`:
       `<button class="icon-button" data-next="${esc(id)}" aria-label="Play ${esc(t.title)} next" title="Play next">↳</button><button class="icon-button" data-add="${esc(id)}" aria-label="Add ${esc(t.title)} to queue" title="Add to queue">+</button><button class="icon-button" data-save="${esc(id)}" aria-label="Save ${esc(t.title)} to a playlist" title="Save to playlist">▦</button>`;
-    return `<tr data-track="${esc(id)}"><td>${String(i+1).padStart(2,'0')}</td><td><button class="song-title" data-play="${esc(id)}">${esc(t.title)}${t.metadataStatus==='provisional'?'<span class="title-review" title="Release title or version awaiting verification"> · working title</span>':''}<small>${esc(artists.get(t.artistId)?.name||'Artist')}</small></button></td><td class="album-column"><a href="#album/${esc(a.id)}">${esc(a.title)}</a></td><td class="tools"><button class="icon-button heart" data-like="${esc(id)}" aria-label="Like ${esc(t.title)}" aria-pressed="false" title="Like song">♡</button>${actions}${t.downloadAllowed?`<a class="icon-button" href="${esc(t.src)}" download aria-label="Download ${esc(t.title)}">↓</a>`:''}</td></tr>`;
+    return `<tr data-track="${esc(id)}"><td>${String(i+1).padStart(2,'0')}</td><td><button class="song-title" data-play="${esc(id)}">${esc(t.title)}${t.metadataStatus==='provisional'?'<span class="title-review" title="Release title or version awaiting verification"> · working title</span>':''}<small>${esc(artists.get(t.artistId)?.name||'Artist')}</small></button>${trackWatchId(id)?`<a class="watch-song-link" href="#watch/${trackWatchId(id)}">Watch video ↗</a>`:''}</td><td class="album-column"><a href="#album/${esc(a.id)}">${esc(a.title)}</a></td><td class="tools"><button class="icon-button heart" data-like="${esc(id)}" aria-label="Like ${esc(t.title)}" aria-pressed="false" title="Like song">♡</button>${actions}${t.downloadAllowed?`<a class="icon-button" href="${esc(t.src)}" download aria-label="Download ${esc(t.title)}">↓</a>`:''}</td></tr>`;
   }).join('')}</tbody></table>`;
 }
 function heading(title,detail='',link=''){return `<div class="section-heading"><h2>${esc(title)}</h2>${link?`<a href="${link}">${esc(detail)} ↗</a>`:`<p>${esc(detail)}</p>`}</div>`;}
@@ -229,6 +231,7 @@ function restrictedFeature(){
   return `<section class="hero restricted-hero"><img src="${esc(a.cover)}" alt="${esc(a.title)} — Cosmic Moose Sentinel artwork"><div class="hero-copy"><span class="tag"><span class="live-dot"></span> HEAVY MOOSE / ${esc(f.label)}</span><h1>Restricted.<br><em>Still playing.</em></h1><p>${esc(f.statement)}</p><button class="primary" data-start="${esc(a.id)}">▶ &nbsp; Play the album</button><a class="text-link" href="#album/${esc(a.id)}">All nine songs ↗</a></div><div class="hero-bottom">THE FEATURED ALBUM<strong>${esc(a.title)}</strong></div></section><section class="restricted-video" aria-labelledby="restricted-video-title"><button class="video-facade" data-video="${esc(f.videoId)}" aria-label="Play Bat Attack video"><img src="https://i.ytimg.com/vi/${esc(f.videoId)}/hqdefault.jpg" alt="Bat Attack video thumbnail" loading="lazy"><span class="video-play" aria-hidden="true">▶</span></button><div class="restricted-video-copy"><span class="tag">RESTRICTED / THE VIDEO</span><h2 id="restricted-video-title">${esc(f.videoTitle)}</h2><p>The third track from ${esc(a.title)}. Watch it here, then get into the full record.</p><a href="https://www.youtube.com/watch?v=${esc(f.videoId)}" target="_blank" rel="noopener">Watch on YouTube ↗</a><a href="https://goodflippinyikes.com/heavy-moose/distrokid" target="_blank" rel="noopener">The story behind Restricted ↗</a></div></section>`;
 }
 function render(){
+  invalidateWatch();
   const q=$('#search').value.trim();
   const [route,id]=(location.hash.replace(/^#/,'')||'discover').split('?')[0].split('/');
   document.querySelectorAll('[data-view]').forEach(a=>{
@@ -236,6 +239,11 @@ function render(){
       (route==='artist'&&a.dataset.view==='artists') || (route==='playlist'&&a.dataset.view==='playlists');
     a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   });
+  $('#search').placeholder=route==='watch'?'Search videos':'Search artists, records, songs';
+  $('#search').setAttribute('aria-label',route==='watch'?'Search videos':'Search artists, albums and songs');
+  if(route==='watch'){
+    renderWatch({main,id,query:q,catalog,page:Number(new URLSearchParams(location.hash.split('?')[1]||'').get('page')||1)});syncPlayer();return;
+  }
   if(q){
     const found=searchCatalog(catalog,q);
     main.innerHTML=`<h1 class="page-title">Find your frequency.</h1><p class="intro">Results for “${esc(q)}”</p>
@@ -384,6 +392,13 @@ async function boot(){
   }
   $('#year').textContent=new Date().getFullYear();
   $('.skip').onclick=e=>{e.preventDefault();main.focus();};
+  // Explicit outbound Watch actions pause music through the existing intent path. Browsing does not.
+  function pauseForWatch(e){
+    if(!e.target.closest('a[data-watch-external]')||e.type==='auxclick'&&e.button!==1)return;
+    if(intent==='playing'||!audio.paused){if(!recovery&&!audio.error&&!audio.seeking&&Number.isFinite(audio.currentTime))state.time=audio.currentTime;userPause('watch-external');}
+  }
+  main.addEventListener('click',pauseForWatch);
+  main.addEventListener('auxclick',pauseForWatch);
   main.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b||b.disabled)return;
     if(b.dataset.play){
