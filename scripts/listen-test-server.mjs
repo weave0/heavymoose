@@ -1,6 +1,8 @@
 // Local test server: serves a built Listening Room directory; /assets/audio/* that is not present
 // locally is forwarded (with Range) to the production host. Mirrors Pages: nested assets/audio/404.html
 // with no-store for missing audio, SPA index.html fallback elsewhere. Test use only.
+// Pass 'none' as the upstream to disable the production fallback: a release gate must prove the frozen
+// copy on its own, so a missing local MP3 then answers the no-store 404 instead of production's bytes.
 import http from 'node:http';import {Transform} from 'node:stream';import fs from 'node:fs';import path from 'node:path';import https from 'node:https';
 const [dir,port='3020',upstream='https://listen.heavymoose.com']=process.argv.slice(2);
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webmanifest':'application/manifest+json','.mp3':'audio/mpeg'};
@@ -33,7 +35,7 @@ http.createServer((req,res)=>{
   if(isAudio)return audioOut(req,res,p,200,{...h,'content-length':size},fs.createReadStream(file));
   res.writeHead(200,{...h,'content-length':size});if(req.method==='HEAD')return res.end();return fs.createReadStream(file).pipe(res);
  }
- if(p.startsWith('/assets/audio/')&&p.endsWith('.mp3')&&!p.includes('__missing')){
+ if(upstream!=='none'&&p.startsWith('/assets/audio/')&&p.endsWith('.mp3')&&!p.includes('__missing')){
   if(ctl.drop&&p.includes(ctl.drop)){req.socket.destroy();return;}
   const up=https.request(upstream+u.pathname,{method:req.method,headers:req.headers.range?{range:req.headers.range}:{}},r=>{const h={...r.headers};delete h['set-cookie'];audioOut(req,res,p,r.statusCode,h,r);});
   up.on('error',()=>{res.writeHead(502);res.end();});return up.end();

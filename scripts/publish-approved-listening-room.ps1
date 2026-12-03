@@ -155,7 +155,7 @@ try {
     & robocopy $ArtifactDir $copy /E /NFL /NDL /NJH /NJS /NP | Out-Null
     if ($LASTEXITCODE -ge 8) { throw 'Could not copy the artifact for local range tests.' }
     Run-Step 'Served copy is identical to the frozen artifact' 'node' @('scripts/listen-artifact.cjs','hash',$copy)
-    $server = Start-Process -FilePath node -ArgumentList @('scripts/listen-test-server.mjs',"`"$(Join-Path $copy 'listen')`"","$LocalPort") -PassThru -WindowStyle Hidden
+    $server = Start-Process -FilePath node -ArgumentList @('scripts/listen-test-server.mjs',"`"$(Join-Path $copy 'listen')`"","$LocalPort",'none') -PassThru -WindowStyle Hidden
     try {
       Start-Sleep -Seconds 2
       $local = "http://127.0.0.1:$LocalPort/"
