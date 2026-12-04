@@ -1,13 +1,13 @@
 {
  "schema": 1,
  "packageName": "com.heavymoose.listen",
- "versionCode": 5,
- "versionName": "0.2.2-test",
- "url": "heavymoose-listening-room-0.2.2-test.apk",
- "sha256": "4720b5701a31eff3893cf8f5010b1306733420352011c0e2c50581d0352057d5",
- "size": 5066189,
+ "versionCode": 6,
+ "versionName": "0.2.3-test",
+ "url": "heavymoose-listening-room-0.2.3-test.apk",
+ "sha256": "97a44d7c8584c2c1865e66682dd25ccfa65f434f08292a62c0c38b2a3232ded8",
+ "size": 5406277,
  "signerSha256": "80551ec833c9215dd746e846c1f64899a1047d8e3eada67709d96a45e474b92c",
  "minSdk": 26,
  "released": "2026-12-03",
- "notes": "Native Media3 player for the locked screen, Bluetooth and the car. In-app updates."
+ "notes": "Native Media3 player for the locked screen, Bluetooth and the car. Updates itself: a quiet notification when a new version is out."
 }
