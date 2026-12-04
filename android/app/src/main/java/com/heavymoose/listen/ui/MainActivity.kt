@@ -134,8 +134,8 @@ class MainActivity : Activity() {
         setColor(fill); cornerRadius = dp(radiusDp).toFloat(); setStroke(dp(1), stroke)
     }
 
-    private fun button(label: String, primary: Boolean = false, onClick: () -> Unit) = Button(this).apply {
-        text = label; isAllCaps = false; setOnClickListener { onClick() }
+    private fun button(label: String, primary: Boolean = false, onClick: (View) -> Unit) = Button(this).apply {
+        text = label; isAllCaps = false; setOnClickListener { onClick(it) }
         setTextColor(if (primary) night else ink); textSize = if (label.length <= 2) 20f else 15f
         background = if (primary) pill(pink, pink) else pill(surface, edge)
         stateListAnimator = null
@@ -153,8 +153,18 @@ class MainActivity : Activity() {
         val titles = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(10), 0, 0, 0) }
         titles.addView(text(22f, bold = true).apply { text = "HEAVY MOOSE"; letterSpacing = 0.12f })
         titles.addView(text(11f, cyan, bold = true).apply { text = "AFTER DARK · THE LISTENING ROOM"; letterSpacing = 0.18f })
-        header.addView(titles)
+        header.addView(titles, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        // Overflow menu (no action bar: the After Dark header replaces it).
+        header.addView(button("⋮") { v -> showMenu(v) }.apply { contentDescription = "More options"; background = null; setTextColor(muted) },
+            LinearLayout.LayoutParams(dp(44), dp(44)))
         root.addView(header)
+        // targetSdk 35 draws edge to edge on Android 15: keep the header and the bottom button clear of
+        // the status and navigation bars on every Android version.
+        root.setOnApplyWindowInsetsListener { v, insets ->
+            @Suppress("DEPRECATION")
+            v.setPadding(dp(16), dp(12) + insets.systemWindowInsetTop, dp(16), dp(8) + insets.systemWindowInsetBottom)
+            insets
+        }
         status = text(12f, muted).apply { setPadding(0, dp(8), 0, dp(10)) }
         root.addView(status)
 
@@ -339,6 +349,13 @@ class MainActivity : Activity() {
     private fun toast(s: String) { lastMessage = s; Toast.makeText(this, s, Toast.LENGTH_LONG).show() }
 
     // ---- Menu: catalog, collection backup, diagnostics -----------------------------------------------
+
+    private fun showMenu(anchor: View) {
+        val popup = android.widget.PopupMenu(this, anchor)
+        onCreateOptionsMenu(popup.menu); onPrepareOptionsMenu(popup.menu)
+        popup.setOnMenuItemClickListener { onOptionsItemSelected(it) }
+        popup.show()
+    }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menu.add(0, 1, 0, "Refresh catalog now")

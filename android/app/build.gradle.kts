@@ -16,8 +16,8 @@ android {
         applicationId = "com.heavymoose.listen"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.2.0-test"
+        versionCode = 4
+        versionName = "0.2.1-test"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "CATALOG_URL", "\"https://listen.heavymoose.com/catalog.json\"")
         buildConfigField("boolean", "DIAGNOSTICS_DEFAULT_ON", "true")
