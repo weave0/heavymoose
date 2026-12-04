@@ -46,7 +46,7 @@ The e2e script records the SHA-256 of the APK and of the copy installed on the d
 `HM_KEYSTORE`, `HM_KEYSTORE_PASSWORD`, optional `HM_KEY_ALIAS` (default `hm-test`), `HM_KEY_PASSWORD`.
 The owner's test keystore lives on WeaverASUS under `C:\Users\brett\hm-release\android\` and is never
 committed (`*.jks`, `*.keystore` are git-ignored). Keep using the same keystore so updates install over the
-previous test build (0.1.0-test → 0.1.1-test → 0.2.0-test → 0.2.1-test install as updates); a debug-signed APK from CI is a different
+previous test build (0.1.0-test → 0.1.1-test → 0.2.0-test → 0.2.1-test → 0.2.2-test install as updates); a debug-signed APK from CI is a different
 signature and requires uninstalling first, which deletes the saved collection.
 
 ## Installing on a phone (sideload, no Play Store)
@@ -57,6 +57,15 @@ signature and requires uninstalling first, which deletes the saved collection.
    Then *Customise launcher* → tick Heavy Moose.
 
 No Google Play registration was made (that requires the owner's explicit approval and a one-time fee).
+
+## 0.2.2-test (2026-12-03)
+
+In-app updates (versionCode 5). The app reads `https://listen.heavymoose.com/android/latest.json` on launch
+at most once a day (or ⋮ → Check for updates), offers **Update** only for a higher versionCode of this package
+signed by the same certificate, downloads after the tap, verifies SHA-256 and signer, and hands the APK to
+Android's package installer (the listener confirms). New permission: `REQUEST_INSTALL_PACKAGES`. Design,
+privacy and evidence: `docs/android-distribution-and-updates.md`; e2e: `scripts/update-flow.sh`.
+`-PhmVersionCode/-PhmVersionName` exist only to build a "next version" for that test.
 
 ## 0.2.1-test (2026-12-03)
 
@@ -69,4 +78,4 @@ layout pads for the status and navigation bars on every Android version. version
 - Locked + Doze transitions on the real network: `scripts/doze-transitions.sh <apk> <out> [n=12] [skim-ms=20000]`
   (screen off, battery unplugged, `dumpsys deviceidle force-idle deep`; every check required).
 - Owner phone test kit: `C:\Users\brett\hm-release\android\PHONE-TEST-KIT.md` (not in git).
-- Distribution proposal (not enacted): `docs/android-apk-distribution-proposal.md`.
+- Distribution and in-app updates (implemented; download page in a preview candidate, not published): `docs/android-distribution-and-updates.md`.

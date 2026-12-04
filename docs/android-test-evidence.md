@@ -122,6 +122,7 @@ unresolved until it is observed on the actual phone and head unit.
 | — AudioFocusTest | nav prompt keeps playing; call pauses then resumes; another media app → pause and stays paused; resumes only on user Play | same |
 | — DiagnosticsCoverageTest | power_state (Doze, battery saver, unrestricted, standby bucket), media_streams, transitions with doze/interactive, share-sheet report | same |
 | Doze + locked, real network (`doze-transitions.sh`, 12 transitions, 20 s skim) | **PASS**: 12/12 automatic transitions, screen off, deep IDLE in 24/24 samples, 12/12 transitions logged with `doze:true`, 0 player errors, 0 automatic pauses | **PASS**: same numbers |
+| Strict e2e (`emulator-e2e.sh`: locked window, call, network dead zone + recovery, 11 min pause + media key, process death + controller-only resume) | **PASS** with 15 min locked (4 automatic transitions; attempt 1 with 5 min fell inside the 8-min song word-01, so 0 transitions — no errors) | **PASS** with 5 min locked; 0 player errors / automatic pauses |
 
 Diagnostics added: `doze`, `battery_saver`, `power_state` (on service start and every screen-off),
 `media_streams` (count of active media streams — other apps' playback shows up here; Android does not
@@ -133,3 +134,29 @@ sessions would need a notification-listener permission, which the app deliberate
 Still unproven (physical only): real phone locked for 60 min on cellular, Bluetooth buttons, Android
 Auto (unproven), steering-wheel Next, OEM battery managers. The vehicle incident stays unresolved until
 observed on the owner's phone and head unit.
+
+## 0.2.1-test — 2026-12-03 (SIMULATED devices) — header fix only
+
+`heavymoose-listening-room-0.2.1-test.apk`, versionCode 4, from b09da86, SHA-256
+`65b9b7543adb2d8476318f9ebbfbe49cd12ac6c6c734f61941361e7c5e6eab47`, same signer. Updates over 0.2.0-test on API 34 and 35.
+Unit 29/29 · instrumented API 34 OK (21) / API 35 OK (22) · Doze 12/12 automatic transitions, IDLE 24/24,
+0 errors on both · e2e API 35 PASS (5 min locked, call, dead zone, 11 min pause, process death).
+Screenshot `evidence\native-0.2.1-2026-12-03\ui-api35.png`: After Dark header visible below the status bar.
+
+## 0.2.2-test — 2026-12-03 (SIMULATED devices) — in-app updates
+
+`heavymoose-listening-room-0.2.2-test.apk`, versionCode 5, from 8704442, 5,066,189 bytes, SHA-256
+`4720b5701a31eff3893cf8f5010b1306733420352011c0e2c50581d0352057d5`, signer `80551ec8…b92c` (unchanged).
+
+| Suite | API 34 | API 35 |
+|---|---|---|
+| Unit (JVM) | 35/35 (adds UpdateManifestTest) | — |
+| Instrumented | OK (21 tests) | OK (22 tests) |
+| Doze + locked, 12 transitions | PASS: 12/12, IDLE 24/24, 0 errors | PASS (see `evidence\native-0.2.2-2026-12-03`) |
+| In-app update flow (`update-flow.sh`, local server) | **PASS** | **PASS** |
+
+Update flow details: tampered SHA-256 refused; foreign-signed APK (debug key, correct SHA-256, higher
+versionCode) refused; missing "install unknown apps" permission → explanation + Android setting; genuine
+versionCode 5 → 6 (same signer) verified, Android installer "Do you want to update this app?" confirmed,
+`INSTALL_SUCCEEDED`, installed bytes = served APK. Requests: `User-Agent: HeavyMooseListen`, `Cache-Control`,
+Host, Connection, Accept-Encoding only. Evidence `C:\Users\brett\hm-release\android\evidence\update-flow-2026-12-03\`.

@@ -46,3 +46,10 @@ queue, JS-driven transition) we are eliminating.
 - Full live catalog (196 songs, catalog release `196-22ht06`, 15 releases with recordings of 39), incl.
   the app-exclusive Mooseium (tagged APP EXCLUSIVE); track IDs unchanged; downloads stay off.
 - Local diagnostics with a share sheet (see `docs/android-test-evidence.md`).
+
+## Since 0.2.0-test
+- 0.2.1-test: Android 15 draws apps edge to edge (targetSdk 35), which hid the After Dark header under the
+  action bar; the screen now has no action bar (⋮ menu in the header) and pads for the system bars.
+- 0.2.2-test: in-app updates from the public download page (`docs/android-distribution-and-updates.md`).
+  Distribution is the consumer path only: listeners (and the owner) download from
+  listen.heavymoose.com/android/ and update inside the app; no adb or private installs.

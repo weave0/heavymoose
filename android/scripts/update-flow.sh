@@ -40,7 +40,7 @@ screen_has() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb ex
 manifest() { # $1 apk file name served, $2 sha, $3 size, $4 versionCode, $5 versionName
   printf '{"schema":1,"packageName":"%s","versionCode":%s,"versionName":"%s","url":"%s","sha256":"%s","size":%s,"signerSha256":"%s","minSdk":26,"notes":"Local update-flow test"}\n' \
     "$PKG" "$4" "$5" "$1" "$2" "$3" "$SIGNER" > "$OUT/www/android/latest.json"; }
-launch_check() { adb logcat -c; adb shell am start -W -n $PKG/.ui.MainActivity --es com.heavymoose.listen.TEST_UPDATE_MANIFEST "http://127.0.0.1:$PORT/android/latest.json" >/dev/null; }
+launch_check() { adb shell input keyevent KEYCODE_HOME; sleep 1; adb logcat -c; adb shell am start -W -n $PKG/.ui.MainActivity --es com.heavymoose.listen.TEST_UPDATE_MANIFEST "http://127.0.0.1:$PORT/android/latest.json" >/dev/null; }
 wait_diag() { for _ in $(seq 1 "${2:-60}"); do diag | grep -q "$1" && return 0; sleep 1; done; return 1; }
 
 SIGNER=$(apksigner_sha "$OLD")
@@ -51,7 +51,7 @@ require "next version has the same signer" [ "$(apksigner_sha "$NEW")" = "$SIGNE
 require "foreign APK really has another signer" [ "$(apksigner_sha "$FOREIGN")" != "$SIGNER" ]
 cp "$NEW" "$OUT/www/android/next.apk"; cp "$FOREIGN" "$OUT/www/android/foreign.apk"
 node -e '
-const http=require("http"),fs=require("fs"),path=require("path"),root=process.argv[1];
+const http=require("http"),fs=require("fs"),path=require("path"),root=path.resolve(process.argv[1]);
 http.createServer((q,s)=>{const p=path.join(root,decodeURIComponent(q.url.split("?")[0]));
  console.log(new Date().toISOString(),q.method,q.url,JSON.stringify(q.headers));
  if(!p.startsWith(root)||!fs.existsSync(p)||fs.statSync(p).isDirectory()){s.writeHead(404);return s.end();}
