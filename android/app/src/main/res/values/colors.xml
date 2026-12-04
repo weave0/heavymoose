@@ -1,3 +1,12 @@
 <resources>
-    <color name="hm_icon_background">#FF151B16</color>
+    <!-- Heavy Moose After Dark palette (same values as the Listening Room web app). -->
+    <color name="hm_night">#FF09060F</color>
+    <color name="hm_surface">#FF181025</color>
+    <color name="hm_edge">#FF30154B</color>
+    <color name="hm_pink">#FFFF55CD</color>
+    <color name="hm_cyan">#FF52F5EC</color>
+    <color name="hm_violet">#FFA66CFF</color>
+    <color name="hm_text">#FFF8F2FF</color>
+    <color name="hm_muted">#FFB7A6C8</color>
+    <color name="hm_icon_background">#FF09060F</color>
 </resources>

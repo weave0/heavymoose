@@ -80,10 +80,65 @@ class SystemMonitors(
                 else -> return
             }
             Diagnostics.log(e, "playing" to isPlaying())
+            if (e == "screen_off") snapshot("screen_off")
+        }
+    }
+
+    private val power = context.getSystemService(android.os.PowerManager::class.java)
+
+    /** Doze (device idle), battery saver and the app's standby/restriction state: the usual suspects when a
+     *  locked phone stops between songs. Logged as they change and with every environment snapshot. */
+    private val powerReceiver = object : BroadcastReceiver() {
+        override fun onReceive(c: Context, intent: Intent) {
+            when (intent.action) {
+                android.os.PowerManager.ACTION_DEVICE_IDLE_MODE_CHANGED ->
+                    Diagnostics.log("doze", "idle" to power.isDeviceIdleMode, "playing" to isPlaying())
+                android.os.PowerManager.ACTION_POWER_SAVE_MODE_CHANGED ->
+                    Diagnostics.log("battery_saver", "on" to power.isPowerSaveMode, "playing" to isPlaying())
+            }
+        }
+    }
+
+    fun snapshot(reason: String) {
+        try {
+            val usm = context.getSystemService(android.app.usage.UsageStatsManager::class.java)
+            val actm = context.getSystemService(android.app.ActivityManager::class.java)
+            Diagnostics.log(
+                "power_state", "reason" to reason,
+                "doze" to power.isDeviceIdleMode,
+                "batterySaver" to power.isPowerSaveMode,
+                "batteryUnrestricted" to power.isIgnoringBatteryOptimizations(context.packageName),
+                "backgroundRestricted" to (if (android.os.Build.VERSION.SDK_INT >= 28) actm.isBackgroundRestricted else null),
+                "standbyBucket" to (if (android.os.Build.VERSION.SDK_INT >= 28) bucketName(usm.appStandbyBucket) else null),
+                "interactive" to power.isInteractive,
+                "playing" to isPlaying(),
+            )
+        } catch (e: Exception) { Diagnostics.log("monitor_error", "what" to "power_state", "error" to e.javaClass.simpleName) }
+    }
+
+    /**
+     * Other apps' audio playback (anonymous: Android reports usage types, not package names). When our
+     * playback stops and another media stream starts, the export shows it — the signature of another
+     * app (e.g. a car's default music app) taking over after a Next press.
+     */
+    private var othersPlaying = -1
+    private val playbackCallback = object : AudioManager.AudioPlaybackCallback() {
+        override fun onPlaybackConfigChanged(configs: MutableList<android.media.AudioPlaybackConfiguration>) {
+            val media = configs.count { it.audioAttributes.usage == android.media.AudioAttributes.USAGE_MEDIA }
+            if (media != othersPlaying) {
+                othersPlaying = media
+                Diagnostics.log("media_streams", "activeMediaStreams" to media, "weArePlaying" to isPlaying())
+            }
         }
     }
 
     fun start() {
+        ContextCompat.registerReceiver(context, powerReceiver, IntentFilter().apply {
+            addAction(android.os.PowerManager.ACTION_DEVICE_IDLE_MODE_CHANGED)
+            addAction(android.os.PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
+        }, ContextCompat.RECEIVER_NOT_EXPORTED)
+        try { am.registerAudioPlaybackCallback(playbackCallback, main) } catch (e: Exception) { Diagnostics.log("monitor_error", "what" to "playback_callback", "error" to e.javaClass.simpleName) }
+        snapshot("service_start")
         try { cm.registerDefaultNetworkCallback(networkCallback, main) } catch (e: Exception) { Diagnostics.log("monitor_error", "what" to "network", "error" to e.javaClass.simpleName) }
         am.registerAudioDeviceCallback(audioDeviceCallback, main)
         ContextCompat.registerReceiver(context, screenReceiver, IntentFilter().apply {
@@ -96,9 +151,16 @@ class SystemMonitors(
         try { cm.unregisterNetworkCallback(networkCallback) } catch (_: Exception) {}
         am.unregisterAudioDeviceCallback(audioDeviceCallback)
         try { context.unregisterReceiver(screenReceiver) } catch (_: Exception) {}
+        try { context.unregisterReceiver(powerReceiver) } catch (_: Exception) {}
+        try { am.unregisterAudioPlaybackCallback(playbackCallback) } catch (_: Exception) {}
     }
 
     companion object {
+        fun bucketName(b: Int): String = when (b) {
+            10 -> "active"; 20 -> "working_set"; 30 -> "frequent"; 40 -> "rare"; 45 -> "restricted"; 5 -> "exempted"
+            else -> "bucket_$b"
+        }
+
         fun typeName(type: Int): String = when (type) {
             AudioDeviceInfo.TYPE_BLUETOOTH_A2DP -> "bluetooth_a2dp"
             AudioDeviceInfo.TYPE_BLUETOOTH_SCO -> "bluetooth_sco"

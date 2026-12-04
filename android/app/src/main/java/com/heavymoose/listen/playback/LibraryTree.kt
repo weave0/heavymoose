@@ -27,6 +27,7 @@ object LibraryTree {
     const val SONGS = "hm:songs"
     const val LIKES = "hm:likes"
     const val SHUFFLE_ALL = "hm:shuffle-all"
+    const val EXTRA_APP_EXCLUSIVE = "hm.appExclusive"
     private const val ALBUM = "hm:album/"
     private const val ALBUM_TRACK = "hm:at/"
     private const val SONG_TRACK = "hm:st/"
@@ -84,6 +85,7 @@ object LibraryTree {
                         .setArtworkUri(art(a.coverUrl))
                         .setIsBrowsable(true).setIsPlayable(false)
                         .setMediaType(MediaMetadata.MEDIA_TYPE_ALBUM)
+                        .setExtras(android.os.Bundle().apply { putBoolean(EXTRA_APP_EXCLUSIVE, a.appExclusive) })
                         .build(),
                 ).build()
             }

@@ -30,8 +30,11 @@ class ArtworkProvider : ContentProvider() {
 
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
         val ctx = context ?: throw FileNotFoundException()
+        if (uri.lastPathSegment == BRAND) return ParcelFileDescriptor.open(brand(ctx), ParcelFileDescriptor.MODE_READ_ONLY)
         val url = decode(uri) ?: throw FileNotFoundException("bad artwork uri")
-        val file = cached(ctx, url)
+        // A cover that cannot be fetched (offline, moved) falls back to the After Dark brand art, so the
+        // notification, lock screen and car never show an empty square.
+        val file = try { cached(ctx, url) } catch (_: Exception) { brand(ctx) }
         return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
     }
 
@@ -43,6 +46,19 @@ class ArtworkProvider : ContentProvider() {
     companion object {
         const val AUTHORITY = "com.heavymoose.listen.artwork"
         private const val MAX_EDGE = 640
+        private const val BRAND = "brand"
+
+        /** After Dark brand artwork (bundled), used when a release has no cover or it cannot be loaded. */
+        val BRAND_URI: Uri = Uri.Builder().scheme("content").authority(AUTHORITY).appendPath(BRAND).build()
+
+        @Synchronized
+        private fun brand(ctx: Context): File {
+            val out = File(File(ctx.cacheDir, "artwork").apply { mkdirs() }, "brand-after-dark.jpg")
+            if (!out.exists() || out.length() == 0L) {
+                ctx.resources.openRawResource(com.heavymoose.listen.R.raw.hm_brand_art).use { i -> out.outputStream().use { i.copyTo(it) } }
+            }
+            return out
+        }
 
         fun uriFor(httpsUrl: String?): Uri? {
             if (httpsUrl.isNullOrBlank()) return null

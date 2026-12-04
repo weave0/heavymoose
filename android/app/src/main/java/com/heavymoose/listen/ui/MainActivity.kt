@@ -17,6 +17,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.Button
+import android.widget.ImageView
+import android.graphics.drawable.GradientDrawable
 import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.TextView
@@ -57,6 +59,7 @@ class MainActivity : Activity() {
     private lateinit var playButton: Button
     private lateinit var likeButton: Button
     private lateinit var shuffleButton: Button
+    private lateinit var nowArt: ImageView
     private lateinit var albumList: ListView
     private var albums: List<MediaItem> = emptyList()
     private var liked = false
@@ -90,6 +93,10 @@ class MainActivity : Activity() {
             command(PlaybackService.CMD_REFRESH_IF_STALE)
             loadAlbums()
             render()
+            if (BuildConfig.TEST_HOOKS && (intent?.getLongExtra(EXTRA_TEST_SKIM_MS, 0L) ?: 0L) > 0L) {
+                command(PlaybackService.CMD_TEST_SKIM, Bundle().apply { putLong("ms", intent!!.getLongExtra(EXTRA_TEST_SKIM_MS, 0L)) })
+                intent?.removeExtra(EXTRA_TEST_SKIM_MS)
+            }
             if (BuildConfig.TEST_HOOKS && intent?.getStringExtra(EXTRA_AUTOPLAY) == "shuffle") {
                 intent?.removeExtra(EXTRA_AUTOPLAY)
                 shuffleAll()
@@ -109,46 +116,95 @@ class MainActivity : Activity() {
 
     private fun dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt()
 
-    private fun text(size: Float, color: Int = Color.WHITE, bold: Boolean = false) = TextView(this).apply {
+    // After Dark palette (res/values/colors.xml; same values as the Listening Room web app).
+    private val night = 0xFF09060F.toInt()
+    private val surface = 0xFF181025.toInt()
+    private val edge = 0xFF30154B.toInt()
+    private val pink = 0xFFFF55CD.toInt()
+    private val cyan = 0xFF52F5EC.toInt()
+    private val violet = 0xFFA66CFF.toInt()
+    private val ink = 0xFFF8F2FF.toInt()
+    private val muted = 0xFFB7A6C8.toInt()
+
+    private fun text(size: Float, color: Int = ink, bold: Boolean = false) = TextView(this).apply {
         setTextColor(color); textSize = size; if (bold) typeface = Typeface.DEFAULT_BOLD
     }
 
-    private fun button(label: String, onClick: () -> Unit) = Button(this).apply {
+    private fun pill(fill: Int, stroke: Int, radiusDp: Int = 22) = GradientDrawable().apply {
+        setColor(fill); cornerRadius = dp(radiusDp).toFloat(); setStroke(dp(1), stroke)
+    }
+
+    private fun button(label: String, primary: Boolean = false, onClick: () -> Unit) = Button(this).apply {
         text = label; isAllCaps = false; setOnClickListener { onClick() }
+        setTextColor(if (primary) night else ink); textSize = if (label.length <= 2) 20f else 15f
+        background = if (primary) pill(pink, pink) else pill(surface, edge)
+        stateListAnimator = null
     }
 
     private fun buildUi(): View {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.BLACK)
-            setPadding(dp(16), dp(16), dp(16), dp(8))
+            setBackgroundColor(night)
+            setPadding(dp(16), dp(12), dp(16), dp(8))
         }
-        root.addView(text(26f, bold = true).apply { text = "HEAVY MOOSE" })
-        root.addView(text(14f, Color.LTGRAY).apply { text = "Listening Room · native test build ${BuildConfig.VERSION_NAME}" })
-        status = text(13f, Color.GRAY).apply { setPadding(0, dp(6), 0, dp(12)) }
+        val header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        header.addView(ImageView(this).apply { setImageResource(com.heavymoose.listen.R.drawable.hm_emblem); contentDescription = "Heavy Moose" },
+            LinearLayout.LayoutParams(dp(48), dp(48)))
+        val titles = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(10), 0, 0, 0) }
+        titles.addView(text(22f, bold = true).apply { text = "HEAVY MOOSE"; letterSpacing = 0.12f })
+        titles.addView(text(11f, cyan, bold = true).apply { text = "AFTER DARK · THE LISTENING ROOM"; letterSpacing = 0.18f })
+        header.addView(titles)
+        root.addView(header)
+        status = text(12f, muted).apply { setPadding(0, dp(8), 0, dp(10)) }
         root.addView(status)
-        nowTitle = text(20f, bold = true).apply { text = "Nothing playing" }
-        nowSub = text(14f, Color.LTGRAY)
-        root.addView(nowTitle); root.addView(nowSub)
+
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            background = pill(surface, edge, 18); setPadding(dp(12), dp(12), dp(12), dp(12))
+        }
+        nowArt = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER_CROP; setImageResource(com.heavymoose.listen.R.drawable.hm_emblem); contentDescription = "Artwork" }
+        card.addView(nowArt, LinearLayout.LayoutParams(dp(84), dp(84)))
+        val nowText = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), 0, 0, 0) }
+        nowText.addView(text(10f, pink, bold = true).apply { text = "NOW PLAYING"; letterSpacing = 0.2f })
+        nowTitle = text(19f, bold = true).apply { text = "Nothing playing" }
+        nowSub = text(13f, muted)
+        nowText.addView(nowTitle); nowText.addView(nowSub)
+        card.addView(nowText, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        root.addView(card)
 
         val controls = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setPadding(0, dp(12), 0, dp(8)) }
-        val weight = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-        controls.addView(button("⏮") { browser?.seekToPrevious() }.apply { contentDescription = "Previous" }, weight)
-        playButton = button("▶") { browser?.let { onPlayPausePressed(it) } }
-        controls.addView(playButton, weight)
-        controls.addView(button("⏭") { browser?.seekToNext() }.apply { contentDescription = "Next" }, weight)
+        fun w() = LinearLayout.LayoutParams(0, dp(52), 1f).apply { setMargins(dp(4), 0, dp(4), 0) }
+        controls.addView(button("⏮") { browser?.seekToPrevious() }.apply { contentDescription = "Previous" }, w())
+        playButton = button("▶", primary = true) { browser?.let { onPlayPausePressed(it) } }
+        controls.addView(playButton, w())
+        controls.addView(button("⏭") { browser?.seekToNext() }.apply { contentDescription = "Next" }, w())
         likeButton = button("♡") { toggleLike() }.apply { contentDescription = "Like" }
-        controls.addView(likeButton, weight)
+        controls.addView(likeButton, w())
         root.addView(controls)
 
-        shuffleButton = button("Shuffle everything") { shuffleAll() }
-        root.addView(shuffleButton)
-        root.addView(text(15f, Color.LTGRAY, bold = true).apply { text = "Albums"; setPadding(0, dp(12), 0, dp(4)) })
+        shuffleButton = button("Shuffle everything", primary = true) { shuffleAll() }
+        root.addView(shuffleButton, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(50)))
+        root.addView(text(11f, violet, bold = true).apply { text = "RELEASES"; letterSpacing = 0.2f; setPadding(dp(2), dp(16), 0, dp(6)) })
         albumList = ListView(this).apply {
+            divider = android.graphics.drawable.ColorDrawable(edge); dividerHeight = dp(1)
             setOnItemClickListener { _, _, position, _ -> albums.getOrNull(position)?.let { openAlbum(it) } }
         }
         root.addView(albumList, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        root.addView(button("Share playback diagnostics") { shareDiagnostics() }.apply { textSize = 13f; setTextColor(muted) },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(44)).apply { topMargin = dp(8) })
         return root
+    }
+
+    /** Loads the current song's artwork (served by ArtworkProvider; brand art when there is none) off the UI thread. */
+    private var shownArt: Uri? = null
+    private fun showArtwork(uri: Uri?) {
+        if (uri == shownArt) return
+        shownArt = uri
+        if (uri == null) { nowArt.setImageResource(com.heavymoose.listen.R.drawable.hm_emblem); return }
+        Thread {
+            val bmp = runCatching { contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it) } }.getOrNull()
+            runOnUiThread { if (shownArt == uri && bmp != null) nowArt.setImageBitmap(bmp) }
+        }.start()
     }
 
     private fun render() {
@@ -156,6 +212,7 @@ class MainActivity : Activity() {
         val m = b.mediaMetadata
         nowTitle.text = m.title ?: if (b.mediaItemCount == 0) "Nothing playing" else "…"
         nowSub.text = listOfNotNull(m.artist, m.albumTitle).joinToString(" · ")
+        showArtwork(m.artworkUri)
         val pause = showsPause(b)
         playButton.text = if (pause) "Ⅱ" else "▶"
         playButton.contentDescription = if (pause) "Pause" else "Play"
@@ -205,8 +262,12 @@ class MainActivity : Activity() {
                 override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
                     val v = super.getView(position, convertView, parent)
                     val item = getItem(position)!!
-                    v.findViewById<TextView>(android.R.id.text1).apply { text = item.mediaMetadata.title; setTextColor(Color.WHITE) }
-                    v.findViewById<TextView>(android.R.id.text2).apply { text = item.mediaMetadata.subtitle; setTextColor(Color.GRAY) }
+                    val exclusive = item.mediaMetadata.extras?.getBoolean(LibraryTree.EXTRA_APP_EXCLUSIVE) == true
+                    v.findViewById<TextView>(android.R.id.text1).apply { text = item.mediaMetadata.title; setTextColor(ink); typeface = Typeface.DEFAULT_BOLD }
+                    v.findViewById<TextView>(android.R.id.text2).apply {
+                        text = if (exclusive) "APP EXCLUSIVE · ${item.mediaMetadata.subtitle}" else item.mediaMetadata.subtitle
+                        setTextColor(if (exclusive) pink else muted)
+                    }
                     return v
                 }
             }
@@ -284,7 +345,8 @@ class MainActivity : Activity() {
         menu.add(0, 2, 0, "Export collection backup")
         menu.add(0, 3, 0, "Import collection backup")
         menu.add(0, 4, 0, "Playback diagnostics").isCheckable = true
-        menu.add(0, 5, 0, "Export diagnostics")
+        menu.add(0, 8, 0, "Share diagnostics…")
+        menu.add(0, 5, 0, "Save diagnostics to a file")
         menu.add(0, 6, 0, "Clear diagnostics")
         menu.add(0, 7, 0, "Android Auto setup")
         return true
@@ -306,6 +368,7 @@ class MainActivity : Activity() {
             5 -> startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
                 .setType("text/plain").putExtra(Intent.EXTRA_TITLE, "heavy-moose-diagnostics-${LocalDate.now()}.txt"), REQ_EXPORT_DIAGNOSTICS)
             6 -> { Diagnostics.clear(); toast("Diagnostics cleared") }
+            8 -> shareDiagnostics()
             7 -> AlertDialog.Builder(this).setTitle("Android Auto (test build)").setMessage(AUTO_HELP).setPositiveButton("OK", null).show()
         }
         return true
@@ -350,6 +413,42 @@ class MainActivity : Activity() {
         android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ finish(null) }, 15_000)
     }
 
+    /**
+     * Writes the local diagnostics report to app-private cache and opens Android's share sheet, so the
+     * listener decides where it goes (email, Drive, Messages…). Nothing is sent by the app itself.
+     */
+    fun shareDiagnosticsForTest() = shareDiagnostics()
+
+    private fun shareDiagnostics() {
+        var finished = false
+        fun finish(summary: String?) {
+            if (finished) return
+            finished = true
+            Diagnostics.flush()
+            val head = JSONObject(summary ?: "{}").apply { if (summary == null) put("serviceSummary", "unavailable") }
+            try {
+                val dir = java.io.File(cacheDir, "shared").apply { mkdirs() }
+                dir.listFiles()?.forEach { it.delete() }
+                val f = java.io.File(dir, "heavy-moose-diagnostics-${LocalDate.now()}.txt")
+                f.writeText(Diagnostics.exportReport(head))
+                val uri = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.diagnostics", f)
+                Diagnostics.log("diagnostics_shared", "bytes" to f.length())
+                val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, uri)
+                    .putExtra(Intent.EXTRA_SUBJECT, "Heavy Moose playback diagnostics ${LocalDate.now()}")
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                lastMessage = "Diagnostics ready to share"
+                startActivity(Intent.createChooser(send, "Share playback diagnostics"))
+            } catch (e: Exception) { failed("Diagnostics share", "the report could not be prepared (${e.javaClass.simpleName})") }
+        }
+        withBrowser(null) { b ->
+            val f = b.sendCustomCommand(SessionCommand(PlaybackService.CMD_STATUS, Bundle.EMPTY), Bundle.EMPTY)
+            f.addListener({
+                finish(runCatching { f.get() }.getOrNull()?.takeIf { it.resultCode == SessionResult.RESULT_SUCCESS }?.extras?.getString("summary"))
+            }, ContextCompat.getMainExecutor(this))
+        }
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ finish(null) }, 10_000)
+    }
+
     private fun write(what: String, uri: Uri, body: String): Boolean = try {
         val out = contentResolver.openOutputStream(uri, "wt") ?: throw java.io.IOException("no output stream")
         out.use { it.write(body.toByteArray()) }
@@ -380,6 +479,7 @@ class MainActivity : Activity() {
 
     companion object {
         const val EXTRA_AUTOPLAY = "com.heavymoose.listen.AUTOPLAY"
+        const val EXTRA_TEST_SKIM_MS = "com.heavymoose.listen.TEST_SKIM_MS"
         const val REQ_EXPORT_COLLECTION = 11
         const val REQ_IMPORT_COLLECTION = 12
         const val REQ_EXPORT_DIAGNOSTICS = 13

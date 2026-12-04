@@ -21,6 +21,23 @@ class CatalogTest {
         assertEquals(c.tracks.size, c.playableAlbums.sumOf { c.albumTracks(it.id).size })
     }
 
+    @Test fun liveSnapshot20261203HasAll196SongsIncludingAppExclusiveMooseium() {
+        val c = Catalog.parse(javaClass.classLoader!!.getResource("catalog-2026-12-03.json")!!.readText(), url)
+        assertEquals(196, c.tracks.size)
+        assertEquals(196, c.libraryIds.size)
+        assertEquals(39, c.albums.size)
+        assertEquals("releases with published recordings", 15, c.playableAlbums.size)
+        assertEquals("same release fingerprint as production (station-11)", "196-22ht06", c.release)
+        val m = c.albumsById.getValue("mooseium")
+        assertTrue(m.appExclusive)
+        assertEquals(18, c.albumTracks("mooseium").size)
+        assertEquals(1, c.albums.count { it.appExclusive })
+        assertTrue(c.tracks.none { it.downloadAllowed })
+        // Track IDs are stable: every song of the 2026-12-01 snapshot keeps its ID.
+        val old = Catalog.parse(fixture(), url).tracks.map { it.id }.toSet()
+        assertTrue((old - c.tracksById.keys).isEmpty())
+    }
+
     @Test fun releaseFingerprintMatchesWebApp() {
         // Values computed with listen/player.mjs catalogRelease() in Node.
         assertEquals("178-80bpze", Catalog.parse(fixture(), url).release)

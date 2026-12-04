@@ -66,6 +66,10 @@ class AudioFocusTest {
         Thread.sleep(4_000)
         assertFalse("must not restart by itself after another app played", main { browser.playWhenReady })
 
+        // 4. Only the listener resumes it: a user play regains focus and continues the same queue.
+        main { browser.play() }
+        Harness.waitUntil("resumed on user action") { browser.isPlaying }
+
         val auto = Harness.eventsSince("focus", "automatic_pause")
         log("focus events: suppressed=${Harness.eventsSince("focus", "playback_suppressed").size} restored=${Harness.eventsSince("focus", "audio_focus_restored").size} auto=${auto.map { it.optString("reason") }}")
         assertTrue(auto.any { it.optString("reason") == "audio_focus_loss" })

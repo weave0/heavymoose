@@ -16,6 +16,8 @@ data class Album(
     val expectedTracks: Int,
     /** Playable track IDs in release order (metadata-only albums have none). */
     val trackIds: List<String>,
+    /** Released only in the Listening Room apps (e.g. Mooseium); shown with an "App exclusive" tag. */
+    val appExclusive: Boolean = false,
 )
 
 data class Track(
@@ -114,6 +116,7 @@ class Catalog(
                     coverUrl = resolve(o.optString("cover", "")),
                     expectedTracks = o.optInt("expectedTracks", 0),
                     trackIds = o.optJSONArray("tracks").strings(),
+                    appExclusive = o.optBoolean("appExclusive", false),
                 )
             }
             require(tracks.isNotEmpty()) { "Catalog has no playable tracks" }

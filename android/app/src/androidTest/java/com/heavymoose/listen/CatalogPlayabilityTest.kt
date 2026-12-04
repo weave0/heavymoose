@@ -21,8 +21,13 @@ class CatalogPlayabilityTest {
         repo.setOverrideForTests(null)
         val catalog = repo.fetch() ?: error("live catalog unavailable: ${repo.lastError}")
         log("live catalog: ${catalog.tracks.size} tracks, ${catalog.playableAlbums.size} playable albums, release ${catalog.release}")
-        assertTrue("expected at least 178 songs", catalog.tracks.size >= 178)
+        // 2026-12-03 production: 196 songs / 39 releases, including the app-exclusive Mooseium (18 songs).
+        assertTrue("expected the full live catalog (>= 196 songs)", catalog.tracks.size >= 196)
         assertEquals(catalog.tracks.size, catalog.libraryIds.size)
+        val mooseium = catalog.albumsById["mooseium"] ?: error("Mooseium missing from the native library")
+        assertTrue("Mooseium is marked app-exclusive", mooseium.appExclusive)
+        assertEquals("all Mooseium songs playable in the app", 18, catalog.albumTracks("mooseium").size)
+        assertTrue("downloads stay off for every song", catalog.tracks.none { it.downloadAllowed })
 
         val player = main { ExoPlayer.Builder(Harness.ctx).build().apply { volume = 0f } }
         val failures = mutableListOf<String>()
