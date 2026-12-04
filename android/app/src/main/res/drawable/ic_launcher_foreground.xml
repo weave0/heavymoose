@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Same mark as listen/icon.svg (the web Listening Room icon), centred in the adaptive-icon safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+    <group android:translateX="48" android:translateY="48">
+        <path
+            android:fillColor="#FFD7FA7C"
+            android:pathData="M35 132V60h16v27c12-10 30-7 30 12v33H65v-29c0-9-14-9-14 0v29zm58 0V85h15v5c8-9 22-9 28 1 12-12 32-9 32 10v31h-16v-29c0-9-13-9-13 0v29h-16v-29c0-9-15-9-15 0v29z" />
+        <path
+            android:fillColor="#FFF1F3E9"
+            android:pathData="M130 48h27v26h-8V62l-22 22-6-6 22-22h-13z" />
+    </group>
+</vector>

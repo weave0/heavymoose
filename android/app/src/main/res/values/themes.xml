@@ -1,0 +1,12 @@
+<resources>
+    <style name="Theme.HeavyMoose" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">@color/hm_night</item>
+        <item name="android:statusBarColor">@color/hm_night</item>
+        <item name="android:navigationBarColor">@color/hm_night</item>
+        <item name="android:colorAccent">@color/hm_pink</item>
+        <item name="android:colorPrimary">@color/hm_surface</item>
+        <item name="android:colorPrimaryDark">@color/hm_night</item>
+        <item name="android:textColorPrimary">@color/hm_text</item>
+        <item name="android:textColorSecondary">@color/hm_muted</item>
+    </style>
+</resources>

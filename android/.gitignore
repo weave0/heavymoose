@@ -1,0 +1,24 @@
+# Build output and local machine state. Signing material is never stored in this repository.
+.gradle/
+build/
+app/build/
+local.properties
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+*.keystore
+*.jks
+*.p12
+*.pem
+keystore.properties
+signing.properties
+*.apk
+*.aab
+# Audio never belongs in git.
+*.mp3
+*.m4a
+*.wav
+*.flac
+*.zip
