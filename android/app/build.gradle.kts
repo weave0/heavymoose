@@ -7,6 +7,8 @@ plugins {
 // kept OUTSIDE the repository (see android/README.md). Without them the release build is unsigned
 // and CI ships the debug APK instead. Nothing here is a secret.
 val hmKeystore: String? = System.getenv("HM_KEYSTORE")
+// Release builds are PUBLIC (no test hooks) unless -PhmTestHooks=true builds the private emulator-only APK.
+val hmReleaseHooks: Boolean = (providers.gradleProperty("hmTestHooks").orNull ?: "false").toBoolean()
 
 android {
     namespace = "com.heavymoose.listen"
@@ -47,7 +49,7 @@ android {
             // PUBLIC by default: the release APK has no test hooks (no fixture-catalog or loopback update-manifest
             // override, no AUTOPLAY/skim/worker launch extras, no test session commands, no logcat mirror).
             // A private, emulator-only release with hooks is built with -PhmTestHooks=true and is never shipped.
-            buildConfigField("boolean", "TEST_HOOKS", (providers.gradleProperty("hmTestHooks").orNull ?: "false"))
+            buildConfigField("boolean", "TEST_HOOKS", hmReleaseHooks.toString())
             if (hmKeystore != null) signingConfig = signingConfigs.getByName("localTest")
         }
         debug {
@@ -56,6 +58,9 @@ android {
             buildConfigField("boolean", "TEST_HOOKS", (providers.gradleProperty("hmTestHooks").orNull ?: "true"))
         }
     }
+
+    // The public release also drops the loopback cleartext exception (src/publicRelease/res overrides main).
+    sourceSets.getByName("release") { if (!hmReleaseHooks) res.srcDir("src/publicRelease/res") }
 
     buildFeatures { buildConfig = true }
 
