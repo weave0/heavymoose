@@ -160,3 +160,25 @@ versionCode) refused; missing "install unknown apps" permission → explanation 
 versionCode 5 → 6 (same signer) verified, Android installer "Do you want to update this app?" confirmed,
 `INSTALL_SUCCEEDED`, installed bytes = served APK. Requests: `User-Agent: HeavyMooseListen`, `Cache-Control`,
 Host, Connection, Accept-Encoding only. Evidence `C:\Users\brett\hm-release\android\evidence\update-flow-2026-12-03\`.
+
+## 0.2.3-test — 2026-12-03 (SIMULATED devices) — background update notification
+
+`heavymoose-listening-room-0.2.3-test.apk`, versionCode 6, from 42bb6cf, 5,406,277 bytes, SHA-256
+`97a44d7c8584c2c1865e66682dd25ccfa65f434f08292a62c0c38b2a3232ded8`, signer `80551ec8…b92c` (unchanged).
+This is the APK in the download-page candidate.
+
+| Suite | API 34 | API 35 |
+|---|---|---|
+| Unit (JVM) | 35/35 | — |
+| Instrumented | OK (21 tests) | OK (22 tests) |
+| Doze + locked, 12 transitions | PASS: 12/12, IDLE 24/24, 0 errors | PASS: 12/12, IDLE 24/24, 0 errors |
+| Update notification (`update-notify.sh`, local server) | **PASS** | **PASS** |
+
+Update notification details (0.2.3 vc 6 → test build 0.2.4 vc 7, same signer): with music PLAYING the
+periodic WorkManager job was force-run through JobScheduler → "Heavy Moose update available" posted on the
+silent "App updates" channel (importance 2); playback still PLAYING, no audio-focus loss, nothing downloaded
+by the worker; a repeat run for the same versionCode posted nothing; tapping the notification opened the
+in-app flow → SHA-256 + signer verified → Android installer confirmed → versionCode 7 installed; ⋮ →
+Update notifications off removed the periodic job and on restored it. Requests carried only User-Agent,
+Cache-Control, Host, Connection, Accept-Encoding. Evidence
+`C:\Users\brett\hm-release\android\evidence\update-notify-2026-12-03\` and `…\native-0.2.3-2026-12-03\`.

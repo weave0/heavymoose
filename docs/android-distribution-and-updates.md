@@ -28,7 +28,7 @@ listener will: download it from the public page, then update it from inside the 
     **Get the Android app ↓** button (the web-app install option stays below it); everyone has an
     **Android app ↓** link in the sidebar note. The web app is unchanged otherwise.
   - `_headers`: `latest.json` `no-cache`; APK `Content-Disposition: attachment`.
-- Hosting: the APK is 5,066,189 bytes (4.8 MiB), under Cloudflare Pages' 25 MiB per-file limit, so it is
+- Hosting: the APK is 5,406,277 bytes (5.2 MiB, 0.2.3-test), under Cloudflare Pages' 25 MiB per-file limit, so it is
   served from listen.heavymoose.com at $0. GitHub Releases is not needed (the app also accepts
   `https://github.com/weave0/heavymoose/releases/download/...` URLs if a later APK outgrows Pages).
 - Not in Git: the APK, the keystore and its passwords. Only metadata (`latest.json`) is committed.
@@ -50,6 +50,23 @@ Code: `android/app/src/main/java/com/heavymoose/listen/update/` (`UpdateManifest
 loopback manifest URL via the `com.heavymoose.listen.TEST_UPDATE_MANIFEST` extra; loopback APK URLs are
 accepted only when the manifest itself came from loopback, and the signer check still applies.
 
+## 2b. Background update notification (Android 0.2.3-test, versionCode 6 and later)
+
+| Step | Behaviour |
+|---|---|
+| When | WorkManager unique periodic work `hm-update-check`: every 24 h (4 h flex, first run after 6 h), constraints **any network** + **battery not low**, policy KEEP. No exact alarms, no wake locks, no foreground service. |
+| Request | The same single GET of `latest.json` as above (User-Agent + Cache-Control only). No identifiers, nothing posted. |
+| Notify | Only when the manifest passes the same policy (package, signer, higher versionCode, allowed URL): one silent notification on channel **"App updates"** (`IMPORTANCE_LOW`: no sound, no vibration, no heads-up), title **"Heavy Moose update available"**, posted once per versionCode. The worker never downloads, never touches the player or audio focus, so playback is never interrupted. |
+| Tap | Opens the app straight into the in-app flow: download → SHA-256 + signer verify → `PackageInstaller` session → Android's own confirmation. |
+| Permission | `POST_NOTIFICATIONS` (Android 13+) is asked once, the first time the listener presses Play (the playback notification needs it too) — never at first launch. If refused, the launcher check and ⋮ → Check for updates still work. |
+| Off switch | ⋮ → **Update notifications** (checkable). Off cancels the periodic work; on re-enqueues it. Stored locally. |
+
+Code: `update/UpdateNotifier.kt` (`UpdateNotifier`, `UpdateWorker`), scheduled from `App.onCreate`.
+Test-only hook (TEST_HOOKS builds): `com.heavymoose.listen.TEST_RUN_UPDATE_WORKER` = `periodic` (sets
+WorkManager's next-schedule override so `cmd jobscheduler run -f -n androidx.work.systemjobscheduler` really
+runs the periodic worker) or `once` (a one-time request of the same worker class, used for the repeat run
+inside WorkManager's 15-minute minimum interval).
+
 ## 3. Evidence (SIMULATED devices: emulators API 34 and 35, local server over `adb reverse`)
 
 `android/scripts/update-flow.sh` — PASS on both APIs (19:30 CT), evidence
@@ -62,6 +79,18 @@ accepted only when the manifest itself came from loopback, and the signer check 
    installer dialog ("Do you want to update this app?" — Cancel / Update) confirmed → `INSTALL_SUCCEEDED`,
    versionCode 6, installed bytes = the served APK.
 5. Server log: requests carried only User-Agent `HeavyMooseListen`, Cache-Control, Host, Connection, Accept-Encoding.
+
+`android/scripts/update-notify.sh` (0.2.3-test → test build 0.2.4 vc 7, same signer) — PASS on API 34 and
+API 35 (20:16 CT), evidence `C:\Users\brett\hm-release\android\evidence\update-notify-2026-12-03\`:
+1. Music playing; the periodic worker force-run through JobScheduler → notification "Heavy Moose update
+   available" posted on the silent channel (importance 2); **still PLAYING, no audio-focus loss, no download**
+   by the worker.
+2. A second run for the same versionCode posts nothing new.
+3. Tap the notification → in-app flow → SHA-256 + signer verified → Android installer confirmed →
+   versionCode 7 installed; periodic job still registered after the update.
+4. ⋮ → Update notifications off → job removed; on → job back.
+5. Server log: only User-Agent/Host/Connection/Cache-Control/Accept-Encoding.
+
 Unit: `UpdateManifestTest` (host allow-list, malformed manifests, signer/version policy, daily throttle).
 
 ## 4. Releasing a new Android version (runbook)

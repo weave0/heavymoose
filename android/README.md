@@ -58,6 +58,15 @@ signature and requires uninstalling first, which deletes the saved collection.
 
 No Google Play registration was made (that requires the owner's explicit approval and a one-time fee).
 
+## 0.2.3-test (2026-12-03)
+
+Background update notification (versionCode 6). WorkManager checks `latest.json` about once a day (any
+network, battery not low, no identifiers) and posts one silent "Heavy Moose update available" notification
+per new versionCode; tapping it opens the in-app download → verify → installer flow. It never downloads in
+the background and never touches playback. Notification permission is asked the first time you press Play;
+⋮ → **Update notifications** turns the check off. Evidence: `scripts/update-notify.sh`, and
+`docs/android-distribution-and-updates.md` §2b. Dependency added: `androidx.work:work-runtime:2.10.5`.
+
 ## 0.2.2-test (2026-12-03)
 
 In-app updates (versionCode 5). The app reads `https://listen.heavymoose.com/android/latest.json` on launch
