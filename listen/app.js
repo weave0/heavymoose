@@ -8,7 +8,7 @@ const audio=$('#audio'), main=$('#content');
 const storageKey='gfv-listening-room-v1';
 let catalog, state, artists, albums, tracks, timer, installPrompt, savingFailed=false, sourceGeneration=0;
 let history=[],plannedNext=null,lastCatalogCheck=0;
-const APP_VERSION='station-11';
+const APP_VERSION='station-12';
 let cinema=null;
 const visualizer=createVisualizer(audio,()=>{const t=tracks?.get(state?.current),a=t&&albums?.get(t.albumId);return t?{id:t.id,title:t.title,album:a?.title,cover:a?.cover}:null;});
 const AUDIO_ACTIONS=['play','pause','stop','nexttrack','previoustrack','seekto','seekbackward','seekforward'];
