@@ -182,3 +182,48 @@ in-app flow → SHA-256 + signer verified → Android installer confirmed → ve
 Update notifications off removed the periodic job and on restored it. Requests carried only User-Agent,
 Cache-Control, Host, Connection, Accept-Encoding. Evidence
 `C:\Users\brett\hm-release\android\evidence\update-notify-2026-12-03\` and `…\native-0.2.3-2026-12-03\`.
+
+## 0.2.4 — 2026-12-04 (SIMULATED devices: Windows emulators, API 34 and API 35) — first PUBLIC build, no test hooks
+
+Two APKs come from the same source (d2c4cc3, scripts 2873bba/e28346e), both versionCode 7 and both signed by `80551ec8…b92c`:
+
+| Build | File | Size | SHA-256 | Shipped? |
+|---|---|---|---|---|
+| PUBLIC (`TEST_HOOKS=false`) | `heavymoose-listening-room-0.2.4.apk` | 5,404,313 B | `b55dd5fba1382f2ef6e7a141e4fad026c49dd2a785beeec70224e89450991a37` | yes (listen.heavymoose.com/android/) |
+| PRIVATE (`-PhmTestHooks=true`) | `…-0.2.4-testhooks-EMULATOR-ONLY.apk` | 5,406,201 B | `52d585247affb6f75a680dcef4291a4bb4cabb99dd4b3c9a9f670d25fe74cbef` | never |
+
+**Binary review of the public APK** (dexdump of the app classes, manifest, network config):
+- None of the hook strings or APIs appear (the hook build has them).
+- The leftover test-named stubs have empty bodies.
+- No cleartext/loopback exception in the network config.
+- Not debuggable.
+- PackageInstaller usage is the standard session API only.
+
+**Units:** 35/35 debug and 35/35 release.
+
+**Emulator results:**
+
+| Suite | APK | API 34 | API 35 |
+|---|---|---|---|
+| Instrumented | public | OK (22) | OK (23) |
+| Instrumented | hooks | OK (22) | OK (23) (see note) |
+| update-flow vc7 → vc8, tampered and foreign refused | hooks | PASS | PASS |
+| update-notify (silent, no interruption, dedupe, tap → verify → installer) | hooks | PASS | PASS |
+| Hook-free update path: 0.2.3-test → PUBLIC 0.2.4 through the in-app verifier and PackageInstaller (foreign vc7 refused) | public | PASS | PASS |
+| public-check | public | PASS | PASS |
+| Doze, 12 real-length transitions while locked | public | PASS 12/12 (deep IDLE 281/281) | PASS 12/12 (deep IDLE 250/252) |
+
+- On the public APK, the hook-only instrumented tests are skipped by `Assume`, and `TestHooksGateTest` proves the overrides and test commands are inert.
+- public-check proves:
+  - The installed APK is b55dd5fb.
+  - 0 loopback requests after the test launch extras, the leftover override and "Check for updates".
+  - AUTOPLAY is ignored and there is no HMDiag output.
+  - A forced update check reached production over HTTPS. Before publish it is `Rejected: manifest is not JSON`, because production /android/latest.json is still the HTML fallback.
+
+**Instrumented hook-build note (API 35):** one rerun was invalid. The system killed the app mid-run with `REQUEST_INSTALL_PACKAGES changed`, an appop left over from the update-flow runs on the same emulator; it was not an app crash. After uninstalling the app and test package, the clean run passed: OK (23).
+
+**Fixes found during the run (script-only, no app change):**
+- Git-bash path conversion broke `uiautomator dump /sdcard/ui.xml`. The chains now export `MSYS_NO_PATHCONV=1`.
+- public-check counted requests as `0\n0`, because `grep -c` prints 0 and exits 1, and `|| echo 0` added a second 0. Fixed in e28346e.
+
+**Not tested:** a physical phone, Bluetooth, steering-wheel buttons, Android Auto (still unproven), cellular, OEM battery managers. The vehicle incident is unresolved until it is observed on the real phone and head unit.
