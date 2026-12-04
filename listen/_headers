@@ -10,3 +10,10 @@
 
 /sw.js
   Cache-Control: no-cache
+
+/android/latest.json
+  Cache-Control: no-cache
+
+/android/*.apk
+  Content-Disposition: attachment
+  Cache-Control: public, max-age=300

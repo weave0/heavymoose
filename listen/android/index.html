@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Heavy Moose for Android · The Listening Room</title>
+  <meta name="description" content="Free Heavy Moose Android app: native playback for the locked screen, Bluetooth and the car. Signed, verifiable, updates itself.">
+  <meta name="theme-color" content="#09060f">
+  <link rel="icon" href="../favicon.ico">
+  <link rel="stylesheet" href="./android.css?v={{VERSION_CODE}}">
+</head>
+<body>
+<main>
+  <a class="brand" href="../"><img src="../icon-192.png" width="52" height="52" alt=""><span><b>HEAVY MOOSE</b><small>AFTER DARK · THE LISTENING ROOM</small></span></a>
+
+  <h1>Heavy Moose for Android</h1>
+  <p class="lede">The same music as the Listening Room, played by Android’s own media engine, so the next song starts on its own with the screen locked, and Bluetooth and steering-wheel buttons stay with Heavy Moose. Free, no account, no ads, no tracking.</p>
+
+  <section class="card">
+    <a class="download" href="./{{APK_FILE}}" download>Download for Android <span aria-hidden="true">↓</span></a>
+    <p class="meta">Version {{VERSION_NAME}} · {{SIZE_MB}} MB · Android 8.0 or newer · released {{RELEASED}}</p>
+  </section>
+
+  <section class="card">
+    <h2>Install it (about a minute)</h2>
+    <ol>
+      <li>Tap <b>Download for Android</b>. If Chrome asks whether to keep the file, tap <b>Download</b> or <b>Keep</b>.</li>
+      <li>Open the download (tap <b>Open</b> in the notification, or find it in <b>Files → Downloads</b>).</li>
+      <li>Android will say your browser isn’t allowed to install apps. Tap <b>Settings</b>, turn on <b>Allow from this source</b>, then go back.</li>
+      <li>Tap <b>Install</b>. If Play Protect asks, choose <b>Install anyway</b> (the app isn’t on Google Play, so Play hasn’t scanned it).</li>
+      <li>Open <b>Heavy Moose</b> and tap <b>Shuffle everything</b>.</li>
+    </ol>
+    <p class="note">You can turn “Allow from this source” back off for your browser afterwards. The app will ask for its own permission the first time it updates itself.</p>
+  </section>
+
+  <section class="card">
+    <h2>Updates</h2>
+    <p>The app checks this page’s small update file at most once a day (or when you choose <b>⋮ → Check for updates</b>). It sends nothing about you or your phone. When a new version is out it shows <b>Update</b>; it downloads the new version, checks its SHA-256 and that it is signed by the same Heavy Moose key as the app you have, and then Android asks you to confirm.</p>
+  </section>
+
+  <section class="card">
+    <h2>Check the file (optional)</h2>
+    <dl>
+      <dt>File</dt><dd><code>{{APK_FILE}}</code></dd>
+      <dt>Version</dt><dd>{{VERSION_NAME}} (versionCode {{VERSION_CODE}})</dd>
+      <dt>Size</dt><dd>{{SIZE_BYTES}} bytes</dd>
+      <dt>SHA-256</dt><dd><code>{{SHA256}}</code></dd>
+      <dt>Signing certificate SHA-256</dt><dd><code>{{SIGNER_COLON}}</code></dd>
+      <dt>Package</dt><dd><code>com.heavymoose.listen</code></dd>
+    </dl>
+    <p class="meta">On a computer: <code>certutil -hashfile {{APK_FILE}} SHA256</code> (Windows) or <code>shasum -a 256 {{APK_FILE}}</code> (Mac/Linux) must print the SHA-256 above. <code>apksigner verify --print-certs {{APK_FILE}}</code> must show the signing certificate above. Every Heavy Moose update is signed with this same certificate, and Android refuses an update signed by anything else. Machine-readable: <a href="./latest.json">latest.json</a>.</p>
+  </section>
+
+  <section class="card">
+    <h2>Good to know</h2>
+    <p>This is an early test version. Android Auto support is included but not yet proven in a car. The browser Listening Room keeps working on every device, including iPhone. Downloads of music are off; the app streams from listen.heavymoose.com. If something goes wrong, <b>⋮ → Share diagnostics…</b> creates a text report on your phone that you can choose to send; nothing is sent automatically.</p>
+  </section>
+
+  <footer><a href="../">← Back to the Listening Room</a> · Good Flippin Vibes</footer>
+</main>
+</body>
+</html>

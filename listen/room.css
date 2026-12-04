@@ -196,3 +196,4 @@ button:focus-visible,a:focus-visible,input:focus-visible,.install-cta:focus-visi
 /* approved cinematic logo card hero (nightclub-6) */
 .brand-hero{margin:0 0 22px;border:1px solid #30154b;border-radius:12px;overflow:hidden;background:#09060f;aspect-ratio:16/9;max-height:320px}.brand-hero picture,.brand-hero img{display:block;width:100%;height:100%}.brand-hero img{object-fit:contain}.install-mark img{width:96px;height:96px;border-radius:22px}
 @media(max-width:700px){.brand-hero{margin-bottom:16px;border-radius:10px}}
+.android-cta{display:inline-flex;align-items:center;gap:6px;text-decoration:none;background:transparent;color:#52f5ec;border-color:#52f5ec;margin-right:8px}.android-cta:hover{background:#52f5ec;color:#09060f}

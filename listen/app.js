@@ -369,6 +369,7 @@ function exportCollection(){
   setTimeout(()=>URL.revokeObjectURL(url),10000);
   toast('Collection backup saved. No music files were included.');
 }
+function isAndroid(){return /android/i.test(navigator.userAgent||'');}
 function isStandalone(){
   return !!(window.matchMedia?.('(display-mode: standalone)').matches||navigator.standalone===true);
 }
@@ -385,6 +386,7 @@ function openInstallHelp(){
   if(installPrompt){invokeNativeInstall();return;}
   $('#install-steps').textContent=installInstructions();
   $('#install-native').hidden=!installPrompt;
+  $('#install-android').hidden=!isAndroid();
   $('#install-help').showModal();
 }
 async function invokeNativeInstall(){
@@ -629,6 +631,7 @@ async function boot(){
     }catch(err){toast(err.message||'Unable to open this collection backup.');}
   };
   $('#install').onclick=openInstallHelp;
+  $('#android-app').hidden=!isAndroid();
   $('#close-install').onclick=()=>$('#install-help').close();
   $('#install-native').onclick=async()=>{
     $('#install-help').close();

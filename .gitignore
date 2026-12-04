@@ -9,3 +9,5 @@ dist/
 
 # Artist-supplied streaming files deploy from local storage; never publish in GitHub.
 /assets/audio/listen/
+# Signed Android APKs are release artifacts staged locally (never in Git); see scripts/listen-android.cjs.
+/assets/android/
