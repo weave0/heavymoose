@@ -101,28 +101,29 @@ class MainActivity : Activity() {
             command(PlaybackService.CMD_REFRESH_IF_STALE)
             loadAlbums()
             render()
-            if (BuildConfig.TEST_HOOKS && (intent?.getLongExtra(EXTRA_TEST_SKIM_MS, 0L) ?: 0L) > 0L) {
-                command(PlaybackService.CMD_TEST_SKIM, Bundle().apply { putLong("ms", intent!!.getLongExtra(EXTRA_TEST_SKIM_MS, 0L)) })
-                intent?.removeExtra(EXTRA_TEST_SKIM_MS)
-            }
             if (intent?.getBooleanExtra(com.heavymoose.listen.update.UpdateNotifier.EXTRA_OPEN_UPDATE, false) == true) {
                 intent?.removeExtra(com.heavymoose.listen.update.UpdateNotifier.EXTRA_OPEN_UPDATE)
                 Diagnostics.log("update_notification_opened")
                 autoStartUpdate = true
             }
-            intent?.getStringExtra(EXTRA_TEST_RUN_UPDATE_WORKER)?.let { mode ->
-                intent?.removeExtra(EXTRA_TEST_RUN_UPDATE_WORKER)
-                com.heavymoose.listen.update.UpdateNotifier.runPeriodicNowForTest(this, once = mode == "once")
+            var forcedCheck = false
+            // PRIVATE emulator builds only. BuildConfig.TEST_HOOKS is a compile-time constant, so in the public
+            // APK (false) this whole block, its extra names and the loopback override are not compiled in.
+            if (BuildConfig.TEST_HOOKS) {
+                val i = intent
+                val skim = i?.getLongExtra("com.heavymoose.listen.TEST_SKIM_MS", 0L) ?: 0L
+                if (skim > 0L) { command("com.heavymoose.listen.TEST_SKIM", Bundle().apply { putLong("ms", skim) }); i?.removeExtra("com.heavymoose.listen.TEST_SKIM_MS") }
+                i?.getStringExtra("com.heavymoose.listen.TEST_RUN_UPDATE_WORKER")?.let { mode ->
+                    i.removeExtra("com.heavymoose.listen.TEST_RUN_UPDATE_WORKER")
+                    com.heavymoose.listen.update.UpdateNotifier.runPeriodicNowForTest(this, once = mode == "once")
+                }
+                i?.getStringExtra("com.heavymoose.listen.TEST_UPDATE_MANIFEST")?.let { url ->
+                    if (url == "clear") updater.clearOverride() else updater.manifestUrl = url
+                    i.removeExtra("com.heavymoose.listen.TEST_UPDATE_MANIFEST"); forcedCheck = true
+                }
+                if (i?.getStringExtra("com.heavymoose.listen.AUTOPLAY") == "shuffle") { i.removeExtra("com.heavymoose.listen.AUTOPLAY"); shuffleAll() }
             }
-            intent?.getStringExtra(EXTRA_TEST_UPDATE_MANIFEST)?.let { url ->
-                if (BuildConfig.TEST_HOOKS) { if (url == "clear") updater.clearOverride() else updater.manifestUrl = url }
-                intent?.removeExtra(EXTRA_TEST_UPDATE_MANIFEST)
-                checkForUpdate(force = true)
-            } ?: checkForUpdate(force = autoStartUpdate)
-            if (BuildConfig.TEST_HOOKS && intent?.getStringExtra(EXTRA_AUTOPLAY) == "shuffle") {
-                intent?.removeExtra(EXTRA_AUTOPLAY)
-                shuffleAll()
-            }
+            checkForUpdate(force = forcedCheck || autoStartUpdate)
         }, MoreExecutors.directExecutor())
     }
 
@@ -609,13 +610,7 @@ class MainActivity : Activity() {
     }
 
     companion object {
-        const val EXTRA_AUTOPLAY = "com.heavymoose.listen.AUTOPLAY"
-        const val EXTRA_TEST_SKIM_MS = "com.heavymoose.listen.TEST_SKIM_MS"
-        /** Test builds: loopback update-manifest URL (or "clear"); forces an update check. */
-        const val EXTRA_TEST_UPDATE_MANIFEST = "com.heavymoose.listen.TEST_UPDATE_MANIFEST"
         const val REQ_NOTIFICATIONS = 9101
-        /** Test builds: run the periodic update WorkManager job now (next-schedule-time override). */
-        const val EXTRA_TEST_RUN_UPDATE_WORKER = "com.heavymoose.listen.TEST_RUN_UPDATE_WORKER"
         const val REQ_EXPORT_COLLECTION = 11
         const val REQ_IMPORT_COLLECTION = 12
         const val REQ_EXPORT_DIAGNOSTICS = 13

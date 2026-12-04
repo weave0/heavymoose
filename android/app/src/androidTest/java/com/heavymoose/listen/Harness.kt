@@ -23,6 +23,9 @@ import java.util.concurrent.TimeUnit
 /** Shared helpers for instrumented tests. Everything talks to the real PlaybackService via Media3. */
 object Harness {
     const val TAG = "HMTest"
+    /** Private-build session commands (the public APK does not contain them). */
+    const val CMD_TEST_CLEAR_STATE = "com.heavymoose.listen.TEST_CLEAR_STATE"
+    const val CMD_TEST_SKIM = "com.heavymoose.listen.TEST_SKIM"
     val instrumentation get() = InstrumentationRegistry.getInstrumentation()
     val ctx: Context get() = instrumentation.targetContext
 

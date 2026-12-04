@@ -309,7 +309,7 @@ class PlaybackService : MediaLibraryService() {
     /** Test builds only (see [testSkimMs]). A gapless transition stays READY, so this runs from both the
      *  transition and the READY callback, once per song. */
     private fun applyTestSkim() {
-        if (!skimPending || testSkimMs <= 0 || exo.playbackState != Player.STATE_READY) return
+        if (!BuildConfig.TEST_HOOKS || !skimPending || testSkimMs <= 0 || exo.playbackState != Player.STATE_READY) return
         val d = exo.duration
         if (d == C.TIME_UNSET) return
         skimPending = false
@@ -339,7 +339,7 @@ class PlaybackService : MediaLibraryService() {
                 "size" to exo.mediaItemCount, "shuffle" to exo.shuffleModeEnabled, "playing" to exo.playWhenReady,
                 "doze" to powerManager.isDeviceIdleMode, "interactive" to powerManager.isInteractive,
             )
-            if (testSkimMs > 0) { skimPending = true; main.postDelayed({ applyTestSkim() }, 500) }
+            if (BuildConfig.TEST_HOOKS && testSkimMs > 0) { skimPending = true; main.postDelayed({ applyTestSkim() }, 500) }
             // A completed no-repeat cycle wraps around: start a fresh permutation at this song.
             if (exo.shuffleModeEnabled && !timeline.isEmpty && lastIndex != C.INDEX_UNSET &&
                 (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO || reason == Player.MEDIA_ITEM_TRANSITION_REASON_SEEK) &&
@@ -507,25 +507,28 @@ class PlaybackService : MediaLibraryService() {
 
         override fun onCustomCommand(session: MediaSession, controller: MediaSession.ControllerInfo, customCommand: SessionCommand, args: Bundle): ListenableFuture<SessionResult> {
             val extra = Bundle()
-            when (customCommand.customAction) {
-                CMD_REFRESH -> refreshCatalog("app")
-                CMD_REFRESH_IF_STALE -> if (System.currentTimeMillis() - repo.lastCheckedAt > 60_000L) refreshCatalog("app_foreground")
-                CMD_RELOAD_COLLECTION -> reloadCollection()
-                CMD_STATUS -> Unit
-                CMD_TEST_SKIM -> {
-                    if (!BuildConfig.TEST_HOOKS) return Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))
+            // PRIVATE emulator builds only (compile-time constant: not compiled into the public APK).
+            if (BuildConfig.TEST_HOOKS) when (customCommand.customAction) {
+                "com.heavymoose.listen.TEST_SKIM" -> {
                     testSkimMs = args.getLong("ms", 0L); skimPending = testSkimMs > 0
                     Diagnostics.log("test_skim_enabled", "ms" to testSkimMs)
+                    return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS, extra))
                 }
-                CMD_TEST_CLEAR_STATE -> {
-                    // Test builds only: forget the queue and collection, as on a fresh install.
-                    if (!BuildConfig.TEST_HOOKS) return Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))
+                "com.heavymoose.listen.TEST_CLEAR_STATE" -> {
+                    // Forget the queue and collection, as on a fresh install.
                     exo.stop(); exo.clearMediaItems()
                     prefsState = QueueState(); queueSource = null; continuous = true
                     store.saveNow(prefsState)
                     Diagnostics.log("test_state_cleared")
                     reloadCollectionTree()
+                    return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS, extra))
                 }
+            }
+            when (customCommand.customAction) {
+                CMD_REFRESH -> refreshCatalog("app")
+                CMD_REFRESH_IF_STALE -> if (System.currentTimeMillis() - repo.lastCheckedAt > 60_000L) refreshCatalog("app_foreground")
+                CMD_RELOAD_COLLECTION -> reloadCollection()
+                CMD_STATUS -> Unit
                 CMD_TOGGLE_LIKE -> {
                     val id = args.getString("trackId") ?: exo.currentMediaItem?.mediaId
                     if (id != null && catalog?.tracksById?.containsKey(id) == true) {
@@ -716,10 +719,8 @@ class PlaybackService : MediaLibraryService() {
         const val CMD_TOGGLE_LIKE = "com.heavymoose.listen.TOGGLE_LIKE"
         const val CMD_EXPORT_COLLECTION = "com.heavymoose.listen.EXPORT_COLLECTION"
         const val CMD_IMPORT_COLLECTION = "com.heavymoose.listen.IMPORT_COLLECTION"
-        const val CMD_TEST_CLEAR_STATE = "com.heavymoose.listen.TEST_CLEAR_STATE"
-        const val CMD_TEST_SKIM = "com.heavymoose.listen.TEST_SKIM"
         private val CUSTOM_COMMANDS = listOf(CMD_REFRESH, CMD_RELOAD_COLLECTION, CMD_STATUS, CMD_REFRESH_IF_STALE,
-            CMD_TOGGLE_LIKE, CMD_EXPORT_COLLECTION, CMD_IMPORT_COLLECTION) + (if (BuildConfig.TEST_HOOKS) listOf(CMD_TEST_CLEAR_STATE, CMD_TEST_SKIM) else emptyList())
+            CMD_TOGGLE_LIKE, CMD_EXPORT_COLLECTION, CMD_IMPORT_COLLECTION) + (if (BuildConfig.TEST_HOOKS) listOf("com.heavymoose.listen.TEST_CLEAR_STATE", "com.heavymoose.listen.TEST_SKIM") else emptyList())
         private const val PERIODIC_MS = 10_000L
         private const val CATALOG_REFRESH_MS = 6 * 60 * 60_000L
 

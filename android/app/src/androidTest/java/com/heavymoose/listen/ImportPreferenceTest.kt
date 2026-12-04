@@ -31,7 +31,7 @@ class ImportPreferenceTest {
         Harness.requireTestHooks()
         val status = Harness.command(browser, PlaybackService.CMD_STATUS)
         assertEquals(0, status.resultCode)
-        send(PlaybackService.CMD_TEST_CLEAR_STATE)
+        send(Harness.CMD_TEST_CLEAR_STATE)
         val exported = JSONObject(send(PlaybackService.CMD_EXPORT_COLLECTION).extras.getString("backup")!!)
         val likeId = exported.getJSONObject("collection").let { c -> c.optJSONArray("likes")?.optString(0) }
         val backup = JSONObject().put("format", CollectionBackup.FORMAT).put("version", 1).put("collection",

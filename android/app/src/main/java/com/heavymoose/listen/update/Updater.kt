@@ -32,10 +32,10 @@ class Updater(private val context: Context) {
 
     /** Test builds only: point the updater at a loopback server (MockWebServer / adb reverse). */
     var manifestUrl: String
-        get() = (if (BuildConfig.TEST_HOOKS) prefs.getString(KEY_OVERRIDE, null) else null) ?: UpdateManifest.PRODUCTION_MANIFEST
-        set(value) { if (BuildConfig.TEST_HOOKS && UpdateManifest.isLoopback(value)) prefs.edit().putString(KEY_OVERRIDE, value).putLong(KEY_LAST, 0).apply() }
+        get() = (if (BuildConfig.TEST_HOOKS) prefs.getString("manifestOverride", null) else null) ?: UpdateManifest.PRODUCTION_MANIFEST
+        set(value) { if (BuildConfig.TEST_HOOKS && UpdateManifest.isLoopback(value)) prefs.edit().putString("manifestOverride", value).putLong(KEY_LAST, 0).apply() }
 
-    fun clearOverride() { prefs.edit().remove(KEY_OVERRIDE).putLong(KEY_LAST, 0).apply() }
+    fun clearOverride() { if (BuildConfig.TEST_HOOKS) prefs.edit().remove("manifestOverride").putLong(KEY_LAST, 0).apply() }
 
     fun installedVersion(): Long = packageInfo(0).let { if (Build.VERSION.SDK_INT >= 28) it.longVersionCode else @Suppress("DEPRECATION") it.versionCode.toLong() }
 
@@ -136,7 +136,7 @@ class Updater(private val context: Context) {
             if (code != 200) throw java.io.IOException("HTTP $code")
             // Redirects (GitHub Releases) must stay on HTTPS, or on loopback for test servers.
             val final = c.url.toString()
-            if (!final.startsWith("https://") && !UpdateManifest.isLoopback(final)) throw SecurityException("redirected off HTTPS")
+            if (!final.startsWith("https://") && !(BuildConfig.TEST_HOOKS && UpdateManifest.isLoopback(final))) throw SecurityException("redirected off HTTPS")
             return c.inputStream.use(read)
         } finally { c.disconnect() }
     }
@@ -169,7 +169,6 @@ class Updater(private val context: Context) {
 
     companion object {
         private const val KEY_LAST = "lastCheckMs"
-        private const val KEY_OVERRIDE = "manifestOverride"
         fun sha256(b: ByteArray) = MessageDigest.getInstance("SHA-256").digest(b).joinToString("") { "%02x".format(it) }
     }
 }

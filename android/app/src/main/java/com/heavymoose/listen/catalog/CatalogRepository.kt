@@ -22,11 +22,11 @@ class CatalogRepository(private val context: Context) {
 
     /** Test builds only (BuildConfig.TEST_HOOKS): lets instrumented tests point the app at a local fixture catalog. */
     val catalogUrl: String
-        get() = (if (BuildConfig.TEST_HOOKS) prefs.getString(KEY_OVERRIDE, null) else null) ?: BuildConfig.CATALOG_URL
+        get() = (if (BuildConfig.TEST_HOOKS) prefs.getString("debugCatalogOverride", null) else null) ?: BuildConfig.CATALOG_URL
 
     fun setOverrideForTests(url: String?) {
         if (!BuildConfig.TEST_HOOKS) return
-        prefs.edit().apply { if (url == null) remove(KEY_OVERRIDE) else putString(KEY_OVERRIDE, url) }.commit()
+        prefs.edit().apply { if (url == null) remove("debugCatalogOverride") else putString("debugCatalogOverride", url) }.commit()
     }
 
     fun loadCached(): Catalog? = try {
@@ -69,5 +69,4 @@ class CatalogRepository(private val context: Context) {
         }
     }
 
-    companion object { private const val KEY_OVERRIDE = "debugCatalogOverride" }
 }

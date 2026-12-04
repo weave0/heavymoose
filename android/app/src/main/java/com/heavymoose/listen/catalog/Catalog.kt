@@ -1,5 +1,7 @@
 package com.heavymoose.listen.catalog
 
+import com.heavymoose.listen.BuildConfig
+
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.URI
@@ -76,7 +78,7 @@ class Catalog(
             val root = JSONObject(json)
             val base = URI(catalogUrl)
             val allowedHosts = setOf(base.host, PRODUCTION_HOST)
-            val localTest = base.scheme == "http" && (base.host == "127.0.0.1" || base.host == "localhost")
+            val localTest = BuildConfig.TEST_HOOKS && base.scheme == "http" && (base.host == "127.0.0.1" || base.host == "localhost")
 
             fun resolve(path: String?): String? {
                 if (path.isNullOrBlank()) return null

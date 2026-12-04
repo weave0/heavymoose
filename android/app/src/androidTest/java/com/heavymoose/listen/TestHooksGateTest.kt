@@ -30,7 +30,7 @@ class TestHooksGateTest {
             repo.setOverrideForTests("http://127.0.0.1:9/catalog.json")
             updater.manifestUrl = "http://127.0.0.1:9/android/latest.json"
             val browser = Harness.connect()
-            val testCmds = listOf(PlaybackService.CMD_TEST_CLEAR_STATE, PlaybackService.CMD_TEST_SKIM)
+            val testCmds = listOf(Harness.CMD_TEST_CLEAR_STATE, Harness.CMD_TEST_SKIM)
             val offered = main { testCmds.map { browser.isSessionCommandAvailable(SessionCommand(it, android.os.Bundle.EMPTY)) } }
             val loopbackApk = UpdateManifest.apkUrlAllowed("http://127.0.0.1:9/android/a.apk", "http://127.0.0.1:9/android/latest.json")
             if (BuildConfig.TEST_HOOKS) {
@@ -43,7 +43,7 @@ class TestHooksGateTest {
                 assertEquals(UpdateManifest.PRODUCTION_MANIFEST, updater.manifestUrl)
                 assertEquals(listOf(false, false), offered)
                 assertFalse(loopbackApk)
-                val r = main { browser.sendCustomCommand(SessionCommand(PlaybackService.CMD_TEST_CLEAR_STATE, android.os.Bundle.EMPTY), android.os.Bundle.EMPTY) }.get(30, TimeUnit.SECONDS)
+                val r = main { browser.sendCustomCommand(SessionCommand(Harness.CMD_TEST_CLEAR_STATE, android.os.Bundle.EMPTY), android.os.Bundle.EMPTY) }.get(30, TimeUnit.SECONDS)
                 assertNotEquals(SessionResult.RESULT_SUCCESS, r.resultCode)
             }
             main { browser.release() }
