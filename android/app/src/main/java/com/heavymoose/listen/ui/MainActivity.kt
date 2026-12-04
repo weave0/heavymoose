@@ -62,6 +62,12 @@ class MainActivity : Activity() {
     private lateinit var nowArt: ImageView
     private lateinit var albumList: ListView
     private var albums: List<MediaItem> = emptyList()
+    private val updater by lazy { com.heavymoose.listen.update.Updater(this) }
+    private lateinit var updateBar: LinearLayout
+    private lateinit var updateText: TextView
+    private lateinit var updateButton: Button
+    private var pendingUpdate: com.heavymoose.listen.update.UpdateManifest? = null
+    @Volatile private var updateBusy = false
     private var liked = false
 
     private val listener = object : Player.Listener {
@@ -97,6 +103,11 @@ class MainActivity : Activity() {
                 command(PlaybackService.CMD_TEST_SKIM, Bundle().apply { putLong("ms", intent!!.getLongExtra(EXTRA_TEST_SKIM_MS, 0L)) })
                 intent?.removeExtra(EXTRA_TEST_SKIM_MS)
             }
+            intent?.getStringExtra(EXTRA_TEST_UPDATE_MANIFEST)?.let { url ->
+                if (BuildConfig.TEST_HOOKS) { if (url == "clear") updater.clearOverride() else updater.manifestUrl = url }
+                intent?.removeExtra(EXTRA_TEST_UPDATE_MANIFEST)
+                checkForUpdate(force = true)
+            } ?: checkForUpdate(force = false)
             if (BuildConfig.TEST_HOOKS && intent?.getStringExtra(EXTRA_AUTOPLAY) == "shuffle") {
                 intent?.removeExtra(EXTRA_AUTOPLAY)
                 shuffleAll()
@@ -167,6 +178,17 @@ class MainActivity : Activity() {
         }
         status = text(12f, muted).apply { setPadding(0, dp(8), 0, dp(10)) }
         root.addView(status)
+
+        // In-app update banner (hidden until a newer same-signer build is published).
+        updateBar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; visibility = View.GONE
+            background = pill(surface, cyan, 18); setPadding(dp(14), dp(8), dp(8), dp(8))
+        }
+        updateText = text(13f, ink)
+        updateBar.addView(updateText, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        updateButton = button("Update", primary = true) { startUpdate() }.apply { contentDescription = "Update Heavy Moose app" }
+        updateBar.addView(updateButton, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(44)))
+        root.addView(updateBar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(10) })
 
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
@@ -350,6 +372,56 @@ class MainActivity : Activity() {
 
     // ---- Menu: catalog, collection backup, diagnostics -----------------------------------------------
 
+    // ---- In-app updates -------------------------------------------------------------------------
+
+    private fun checkForUpdate(force: Boolean) {
+        if (updateBusy) return
+        Thread {
+            val r = updater.check(force)
+            runOnUiThread {
+                when (r) {
+                    is com.heavymoose.listen.update.UpdateCheck.Available -> {
+                        pendingUpdate = r.manifest
+                        updateText.text = "Update available: ${r.manifest.versionName}" + (if (r.manifest.notes.isNotEmpty()) "\n" + r.manifest.notes else "")
+                        updateButton.isEnabled = true; updateButton.text = "Update"
+                        updateBar.visibility = View.VISIBLE
+                    }
+                    is com.heavymoose.listen.update.UpdateCheck.UpToDate -> { updateBar.visibility = View.GONE; if (force) toast("You have the latest version (${BuildConfig.VERSION_NAME}).") }
+                    is com.heavymoose.listen.update.UpdateCheck.Rejected -> if (force) toast("Update ignored: ${r.reason}")
+                    is com.heavymoose.listen.update.UpdateCheck.Failed -> if (force) toast("Couldn't check for updates: ${r.reason}")
+                    com.heavymoose.listen.update.UpdateCheck.NotDue -> Unit
+                }
+            }
+        }.start()
+    }
+
+    private fun startUpdate() {
+        val m = pendingUpdate ?: return
+        if (updateBusy) return
+        if (!updater.canInstall()) {
+            AlertDialog.Builder(this).setTitle("Allow updates from this app")
+                .setMessage("Android asks you to allow \"Heavy Moose\" to install updates. Turn on \"Allow from this source\", come back, and tap Update again. Every update is checked against this app's signing certificate first, and Android still asks you to confirm it.")
+                .setPositiveButton("Open settings") { _, _ -> runCatching { startActivity(updater.unknownSourcesSettings()) } }
+                .setNegativeButton("Not now", null).show()
+            return
+        }
+        updateBusy = true; updateButton.isEnabled = false
+        updateText.text = "Downloading ${m.versionName}…"
+        Thread {
+            try {
+                var last = -1L
+                val apk = updater.downloadAndVerify(m) { done, total ->
+                    val pct = done * 100 / total
+                    if (pct != last) { last = pct; runOnUiThread { updateText.text = "Downloading ${m.versionName}… $pct%" } }
+                }
+                runOnUiThread { updateText.text = "Verified ${m.versionName} (SHA-256 and signing certificate). Confirm the update when Android asks." }
+                updater.install(apk)
+            } catch (e: Exception) {
+                runOnUiThread { updateText.text = "Update not installed: ${e.message ?: e.javaClass.simpleName}"; updateButton.isEnabled = true; updateButton.text = "Retry" }
+            } finally { updateBusy = false }
+        }.start()
+    }
+
     private fun showMenu(anchor: View) {
         val popup = android.widget.PopupMenu(this, anchor)
         onCreateOptionsMenu(popup.menu); onPrepareOptionsMenu(popup.menu)
@@ -366,6 +438,7 @@ class MainActivity : Activity() {
         menu.add(0, 5, 0, "Save diagnostics to a file")
         menu.add(0, 6, 0, "Clear diagnostics")
         menu.add(0, 7, 0, "Android Auto setup")
+        menu.add(0, 9, 0, "Check for updates")
         return true
     }
 
@@ -386,6 +459,7 @@ class MainActivity : Activity() {
                 .setType("text/plain").putExtra(Intent.EXTRA_TITLE, "heavy-moose-diagnostics-${LocalDate.now()}.txt"), REQ_EXPORT_DIAGNOSTICS)
             6 -> { Diagnostics.clear(); toast("Diagnostics cleared") }
             8 -> shareDiagnostics()
+            9 -> { toast("Checking for updates…"); checkForUpdate(force = true) }
             7 -> AlertDialog.Builder(this).setTitle("Android Auto (test build)").setMessage(AUTO_HELP).setPositiveButton("OK", null).show()
         }
         return true
@@ -497,6 +571,8 @@ class MainActivity : Activity() {
     companion object {
         const val EXTRA_AUTOPLAY = "com.heavymoose.listen.AUTOPLAY"
         const val EXTRA_TEST_SKIM_MS = "com.heavymoose.listen.TEST_SKIM_MS"
+        /** Test builds: loopback update-manifest URL (or "clear"); forces an update check. */
+        const val EXTRA_TEST_UPDATE_MANIFEST = "com.heavymoose.listen.TEST_UPDATE_MANIFEST"
         const val REQ_EXPORT_COLLECTION = 11
         const val REQ_IMPORT_COLLECTION = 12
         const val REQ_EXPORT_DIAGNOSTICS = 13

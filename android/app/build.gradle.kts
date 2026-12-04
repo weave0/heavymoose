@@ -16,8 +16,12 @@ android {
         applicationId = "com.heavymoose.listen"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.2.1-test"
+        versionCode = 5
+        versionName = "0.2.2-test"
+        // Update-flow test only: -PhmVersionCode/-PhmVersionName build a "next version" of the same source so
+        // the in-app updater can be exercised end to end from a local server. Never used for a shipped build.
+        providers.gradleProperty("hmVersionCode").orNull?.let { versionCode = it.toInt() }
+        providers.gradleProperty("hmVersionName").orNull?.let { versionName = it }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "CATALOG_URL", "\"https://listen.heavymoose.com/catalog.json\"")
         buildConfigField("boolean", "DIAGNOSTICS_DEFAULT_ON", "true")
