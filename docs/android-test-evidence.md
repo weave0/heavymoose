@@ -106,3 +106,30 @@ the emulator link (110 s at "32 kbps" without a stall) and the app buffers up to
 Still unproven (physical only): Bluetooth head unit, Android Auto (unproven), real calls and cellular
 hand-offs, OEM battery management, 60 min locked on a real phone. The original vehicle incident remains
 unresolved until it is observed on the actual phone and head unit.
+
+## 0.2.0-test — 2026-12-03 (SIMULATED devices: Windows emulators, API 34 and API 35)
+
+**Binary:** `heavymoose-listening-room-0.2.0-test.apk`, versionCode 3, built from f83b72e
+- SHA-256 `087b9976af10b5911646bcd92ed87630538d293ac839519ad518d18db33902ef`
+- signer certificate SHA-256 `80551ec833c9215dd746e846c1f64899a1047d8e3eada67709d96a45e474b92c` (unchanged identity)
+- installs as an update over 0.1.1-test on API 34 and 35; installed hash read back from each device = the hash above in every run.
+
+| Suite (exact APK) | API 34 | API 35 |
+|---|---|---|
+| Unit (JVM) | 29/29 pass (incl. live 2026-12-03 catalog snapshot: 196 songs, release `196-22ht06`, Mooseium app-exclusive 18 songs, stable IDs, downloads off) | — |
+| Instrumented, all classes | **OK (21 tests)** | **OK (22 tests)** (+ BackgroundFocusPolicyTest) |
+| — CatalogPlayabilityTest (live) | 196/196 songs prepare + seek near end; release 196-22ht06 | same |
+| — AudioFocusTest | nav prompt keeps playing; call pauses then resumes; another media app → pause and stays paused; resumes only on user Play | same |
+| — DiagnosticsCoverageTest | power_state (Doze, battery saver, unrestricted, standby bucket), media_streams, transitions with doze/interactive, share-sheet report | same |
+| Doze + locked, real network (`doze-transitions.sh`, 12 transitions, 20 s skim) | **PASS**: 12/12 automatic transitions, screen off, deep IDLE in 24/24 samples, 12/12 transitions logged with `doze:true`, 0 player errors, 0 automatic pauses | **PASS**: same numbers |
+
+Diagnostics added: `doze`, `battery_saver`, `power_state` (on service start and every screen-off),
+`media_streams` (count of active media streams — other apps' playback shows up here; Android does not
+reveal which app), `doze`/`interactive` on every transition, `diagnostics_shared`. Media-session
+ownership is visible through `controller_connected`/`media_button` (package of the controller: phone UI,
+Bluetooth via system, `com.google.android.projection.gearhead` for Android Auto); reading other apps'
+sessions would need a notification-listener permission, which the app deliberately does not ask for.
+
+Still unproven (physical only): real phone locked for 60 min on cellular, Bluetooth buttons, Android
+Auto (unproven), steering-wheel Next, OEM battery managers. The vehicle incident stays unresolved until
+observed on the owner's phone and head unit.
