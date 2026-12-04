@@ -18,7 +18,7 @@ tap_desc() { for _ in $(seq 1 "${TRIES:-20}"); do timeout 25 adb shell uiautomat
   local b; b=$(adb exec-out cat /sdcard/ui.xml | node -e 'const x=require("fs").readFileSync(0,"utf8"),w=process.argv[1];for(const m of x.matchAll(/<node [^>]*>/g)){const n=m[0];const a=k=>(n.match(new RegExp(" "+k+"=\"([^\"]*)\""))||[])[1]||"";if((a("text")===w||a("content-desc")===w)&&a("enabled")==="true"){const [,x1,y1,x2,y2]=a("bounds").match(/\[(\d+),(\d+)\]\[(\d+),(\d+)\]/).map(Number);console.log(((x1+x2)>>1)+" "+((y1+y2)>>1));process.exit(0)}}' "$1" || true)
   [ -n "$b" ] && { adb shell input tap $b; return 0; }; sleep 1; done; return 1; }
 tap_any() { for _ in 1 2 3; do for t in "$@"; do TRIES=3 tap_desc "$t" && return 0; done; done; return 1; }
-reqs() { grep -c " GET \| HEAD " "$OUT/loopback-requests.log" 2>/dev/null || echo 0; }
+reqs() { local n; n=$(grep -c " GET \| HEAD " "$OUT/loopback-requests.log" 2>/dev/null); echo "${n:-0}"; }  # grep -c already prints 0 on no match
 playing() { adb shell dumpsys media_session | grep -A40 "package=$PKG" | grep -q "state=PlaybackState {state=PLAYING"; }
 
 require "installed binary is the public APK" [ "$(adb exec-out "cat \$(pm path $PKG | head -n1 | cut -d: -f2)" | sha256sum | cut -c1-64)" = "$(sha256sum "$APK" | cut -c1-64)" ]
