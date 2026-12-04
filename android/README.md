@@ -27,12 +27,22 @@ covering the whole live catalog, a GSM call, an extended locked run with natural
 recovery on a throttled link with a 45 s dead zone, a long pause resumed by a media key, and process death
 followed by a controller-only (media key, no Activity) start.
 
-### Testing the exact signed test APK
-Test builds keep in-process test hooks (`BuildConfig.TEST_HOOKS`: fixture-catalog override, AUTOPLAY launch
-extra, diagnostics mirrored to logcat tag `HMDiag`), so the suites run against the signed binary itself:
+### Public APK vs private emulator APK (from 0.2.4)
+`assembleRelease` builds the **public** APK: `BuildConfig.TEST_HOOKS=false`, a compile-time constant, so no
+test hook is compiled in (no fixture-catalog or loopback update-manifest override, no AUTOPLAY / skim /
+update-worker launch extras, no test session commands, no logcat mirror, no loopback cleartext exception;
+`src/publicRelease/res` supplies an HTTPS-only network config). This is the only APK that is published.
+
+The **private emulator APK** (`-PhmTestHooks=true`, versionName `…-testhooks`, file name
+`…-testhooks-EMULATOR-ONLY.apk`) keeps the hooks so the suites can drive the signed binary. It is never
+published. Debug builds (CI, Robolectric) keep the hooks too. Instrumented tests that need a hook call
+`Harness.requireTestHooks()` and are reported as skipped on the public APK; `TestHooksGateTest` checks that
+on the public APK every test entry point is inert. `scripts/doze-public.sh` runs the locked/Doze test on the
+public APK at real song lengths (no hooks); `scripts/public-check.sh` checks the hook-free update path.
 
 ```
-./gradlew -PhmTestBuildType=release :app:assembleRelease :app:assembleReleaseAndroidTest   # with HM_* env set
+./gradlew -PhmTestBuildType=release :app:assembleRelease :app:assembleReleaseAndroidTest   # PUBLIC, with HM_* env set
+./gradlew -PhmTestBuildType=release -PhmTestHooks=true -PhmVersionName=0.2.4-testhooks :app:assembleRelease :app:assembleReleaseAndroidTest   # PRIVATE emulator build
 adb install -r app/build/outputs/apk/release/app-release.apk
 adb install -r -t app/build/outputs/apk/androidTest/release/app-release-androidTest.apk
 adb shell am instrument -w -r com.heavymoose.listen.test/androidx.test.runner.AndroidJUnitRunner
@@ -57,6 +67,13 @@ signature and requires uninstalling first, which deletes the saved collection.
    Then *Customise launcher* → tick Heavy Moose.
 
 No Google Play registration was made (that requires the owner's explicit approval and a one-time fee).
+
+## 0.2.4 (2026-12-03) — first public build
+
+versionCode 7, same signer. Same app as 0.2.3-test (native Media3 player, After Dark UI, 196-song catalog with
+the app-exclusive Mooseium, in-app updates, daily quiet update notification) with every test hook compiled
+out. Verified by a dexdump/manifest/resource review of the APK (`binary-review.ps1`, all hook strings and
+APIs absent from the app classes; the remaining test-named methods have empty bodies).
 
 ## 0.2.3-test (2026-12-03)
 

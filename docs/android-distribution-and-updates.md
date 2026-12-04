@@ -28,7 +28,7 @@ listener will: download it from the public page, then update it from inside the 
     **Get the Android app ↓** button (the web-app install option stays below it); everyone has an
     **Android app ↓** link in the sidebar note. The web app is unchanged otherwise.
   - `_headers`: `latest.json` `no-cache`; APK `Content-Disposition: attachment`.
-- Hosting: the APK is 5,406,277 bytes (5.2 MiB, 0.2.3-test), under Cloudflare Pages' 25 MiB per-file limit, so it is
+- Hosting: the public APK is 5,404,313 bytes (5.15 MiB, 0.2.4), under Cloudflare Pages' 25 MiB per-file limit, so it is
   served from listen.heavymoose.com at $0. GitHub Releases is not needed (the app also accepts
   `https://github.com/weave0/heavymoose/releases/download/...` URLs if a later APK outgrows Pages).
 - Not in Git: the APK, the keystore and its passwords. Only metadata (`latest.json`) is committed.
@@ -93,10 +93,21 @@ API 35 (20:16 CT), evidence `C:\Users\brett\hm-release\android\evidence\update-n
 
 Unit: `UpdateManifestTest` (host allow-list, malformed manifests, signer/version policy, daily throttle).
 
+## 3b. Public vs private builds (from 0.2.4)
+
+Only the **public** APK (`assembleRelease`, `TEST_HOOKS=false`) is published. Its test hooks are not merely
+switched off: `TEST_HOOKS` is a compile-time constant, so the hook code, the extra/command names, the loopback
+override and the loopback cleartext exception are not in the binary (dexdump review: 0 hits in the app
+classes for every hook string/API; PackageInstaller usage = createSession/openSession/openWrite/fsync/commit
+only; not debuggable). The private `-PhmTestHooks=true` APK exists only to run the emulator suites. In the
+public APK the manifest URL is fixed to `https://listen.heavymoose.com/android/latest.json`.
+
 ## 4. Releasing a new Android version (runbook)
 
-1. Bump `versionCode`/`versionName`, build the owner-signed release (`android/README.md`), verify with
-   `apksigner verify --print-certs` (certificate must be `80551ec8…b92c`), run the emulator suites.
+1. Bump `versionCode`/`versionName`, build the owner-signed PUBLIC release (`android/README.md`), verify with
+   `apksigner verify --print-certs` (certificate must be `80551ec8…b92c`), run `binary-review` on it, run the
+   emulator suites (hook suites on the private `-testhooks` build, `doze-public.sh`/`public-check.sh` and the
+   instrumented suite on the public APK).
 2. Copy the APK into the Listening Room worktree's Git-ignored `assets/android/`; update
    `listen/android/latest.json` (versionCode, versionName, url, sha256, size, released, notes); commit.
 3. `publish-approved-listening-room.ps1 -Prepare` → `-Preview` → owner validates the preview → `-Publish`.
@@ -106,5 +117,5 @@ Unit: `UpdateManifestTest` (host allow-list, malformed manifests, signer/version
 ## Rules
 1. Only owner-signed builds with the pinned certificate are published; the CI debug APK never is.
 2. The keystore stays offline on the owner's PC; never in Git, CI or Cloudflare.
-3. Test builds keep `-test` in the version name and the page says it is a test version.
+3. Never publish a `-testhooks` APK; the public APK is built without `-PhmTestHooks`.
 4. Linking from heavymoose.com is a separate, later decision (not part of this work).
