@@ -13,8 +13,8 @@ test('download page shows version, size, SHA-256 and signer, and passes the CSP 
   assert.ok(!/<script/i.test(page)&&!/\sstyle=/i.test(page)&&!/<style/i.test(page));
   assert.ok(!/heavymoose\.com\/(?!$)/.test(page.replace(/listen\.heavymoose\.com/g,'')),'no links into the main site');
 });
-test('the Listening Room links to the Android page; Android visitors see it in the top bar and install dialog',()=>{
+test('the Listening Room links to the Android page; Android visitors get it first in the Get the app dialog',()=>{
   const html=fs.readFileSync(new URL('../listen/index.html',import.meta.url),'utf8'),js=fs.readFileSync(new URL('../listen/app.js',import.meta.url),'utf8');
-  assert.match(html,/id="android-app"[^>]*href="\.\/android\/"[^>]*hidden/);assert.match(html,/id="install-android"[^>]*hidden/);
-  assert.match(js,/\$\('#android-app'\)\.hidden=!isAndroid\(\)/);assert.match(js,/\$\('#install-android'\)\.hidden=!isAndroid\(\)/);
+  assert.match(html,/id="install-android"[^>]*hidden><a class="android-download" href="\.\/android\/"/);assert.match(html,/href="\.\/android\/">Android app/);
+  assert.match(js,/\$\('#install-android'\)\.hidden=!isAndroid\(\)/);assert.match(js,/if\(installPrompt&&!isAndroid\(\)\)\{invokeNativeInstall\(\);return;\}/);
 });

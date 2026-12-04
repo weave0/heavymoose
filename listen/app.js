@@ -382,8 +382,9 @@ function installInstructions(){
   return 'In Chrome or Edge, open the browser menu and choose Install Listening Room (or Install app). On other browsers, add this page to your bookmarks or home screen.';
 }
 function openInstallHelp(){
-  if(isStandalone()){toast('You are already using the installed Listening Room.');return;}
-  if(installPrompt){invokeNativeInstall();return;}
+  // Android always gets the choice dialog, led by the native app (better locked-screen and car playback).
+  if(isStandalone()&&!isAndroid()){toast('You are already using the installed Listening Room.');return;}
+  if(installPrompt&&!isAndroid()){invokeNativeInstall();return;}
   $('#install-steps').textContent=installInstructions();
   $('#install-native').hidden=!installPrompt;
   $('#install-android').hidden=!isAndroid();
@@ -631,7 +632,6 @@ async function boot(){
     }catch(err){toast(err.message||'Unable to open this collection backup.');}
   };
   $('#install').onclick=openInstallHelp;
-  $('#android-app').hidden=!isAndroid();
   $('#close-install').onclick=()=>$('#install-help').close();
   $('#install-native').onclick=async()=>{
     $('#install-help').close();
@@ -639,10 +639,10 @@ async function boot(){
   };
   window.addEventListener('appinstalled',()=>{
     installPrompt=null;
-    $('#install').hidden=true;
+    if(!isAndroid())$('#install').hidden=true;
     toast('The Listening Room was added to your device.');
   });
-  if(isStandalone())$('#install').hidden=true;
+  if(isStandalone()&&!isAndroid())$('#install').hidden=true;
   $('#search').oninput=render;
   window.addEventListener('hashchange',()=>{
     $('#search').value='';if($('#full-player').open)$('#full-player').close();
