@@ -12,6 +12,7 @@ class App : Application() {
         super.onCreate()
         Diagnostics.init(this)
         Diagnostics.log("process_start")
+        com.heavymoose.listen.update.UpdateNotifier.schedule(this)
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityStarted(a: Activity) { if (started++ == 0) Diagnostics.log("app_foreground") }
             override fun onActivityStopped(a: Activity) { if (--started == 0) Diagnostics.log("app_background") }

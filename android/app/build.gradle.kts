@@ -16,8 +16,8 @@ android {
         applicationId = "com.heavymoose.listen"
         minSdk = 26
         targetSdk = 35
-        versionCode = 5
-        versionName = "0.2.2-test"
+        versionCode = 6
+        versionName = "0.2.3-test"
         // Update-flow test only: -PhmVersionCode/-PhmVersionName build a "next version" of the same source so
         // the in-app updater can be exercised end to end from a local server. Never used for a shipped build.
         providers.gradleProperty("hmVersionCode").orNull?.let { versionCode = it.toInt() }
@@ -85,6 +85,7 @@ dependencies {
     implementation("androidx.media3:media3-session:$media3")
     implementation("androidx.media3:media3-datasource:$media3")
     implementation("androidx.core:core-ktx:1.16.0")
+    implementation("androidx.work:work-runtime:2.10.5")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:$coroutines")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-guava:$coroutines")
 

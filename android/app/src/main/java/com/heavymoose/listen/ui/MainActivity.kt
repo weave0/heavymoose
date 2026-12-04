@@ -68,6 +68,7 @@ class MainActivity : Activity() {
     private lateinit var updateButton: Button
     private var pendingUpdate: com.heavymoose.listen.update.UpdateManifest? = null
     @Volatile private var updateBusy = false
+    private var autoStartUpdate = false
     private var liked = false
 
     private val listener = object : Player.Listener {
@@ -89,6 +90,7 @@ class MainActivity : Activity() {
 
     override fun onStart() {
         super.onStart()
+        started = true
         val token = SessionToken(this, ComponentName(this, PlaybackService::class.java))
         val future = MediaBrowser.Builder(this, token).setListener(browserListener).buildAsync()
         browserFuture = future
@@ -103,11 +105,16 @@ class MainActivity : Activity() {
                 command(PlaybackService.CMD_TEST_SKIM, Bundle().apply { putLong("ms", intent!!.getLongExtra(EXTRA_TEST_SKIM_MS, 0L)) })
                 intent?.removeExtra(EXTRA_TEST_SKIM_MS)
             }
+            if (intent?.getBooleanExtra(com.heavymoose.listen.update.UpdateNotifier.EXTRA_OPEN_UPDATE, false) == true) {
+                intent?.removeExtra(com.heavymoose.listen.update.UpdateNotifier.EXTRA_OPEN_UPDATE)
+                Diagnostics.log("update_notification_opened")
+                autoStartUpdate = true
+            }
             intent?.getStringExtra(EXTRA_TEST_UPDATE_MANIFEST)?.let { url ->
                 if (BuildConfig.TEST_HOOKS) { if (url == "clear") updater.clearOverride() else updater.manifestUrl = url }
                 intent?.removeExtra(EXTRA_TEST_UPDATE_MANIFEST)
                 checkForUpdate(force = true)
-            } ?: checkForUpdate(force = false)
+            } ?: checkForUpdate(force = autoStartUpdate)
             if (BuildConfig.TEST_HOOKS && intent?.getStringExtra(EXTRA_AUTOPLAY) == "shuffle") {
                 intent?.removeExtra(EXTRA_AUTOPLAY)
                 shuffleAll()
@@ -115,9 +122,20 @@ class MainActivity : Activity() {
         }, MoreExecutors.directExecutor())
     }
 
-    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent) }
+    private var started = false
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent); setIntent(intent)
+        // Notification tapped while this screen is already in front (onStart will not run again).
+        if (started && intent.getBooleanExtra(com.heavymoose.listen.update.UpdateNotifier.EXTRA_OPEN_UPDATE, false)) {
+            intent.removeExtra(com.heavymoose.listen.update.UpdateNotifier.EXTRA_OPEN_UPDATE)
+            Diagnostics.log("update_notification_opened")
+            autoStartUpdate = true; checkForUpdate(force = true)
+        }
+    }
 
     override fun onStop() {
+        started = false
         browserFuture?.let { MediaBrowser.releaseFuture(it) }
         browserFuture = null
         super.onStop()
@@ -321,9 +339,22 @@ class MainActivity : Activity() {
     }
 
     private fun play(mediaId: String) {
+        askNotificationsOnce()
         val b = browser ?: return
         b.setMediaItem(MediaItem.Builder().setMediaId(mediaId).build())
         b.prepare(); b.play()
+    }
+
+    /** Android 13+: ask for notifications once, right after the listener first starts music (lock-screen
+     *  controls and update notices use them). Never blocks or interrupts playback. */
+    private fun askNotificationsOnce() {
+        if (android.os.Build.VERSION.SDK_INT < 33) return
+        if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED) return
+        val prefs = getSharedPreferences("ui", MODE_PRIVATE)
+        if (prefs.getBoolean("askedNotifications", false)) return
+        prefs.edit().putBoolean("askedNotifications", true).apply()
+        Diagnostics.log("notification_permission_requested")
+        requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), REQ_NOTIFICATIONS)
     }
 
     private fun shuffleAll() { play(LibraryTree.SHUFFLE_ALL); toast("Nonstop shuffle: every song once before any repeats.") }
@@ -385,6 +416,7 @@ class MainActivity : Activity() {
                         updateText.text = "Update available: ${r.manifest.versionName}" + (if (r.manifest.notes.isNotEmpty()) "\n" + r.manifest.notes else "")
                         updateButton.isEnabled = true; updateButton.text = "Update"
                         updateBar.visibility = View.VISIBLE
+                        if (autoStartUpdate) { autoStartUpdate = false; startUpdate() }
                     }
                     is com.heavymoose.listen.update.UpdateCheck.UpToDate -> { updateBar.visibility = View.GONE; if (force) toast("You have the latest version (${BuildConfig.VERSION_NAME}).") }
                     is com.heavymoose.listen.update.UpdateCheck.Rejected -> if (force) toast("Update ignored: ${r.reason}")
@@ -414,7 +446,7 @@ class MainActivity : Activity() {
                     val pct = done * 100 / total
                     if (pct != last) { last = pct; runOnUiThread { updateText.text = "Downloading ${m.versionName}… $pct%" } }
                 }
-                runOnUiThread { updateText.text = "Verified ${m.versionName} (SHA-256 and signing certificate). Confirm the update when Android asks." }
+                runOnUiThread { updateText.text = "Verified ${m.versionName} (SHA-256 and signing certificate). Confirm the update when Android asks (music pauses for a moment while Android installs it)." }
                 updater.install(apk)
             } catch (e: Exception) {
                 runOnUiThread { updateText.text = "Update not installed: ${e.message ?: e.javaClass.simpleName}"; updateButton.isEnabled = true; updateButton.text = "Retry" }
@@ -439,11 +471,13 @@ class MainActivity : Activity() {
         menu.add(0, 6, 0, "Clear diagnostics")
         menu.add(0, 7, 0, "Android Auto setup")
         menu.add(0, 9, 0, "Check for updates")
+        menu.add(0, 10, 0, "Update notifications").isCheckable = true
         return true
     }
 
     override fun onPrepareOptionsMenu(menu: Menu): Boolean {
         menu.findItem(4)?.isChecked = Diagnostics.enabled
+        menu.findItem(10)?.isChecked = com.heavymoose.listen.update.UpdateNotifier.enabled(this)
         return true
     }
 
@@ -460,6 +494,8 @@ class MainActivity : Activity() {
             6 -> { Diagnostics.clear(); toast("Diagnostics cleared") }
             8 -> shareDiagnostics()
             9 -> { toast("Checking for updates…"); checkForUpdate(force = true) }
+            10 -> { val on = !com.heavymoose.listen.update.UpdateNotifier.enabled(this); com.heavymoose.listen.update.UpdateNotifier.setEnabled(this, on)
+                    toast(if (on) "Update notifications on (checked about once a day, nothing about you is sent)" else "Update notifications off. ⋮ → Check for updates still works.") }
             7 -> AlertDialog.Builder(this).setTitle("Android Auto (test build)").setMessage(AUTO_HELP).setPositiveButton("OK", null).show()
         }
         return true
@@ -573,6 +609,7 @@ class MainActivity : Activity() {
         const val EXTRA_TEST_SKIM_MS = "com.heavymoose.listen.TEST_SKIM_MS"
         /** Test builds: loopback update-manifest URL (or "clear"); forces an update check. */
         const val EXTRA_TEST_UPDATE_MANIFEST = "com.heavymoose.listen.TEST_UPDATE_MANIFEST"
+        const val REQ_NOTIFICATIONS = 9101
         const val REQ_EXPORT_COLLECTION = 11
         const val REQ_IMPORT_COLLECTION = 12
         const val REQ_EXPORT_DIAGNOSTICS = 13

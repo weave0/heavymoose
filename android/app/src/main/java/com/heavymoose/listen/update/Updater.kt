@@ -42,7 +42,7 @@ class Updater(private val context: Context) {
     fun installedSigners(): Set<String> = signersOf(packageInfo(signingFlags()))
 
     /** Blocking; call off the main thread. */
-    fun check(force: Boolean): UpdateCheck {
+    fun check(force: Boolean, source: String = "app"): UpdateCheck {
         val now = System.currentTimeMillis()
         if (!force && !UpdatePolicy.due(prefs.getLong(KEY_LAST, 0), now)) return UpdateCheck.NotDue
         prefs.edit().putLong(KEY_LAST, now).apply()
@@ -56,7 +56,7 @@ class Updater(private val context: Context) {
         } catch (e: Exception) {
             UpdateCheck.Failed(e.javaClass.simpleName + (e.message?.let { ": " + it.take(120) } ?: ""))
         }
-        Diagnostics.log("update_check", "forced" to force, "installed" to installedVersion(), "result" to result.javaClass.simpleName,
+        Diagnostics.log("update_check", "source" to source, "forced" to force, "installed" to installedVersion(), "result" to result.javaClass.simpleName,
             "latest" to ((result as? UpdateCheck.Available)?.manifest?.versionCode ?: (result as? UpdateCheck.UpToDate)?.latest),
             "reason" to ((result as? UpdateCheck.Rejected)?.reason ?: (result as? UpdateCheck.Failed)?.reason))
         return result
