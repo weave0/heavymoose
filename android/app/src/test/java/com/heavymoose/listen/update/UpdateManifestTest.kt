@@ -38,8 +38,8 @@ class UpdateManifestTest {
         assertFalse(UpdateManifest.apkUrlAllowed("https://github.com/someone/heavymoose/releases/download/x/a.apk", prod))
         assertFalse(UpdateManifest.apkUrlAllowed("https://user@listen.heavymoose.com/android/a.apk", prod))
         // Loopback only when the manifest itself is a loopback test server.
-        assertFalse(UpdateManifest.apkUrlAllowed("http://127.0.0.1:8765/android/a.apk", prod))
-        assertTrue(UpdateManifest.apkUrlAllowed("http://127.0.0.1:8765/android/a.apk", "http://127.0.0.1:8765/android/latest.json"))
+        assertFalse(UpdateManifest.apkUrlAllowed("http://127.0.0.1:8765/android/a.apk", prod, allowLoopback = true))
+        assertTrue(UpdateManifest.apkUrlAllowed("http://127.0.0.1:8765/android/a.apk", "http://127.0.0.1:8765/android/latest.json", allowLoopback = true))
         // A public (hook-free) build never accepts loopback, even from a loopback manifest.
         assertFalse(UpdateManifest.apkUrlAllowed("http://127.0.0.1:8765/android/a.apk", "http://127.0.0.1:8765/android/latest.json", allowLoopback = false))
         assertTrue(UpdateManifest.apkUrlAllowed("https://listen.heavymoose.com/android/a.apk", prod, allowLoopback = false))
