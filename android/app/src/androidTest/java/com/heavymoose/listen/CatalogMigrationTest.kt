@@ -57,6 +57,7 @@ class CatalogMigrationTest {
     }
 
     @Test fun newAlbumJoinsRunningShuffleWithoutNewApk() {
+        Harness.requireTestHooks()
         val live = URL("https://listen.heavymoose.com/catalog.json").readText()
         val full = absolute(JSONObject(live))
         val held = "word"

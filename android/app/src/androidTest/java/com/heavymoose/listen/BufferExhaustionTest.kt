@@ -35,6 +35,7 @@ class BufferExhaustionTest {
     }
 
     @Test fun stallThenDeadZoneThenRecoveryKeepsSongAndPosition() {
+        Harness.requireTestHooks()
         val live = FixtureServer.liveCatalog()
         server.catalogBody = server.proxied(live).toString()
         FixtureServer.useCatalog(server.catalogUrl)

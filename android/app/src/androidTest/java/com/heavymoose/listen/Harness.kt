@@ -94,6 +94,9 @@ object Harness {
     fun command(b: MediaBrowser, action: String) =
         main { b.sendCustomCommand(SessionCommand(action, android.os.Bundle.EMPTY), android.os.Bundle.EMPTY) }.get(30, TimeUnit.SECONDS)
 
+    /** Skips (not fails) a test that needs a private test hook when it runs against the public, hook-free APK. */
+    fun requireTestHooks() = org.junit.Assume.assumeTrue("needs the private test hooks (public APK has none)", BuildConfig.TEST_HOOKS)
+
     fun reset(b: MediaBrowser) = main { b.pause(); b.clearMediaItems(); b.setShuffleModeEnabled(false) }
 
     fun startShuffleAll(b: MediaBrowser) {

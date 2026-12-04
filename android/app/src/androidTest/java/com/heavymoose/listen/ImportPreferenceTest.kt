@@ -28,6 +28,7 @@ class ImportPreferenceTest {
         main { browser.sendCustomCommand(SessionCommand(action, Bundle.EMPTY), args) }.get(30, TimeUnit.SECONDS)
 
     @Test fun freshImportKeepsContinuousOff() {
+        Harness.requireTestHooks()
         val status = Harness.command(browser, PlaybackService.CMD_STATUS)
         assertEquals(0, status.resultCode)
         send(PlaybackService.CMD_TEST_CLEAR_STATE)

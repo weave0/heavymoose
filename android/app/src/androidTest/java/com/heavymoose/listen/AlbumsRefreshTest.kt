@@ -30,6 +30,7 @@ class AlbumsRefreshTest {
     private fun albumsShown(sc: ActivityScenario<MainActivity>): Int { var n = -1; sc.onActivity { n = FixtureServer.albumListCount(it) }; return n }
 
     @Test fun albumListUpdatesWhenANewAlbumIsPublished() {
+        Harness.requireTestHooks()
         val full = FixtureServer.liveCatalog()
         val older = FixtureServer.withoutAlbum(full, "word")
         server.catalogBody = older.toString()

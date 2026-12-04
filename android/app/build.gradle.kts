@@ -16,8 +16,8 @@ android {
         applicationId = "com.heavymoose.listen"
         minSdk = 26
         targetSdk = 35
-        versionCode = 6
-        versionName = "0.2.3-test"
+        versionCode = 7
+        versionName = "0.2.4"
         // Update-flow test only: -PhmVersionCode/-PhmVersionName build a "next version" of the same source so
         // the in-app updater can be exercised end to end from a local server. Never used for a shipped build.
         providers.gradleProperty("hmVersionCode").orNull?.let { versionCode = it.toInt() }
@@ -25,11 +25,6 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "CATALOG_URL", "\"https://listen.heavymoose.com/catalog.json\"")
         buildConfigField("boolean", "DIAGNOSTICS_DEFAULT_ON", "true")
-        // Private test builds (debug and the owner-signed "-test" release) keep in-process test hooks:
-        // a local fixture-catalog override, the AUTOPLAY launch extra and a logcat mirror of the
-        // diagnostics events, so the emulator suites can run against the exact signed binary.
-        // A future public build sets -PhmTestHooks=false.
-        buildConfigField("boolean", "TEST_HOOKS", (providers.gradleProperty("hmTestHooks").orNull ?: "true"))
     }
 
     // -PhmTestBuildType=release runs the instrumented suites against the signed release APK.
@@ -49,10 +44,16 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
+            // PUBLIC by default: the release APK has no test hooks (no fixture-catalog or loopback update-manifest
+            // override, no AUTOPLAY/skim/worker launch extras, no test session commands, no logcat mirror).
+            // A private, emulator-only release with hooks is built with -PhmTestHooks=true and is never shipped.
+            buildConfigField("boolean", "TEST_HOOKS", (providers.gradleProperty("hmTestHooks").orNull ?: "false"))
             if (hmKeystore != null) signingConfig = signingConfigs.getByName("localTest")
         }
         debug {
             applicationIdSuffix = ""
+            // Debug builds (CI, Robolectric, local emulator work) keep the test hooks.
+            buildConfigField("boolean", "TEST_HOOKS", (providers.gradleProperty("hmTestHooks").orNull ?: "true"))
         }
     }
 

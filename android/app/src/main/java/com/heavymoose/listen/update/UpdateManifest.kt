@@ -26,8 +26,8 @@ data class UpdateManifest(
         const val MAX_APK_BYTES = 100L * 1024 * 1024
         private val HEX64 = Regex("^[0-9a-f]{64}$")
 
-        /** Where an APK may come from. Loopback is only accepted when the manifest itself came from loopback (test builds). */
-        fun apkUrlAllowed(url: String, manifestUrl: String): Boolean {
+        /** Where an APK may come from. Loopback is only accepted in hook-enabled test builds, and only when the manifest itself came from loopback. */
+        fun apkUrlAllowed(url: String, manifestUrl: String, allowLoopback: Boolean = com.heavymoose.listen.BuildConfig.TEST_HOOKS): Boolean {
             val u = runCatching { URI(url) }.getOrNull() ?: return false
             val host = u.host?.lowercase() ?: return false
             if (u.userInfo != null || u.fragment != null) return false
@@ -35,7 +35,7 @@ data class UpdateManifest(
             if (!path.endsWith(".apk") || path.contains("..")) return false
             if (u.scheme == "https" && host == "listen.heavymoose.com" && u.port == -1 && path.startsWith("/android/")) return true
             if (u.scheme == "https" && host == "github.com" && u.port == -1 && path.startsWith("/weave0/heavymoose/releases/download/")) return true
-            return isLoopback(manifestUrl) && isLoopback(url) && u.scheme == "http"
+            return allowLoopback && isLoopback(manifestUrl) && isLoopback(url) && u.scheme == "http"
         }
 
         fun isLoopback(url: String): Boolean {
