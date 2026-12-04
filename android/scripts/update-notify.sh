@@ -40,8 +40,16 @@ tap_any() { local pkg="$1"; shift; for _ in 1 2 3; do for t in "$@"; do TRIES=3 
 screen_has() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb exec-out cat /sdcard/ui.xml | grep -q "$1"; }
 wait_diag() { for _ in $(seq 1 "${2:-60}"); do diag | grep -q "$1" && return 0; sleep 1; done; return 1; }
 playing() { adb shell dumpsys media_session | grep -A30 "package=$PKG" | grep -q "state=PlaybackState {state=PLAYING"; }
-job_id() { adb shell dumpsys jobscheduler | tr -d '\r' | grep -E "JOB #u[0-9]+a[0-9]+/[0-9]+: .* $PKG/androidx.work.impl.background.systemjob.SystemJobService" | head -1 | sed -E 's/.*JOB #u[0-9]+a[0-9]+\/([0-9]+):.*/\1/'; }
-force_job() { local id; id=$(job_id); [ -n "$id" ] || return 1; log "force-running WorkManager job $id"; adb shell cmd jobscheduler run -f $PKG "$id" >/dev/null; }
+job_line() { adb shell dumpsys jobscheduler | tr -d '\r' | grep -E "^ *JOB .*/[0-9]+: .*$PKG/androidx.work.impl.background.systemjob.SystemJobService" | head -1; }
+force_job() { # run the real periodic worker now: test hook sets WorkManager's next-schedule-time override,
+  # then also nudge the platform job (both are no-ops for the daily cadence afterwards)
+  local line id ns
+  adb shell am start -W -n $PKG/.ui.MainActivity --ez com.heavymoose.listen.TEST_RUN_UPDATE_WORKER true >/dev/null
+  adb shell input keyevent KEYCODE_HOME; sleep 2
+  line=$(job_line); [ -n "$line" ] || return 1
+  id=$(echo "$line" | sed -E 's#.*/([0-9]+): .*#\1#'); ns=$(echo "$line" | sed -nE 's#^ *JOB ([^:]+):u[0-9]+a[0-9]+/.*#\1#p')
+  log "periodic WorkManager job id=$id namespace=${ns:-none}: next-schedule override set; forcing the platform job"
+  if [ -n "$ns" ]; then adb shell cmd jobscheduler run -f -n "$ns" $PKG "$id" >/dev/null || true; else adb shell cmd jobscheduler run -f $PKG "$id" >/dev/null || true; fi; }
 has_notification() { adb shell dumpsys notification --noredact | grep -q "Heavy Moose update available"; }
 
 SIGNER=$(apksigner_sha "$OLD")

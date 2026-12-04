@@ -59,6 +59,21 @@ object UpdateNotifier {
         wm.enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.KEEP, req)
     }
 
+    /**
+     * Test builds only: make the SAME periodic work run now (WorkManager's next-schedule-time override for
+     * one period; later runs return to the daily cadence). WorkManager ignores a plain JobScheduler
+     * force-run that comes before the scheduled time, so this is how the suites trigger the real worker.
+     */
+    fun runPeriodicNowForTest(c: Context) {
+        if (!com.heavymoose.listen.BuildConfig.TEST_HOOKS || !enabled(c)) return
+        val req = PeriodicWorkRequestBuilder<UpdateWorker>(24, TimeUnit.HOURS, 4, TimeUnit.HOURS)
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).setRequiresBatteryNotLow(true).build())
+            .setNextScheduleTimeOverride(System.currentTimeMillis())
+            .build()
+        WorkManager.getInstance(c).enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.UPDATE, req)
+        Diagnostics.log("update_worker_run_now_requested")
+    }
+
     fun ensureChannel(c: Context) {
         if (Build.VERSION.SDK_INT < 26) return
         val nm = c.getSystemService(NotificationManager::class.java)
