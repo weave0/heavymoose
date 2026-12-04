@@ -28,7 +28,11 @@ jobs:
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
       - name: Unit + Robolectric tests, debug APK, test APK
-        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest
+        # Robolectric downloads its Android runtime jar from Maven Central on first use; retry once if that
+        # fetch is rate-limited (a real test failure fails both attempts).
+        run: |
+          ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest || \
+            (echo "retrying after a possible Maven Central fetch failure"; sleep 60; ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest)
       - name: Guard - no audio, archives or signing material in the repository
         working-directory: .
         run: |
@@ -90,7 +94,7 @@ jobs:
             adb logcat -c
             ./gradlew --no-daemon :app:connectedDebugAndroidTest || (adb logcat -d -s HMTest:I > app/build/hmtest.log; exit 1)
             adb logcat -d -s HMTest:I > app/build/hmtest.log
-            bash scripts/emulator-e2e.sh app/build/outputs/apk/debug/app-debug.apk app/build/e2e 5 11
+            bash scripts/emulator-e2e.sh app/build/outputs/apk/debug/app-debug.apk app/build/e2e 9 11
             bash scripts/doze-transitions.sh app/build/outputs/apk/debug/app-debug.apk app/build/doze 10 20000
       - uses: actions/upload-artifact@v4
         if: always()
