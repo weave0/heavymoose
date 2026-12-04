@@ -64,8 +64,15 @@ object UpdateNotifier {
      * one period; later runs return to the daily cadence). WorkManager ignores a plain JobScheduler
      * force-run that comes before the scheduled time, so this is how the suites trigger the real worker.
      */
-    fun runPeriodicNowForTest(c: Context) {
+    fun runPeriodicNowForTest(c: Context, once: Boolean = false) {
         if (!com.heavymoose.listen.BuildConfig.TEST_HOOKS || !enabled(c)) return
+        if (once) {
+            // WorkManager will not run the periodic job again within its minimum interval (15 min), so a
+            // repeat run in the suites uses the same worker class as a one-time request with the same constraints.
+            WorkManager.getInstance(c).enqueue(androidx.work.OneTimeWorkRequestBuilder<UpdateWorker>()
+                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).setRequiresBatteryNotLow(true).build()).build())
+            Diagnostics.log("update_worker_run_once_requested"); return
+        }
         val req = PeriodicWorkRequestBuilder<UpdateWorker>(24, TimeUnit.HOURS, 4, TimeUnit.HOURS)
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).setRequiresBatteryNotLow(true).build())
             .setNextScheduleTimeOverride(System.currentTimeMillis())

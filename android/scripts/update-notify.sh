@@ -44,7 +44,8 @@ job_line() { adb shell dumpsys jobscheduler | tr -d '\r' | grep -E "^ *JOB .*/[0
 force_job() { # run the real periodic worker now: test hook sets WorkManager's next-schedule-time override,
   # then also nudge the platform job (both are no-ops for the daily cadence afterwards)
   local line id ns
-  adb shell am start -W -n $PKG/.ui.MainActivity --ez com.heavymoose.listen.TEST_RUN_UPDATE_WORKER true >/dev/null
+  adb shell am start -W -n $PKG/.ui.MainActivity --es com.heavymoose.listen.TEST_RUN_UPDATE_WORKER "${1:-periodic}" >/dev/null
+  if [ "${1:-periodic}" = once ]; then adb shell input keyevent KEYCODE_HOME; log "one-time run of the same UpdateWorker requested (periodic minimum interval is 15 min)"; return 0; fi
   adb shell input keyevent KEYCODE_HOME; sleep 2
   line=$(job_line); [ -n "$line" ] || return 1
   id=$(echo "$line" | sed -E 's#.*/([0-9]+): .*#\1#'); ns=$(echo "$line" | sed -nE 's#^ *JOB ([^:]+):u[0-9]+a[0-9]+/.*#\1#p')
@@ -101,7 +102,7 @@ require "nothing downloaded in the background" bash -c "! adb logcat -d -v raw -
 
 # 3. Same version again: no second notification (the first one stays for the tap test).
 adb logcat -c
-require "force-run the periodic job again" force_job
+require "run the update worker again (one-time request, same worker)" force_job once
 require "second run for the same version posts nothing" wait_diag '"e":"update_notification_skipped".*already notified' 90
 
 # 4. Tap the notification -> in-app update flow -> Android's installer -> updated.

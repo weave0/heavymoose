@@ -110,9 +110,9 @@ class MainActivity : Activity() {
                 Diagnostics.log("update_notification_opened")
                 autoStartUpdate = true
             }
-            if (BuildConfig.TEST_HOOKS && intent?.getBooleanExtra(EXTRA_TEST_RUN_UPDATE_WORKER, false) == true) {
+            intent?.getStringExtra(EXTRA_TEST_RUN_UPDATE_WORKER)?.let { mode ->
                 intent?.removeExtra(EXTRA_TEST_RUN_UPDATE_WORKER)
-                com.heavymoose.listen.update.UpdateNotifier.runPeriodicNowForTest(this)
+                com.heavymoose.listen.update.UpdateNotifier.runPeriodicNowForTest(this, once = mode == "once")
             }
             intent?.getStringExtra(EXTRA_TEST_UPDATE_MANIFEST)?.let { url ->
                 if (BuildConfig.TEST_HOOKS) { if (url == "clear") updater.clearOverride() else updater.manifestUrl = url }
