@@ -5,18 +5,18 @@ const validId=id=>typeof id==='string'&&/^[A-Za-z0-9_-]{11}$/.test(id);
 const trackIdOk=id=>typeof id==='string'&&/^[a-z0-9-]{1,120}$/.test(id);
 const videoUrl=id=>'https://www.youtube.com/watch?v='+id;
 const stamp=s=>Number.isFinite(s)&&s>=0?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'';
-export function isFreshSnapshot(manifest=watchCatalog,now=Date.now()){const stamp=Date.parse(manifest.statusCheckedAt||manifest.sourceUpdatedAt||'');return Number.isFinite(stamp)&&now>=stamp-86400000&&now-stamp<29*86400000;}
-export const isEmbedEligible=(v,manifest=watchCatalog,now=Date.now())=>isFreshSnapshot(manifest,now)&&!!v&&validId(v.id)&&v.availability==='public-verified'&&v.embeddable===true&&v.madeForKids===false;
+export function isFreshSnapshot(manifest=watchCatalog,now=Date.now()){const stamp=Date.parse(manifest.sourceUpdatedAt||manifest.statusCheckedAt||'');return Number.isFinite(stamp)&&now>=stamp-86400000&&now-stamp<29*86400000;}
+export const isEmbedEligible=(v,manifest=watchCatalog,now=Date.now())=>isFreshSnapshot(manifest,now)&&isFreshSnapshot({sourceUpdatedAt:manifest.statusCheckedAt},now)&&!!v&&validId(v.id)&&v.availability==='public-verified'&&v.embeddable===true&&v.madeForKids===false;
 export function createWatchIndex(manifest=watchCatalog){
   const videos=manifest.videos.filter(v=>validId(v.id)&&v.availability!=='unavailable').slice().sort((a,b)=>(Date.parse(b.publishedAt)||0)-(Date.parse(a.publishedAt)||0));
   const byId=new Map(videos.map(v=>[v.id,v]));
   const byTrack=new Map();
   for(const v of videos)if(trackIdOk(v.trackId)&&(!byTrack.has(v.trackId)||v.connection==='editorial'))byTrack.set(v.trackId,v);
-  const collections={latest:'Recently added',official:'Official music videos',linked:'Songs on screen',all:'All channel uploads'};
+  const collections={latest:'Recently added',official:'Official music videos',unlinked:'Videos without linked audio',linked:'Songs on screen',all:'All channel uploads'};
   const list=(kind='all',query='')=>{
     if(!isFreshSnapshot(manifest))return [];
     const terms=searchWords(query);
-    return videos.filter(v=>(kind!=='official'||v.officialPlaylist)&&(kind!=='linked'||v.trackId)&&terms.every(term=>searchWords(v.title).join(' ').includes(term))).slice(0,kind==='latest'&&!terms.length?12:undefined);
+    return videos.filter(v=>(kind!=='official'||v.officialPlaylist)&&(kind!=='unlinked'||!v.trackId)&&(kind!=='linked'||v.trackId)&&terms.every(term=>searchWords(v.title).join(' ').includes(term))).slice(0,kind==='latest'&&!terms.length?12:undefined);
   };
   return {manifest,videos,byId,byTrack,collections,list,featured:byId.get(manifest.featuredId)||videos[0]};
 }
