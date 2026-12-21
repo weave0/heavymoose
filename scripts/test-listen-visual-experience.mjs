@@ -34,7 +34,7 @@ test('precomputed samples are validated, bounded and interpolated',()=>{
   assert.equal(decodeFeatures(data,'y','a'.repeat(64)),null);assert.equal(decodeFeatures({...data,frames:'bad'},'x','a'.repeat(64)),null);
 });
 test('shell assets are consistent and audio cache guard remains',()=>{
-  const sw=read('listen/sw.js'),html=read('listen/index.html');for(const s of ['visual-experience.mjs','visual-worlds.mjs','watch-catalog.mjs','hm-emblem-96.webp','app.js?v=station-11','room.css?v=nightclub-6'])assert(sw.includes(s));assert(html.includes('data-view="watch"')&&html.includes('data-view="visualize"'));
+  const sw=read('listen/sw.js'),html=read('listen/index.html');for(const s of ['visual-experience.mjs','visual-worlds.mjs','watch-catalog.mjs','hm-emblem-96.webp','app.js?v=station-12','room.css?v=nightclub-7'])assert(sw.includes(s));assert(html.includes('data-view="watch"')&&html.includes('data-view="visualize"'));
   assert(sw.includes("event.request.headers.has('Range')"));
 });
 
