@@ -45,3 +45,18 @@ test('collector rejects unknown tracks and extra fields, deduplicates and expire
   assert.equal(db.prepare('select total from daily').get().total,2);
   db.exec(readFileSync(new URL('./report.sql',import.meta.url),'utf8'));
 });
+
+import {summarize,dashboard} from './dashboard.mjs';
+test('private report groups albums, bounds UTC windows and escapes archived titles',()=>{
+  const row={day:'2026-12-21',kind:'listen',track:catalog.tracks[0].id,total:3};
+  const rows=[row,{...row,day:'2026-12-15'},{...row,day:'2026-12-14'},
+    {...row,kind:'background_error',track:'<script>'}];
+  const week=summarize(rows,7,row.day);
+  assert.equal(week.albums[0].listen,6);
+  assert.equal(week.songs[0].listen,6);
+  assert.equal(week.totals.background_error,3);
+  assert.equal(summarize(rows,1,row.day).totals.listen,3);
+  assert.equal(summarize(rows,30,row.day).totals.listen,9);
+  assert(!dashboard(rows,row.day).includes('<script>'));
+  assert.match(dashboard([],row.day),/No song events/);
+});

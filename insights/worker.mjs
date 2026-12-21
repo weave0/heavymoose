@@ -16,7 +16,7 @@ export default {
     if (typeof event !== 'string' ||
         !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(event) ||
         !(kind === 'open' ? track === '' :
-          ['start','listen'].includes(kind) && tracks.has(track))) return result(400);
+          ['start','listen','error','background_error'].includes(kind) && tracks.has(track))) return result(400);
     await env.DB.prepare("INSERT OR IGNORE INTO receipts VALUES (?,date('now'),?,?)")
       .bind(event, kind, track).run();
     return result(204);

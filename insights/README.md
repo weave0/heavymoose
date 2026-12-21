@@ -15,3 +15,11 @@ The production origin alone sends events. Your collection → Listening stats op
 ## Remote checks
 
 Open /?tv=1 or Your collection → TV mode. Up/down moves through songs, left/right reaches transport controls, down returns to the selection, Enter activates a button. Check Exit TV, Back, media keys, long titles, focus visibility, automatic advance and resume on real hardware. Browser keyboard tests do not certify a Fire TV package. Test Fire OS and Vega separately before distribution.
+
+## Private artist snapshot
+
+From the repository root after the collector is live, use an authenticated Wrangler installation and run the following in a shell with pipefail enabled. Keep the output outside the public build.
+
+    npx wrangler d1 execute heavy-moose-listens --remote --json --command "SELECT day,kind,track,total FROM daily WHERE day >= date('now','-29 days')" | node insights/dashboard.mjs > "$HOME/heavy-moose-report.html"
+
+Open the local HTML file to switch periods. Regenerate to refresh. The report has no remote scripts, credentials or network calls. Error events include network, decode and unsupported media errors, excluding aborts. Hidden page errors may include retries and do not establish that a phone was locked.

@@ -53,6 +53,9 @@ export function setupRoom({audio, current, library, play, skip, toggle, release}
     } catch {} // Playback always takes priority.
   }
   const reset = meter(audio, current, send);
+  audio.addEventListener('error', () => {
+    if (current() && audio.error?.code > 1) send(document.hidden ? 'background_error' : 'error', current());
+  });
   send('open');
   document.addEventListener('change', e => {
     if (!e.target.matches('[data-counts]')) return;
@@ -62,7 +65,7 @@ export function setupRoom({audio, current, library, play, skip, toggle, release}
   const panel = () => '<section class="collection-panel"><h2>Listening stats</h2>' +
     '<label class="setting-row"><input type="checkbox" data-counts ' +
     (enabled ? 'checked ' : '') + (protectedMode ? 'disabled ' : '') +
-    '><span>Share app opens, song starts and listens<small>Heavy Moose counts plays by song and day. No account or listener ID. Change this setting on each device.' +
+    '><span>Share app opens, song starts, listens and playback errors<small>Heavy Moose counts plays by song and day. No account or listener ID. Change this setting on each device.' +
     (protectedMode ? ' Disabled by browser privacy settings.' : '') +
     '</small></span></label><button class="secondary" data-tv>TV mode</button></section>';
 
