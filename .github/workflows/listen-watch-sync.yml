@@ -1,0 +1,48 @@
+name: Refresh Listening Room videos
+on:
+  schedule:
+    - cron: '37 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+concurrency: listen-watch-refresh
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Import channel uploads from the main site
+        run: node scripts/refresh-listen-watch.mjs assets/data/media-library.json
+      - name: Refresh separate YouTube playback checks when configured
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: |
+          if [ -n "$YOUTUBE_API_KEY" ]; then
+            node scripts/verify-watch-embeds.mjs
+          else
+            echo "::warning::No YouTube key. New videos link out and existing embed checks will expire."
+          fi
+      - run: node --test scripts/test-listen-watch-sync.mjs scripts/test-listen-visual-experience.mjs
+      - name: Prepare a catalog-only review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git diff --quiet -- listen/watch-catalog.mjs && exit 0
+          branch=automation/listen-watch-refresh-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT
+          existing=$(gh pr list --state open --base main --json headRefName --jq '[.[] | select(.headRefName | startswith("automation/listen-watch-refresh-"))] | length')
+          if [ "$existing" != 0 ]; then
+            echo "::notice::A catalog refresh is already awaiting review."
+            exit 0
+          fi
+          git switch -c "$branch"
+          git add -- listen/watch-catalog.mjs
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Refresh Listening Room channel videos"
+          git push origin "HEAD:refs/heads/$branch"
+          gh pr create --base main --head "$branch" --title "Refresh Listening Room videos" --body "Catalog only. Review changes and delete the automation branch after merging. No production deployment."
