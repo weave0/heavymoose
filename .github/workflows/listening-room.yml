@@ -2,16 +2,30 @@ name: Listening Room
 on:
   pull_request:
     branches: [main]
-    paths: ['listen/**', 'scripts/*listen*', 'scripts/*approved*', '.github/workflows/listening-room.yml']
+    paths: ['insights/**', 'listen/**', 'scripts/*listen*', 'scripts/*approved*', '.github/workflows/listening-room.yml']
   push:
     branches: [main, feat/listening-room, 'fix/listen-*']
-    paths: ['listen/**', 'scripts/*listen*', 'scripts/*approved*', '.github/workflows/listening-room.yml']
+    paths: ['insights/**', 'listen/**', 'scripts/*listen*', 'scripts/*approved*', '.github/workflows/listening-room.yml']
 permissions:
   contents: read
 concurrency:
   group: listening-room-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  room-insights:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test insights/test.mjs
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/room" --no-save playwright@1.56.1
+          "$RUNNER_TEMP/room/node_modules/.bin/playwright" install --with-deps chromium
+          NODE_PATH="$RUNNER_TEMP/room/node_modules" node insights/tv.cjs
+
   validate-only:
     runs-on: ubuntu-latest
     steps:

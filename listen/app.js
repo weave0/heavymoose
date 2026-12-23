@@ -1,3 +1,5 @@
+import {setupRoom} from './room-tools.mjs';
+let roomTools;
 import {watch,watchCards,watchLink,renderWatch,renderWatchResults,watchHref,renderVisual,createVisualizer,isEmbedEligible,isFreshSnapshot} from './visual-experience.mjs';
 import {createDiagnostics} from './diagnostics.mjs';
 import {restore,nextId,searchCatalog,enqueueNext,moveInQueue,extendQueue,catalogRelease,reconcileRelease,libraryIds} from './player.mjs';
@@ -8,7 +10,7 @@ const audio=$('#audio'), main=$('#content');
 const storageKey='gfv-listening-room-v1';
 let catalog, state, artists, albums, tracks, timer, installPrompt, savingFailed=false, sourceGeneration=0;
 let history=[],plannedNext=null,lastCatalogCheck=0;
-const APP_VERSION='station-11';
+const APP_VERSION='station-12';
 let cinema=null;
 const visualizer=createVisualizer(audio,()=>{const t=tracks?.get(state?.current),a=t&&albums?.get(t.albumId);return t?{id:t.id,title:t.title,album:a?.title,cover:a?.cover}:null;});
 const AUDIO_ACTIONS=['play','pause','stop','nexttrack','previoustrack','seekto','seekbackward','seekforward'];
@@ -217,6 +219,7 @@ function startList(ids,{shuffle=false,source='list'}={}){
 function shuffleAll(){state.repeat='all';startList(allIds(),{shuffle:true,source:'all'});toast('Nonstop Shuffle All: no song repeats before the next cycle.');}
 function toggleLike(id){if(!tracks.has(id))return;state.likes=state.likes.includes(id)?state.likes.filter(x=>x!==id):[...state.likes,id];persist();syncPlayer();if(location.hash==='#likes')render();}
 function skip(direction=1,ended=false){
+  if(ended)roomTools?.reset();
   if(direction<0 && audio.currentTime>3){audio.currentTime=0;return;}
   if(direction<0 && history.length){playTrack(history.pop(),null,false);return;}
   let id=null;
@@ -315,7 +318,7 @@ function render(){
       +'<div class="collection-stats"><div><strong>'+state.likes.length+'</strong><span>Liked songs</span></div><div><strong>'+state.playlists.length+'</strong><span>Playlists</span></div><div><strong>'+state.queue.length+'</strong><span>Queued tracks</span></div></div>'
       +'<section class="collection-panel"><div><span class="eyebrow">KEEP YOUR MUSIC COLLECTION</span><h2>Back it up. Bring it along.</h2><p>Download your saved selections as a JSON file, then import it here on another device. Import merges favorites and playlists without deleting what is already saved.</p><div class="quick-buttons"><button class="primary" data-export-library>↓ Export collection</button><button class="secondary" data-import-library>↑ Import backup</button></div><p class="collection-small">The backup contains song IDs, playlist names, queue and preferences—not MP3s, passwords, or browser data. Music still streams over the internet.</p></div></section>'
       +'<section class="collection-panel"><span class="eyebrow">LISTEN ANYWHERE</span><h2>One tap from your home screen.</h2><p>Add the Listening Room to your phone for an app-like launch. No app store, no subscription, and no sign-in.</p><div class="quick-buttons"><button class="secondary" data-open-install>Get the app ↗</button></div><p class="collection-small">Installed web apps and normal browser tabs may use different storage depending on the browser; export your collection before switching browsers or phones. Android Auto catalog browsing still needs a native app.</p></section>';
-    main.insertAdjacentHTML('beforeend',diagnosticsPanel());
+    main.insertAdjacentHTML('beforeend',diagnosticsPanel()+(roomTools?.panel()||''));
   }else if(route==='about'){
     main.innerHTML=`<article class="about"><span class="eyebrow">WELCOME IN</span><h1 class="page-title">A room for the music.</h1><p>The Heavy Moose / Good Flippin Vibes listening room brings independent artists together. Free listening. No subscriptions. Official YouTube videos may include YouTube advertising.</p><h2>Take your music further</h2><p>Play or shuffle the entire available catalog, make playlists, like songs, reorder your queue and continue into the next release automatically. These settings, your recent tracks and playback position are saved in this browser. Clearing browser data removes them; they do not sync between devices.</p><h2>On your phone or in the car</h2><p>Install from your browser’s Add to Home Screen option. Bluetooth and lock-screen playback controls use the browser’s Media Session support, which varies with device and Android version. A web app cannot provide native Android Auto album browsing or guarantee uninterrupted background playback, so test your phone and vehicle. Reopen the app and press Play if playback is interrupted.</p><h2>Listening-only recordings</h2><p>The app shell can load without a connection after your first visit, but streaming requires internet. Restricted recordings are not cached or available for offline downloads. A permitted download button appears only if an artist explicitly enables it.</p><p><a href="https://heavymoose.com" target="_blank" rel="noopener">Heavy Moose ↗</a> · <a href="https://goodflippinvibes.com" target="_blank" rel="noopener">Good Flippin Vibes ↗</a></p></article>`;
   }else{
@@ -652,6 +655,7 @@ async function boot(){
   window.addEventListener('online',()=>refreshCatalog());
   window.addEventListener('pageshow',e=>{diag('pageshow',{persisted:e.persisted});if(e.persisted){render();refreshCatalog(true);}});
   if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('controllerchange',()=>diag('sw-controllerchange',{}));
+  roomTools=setupRoom({audio,current:()=>state.current,library:()=>tracks,play:(id,ids)=>playTrack(id,ids,true,'all'),skip:d=>userSkip(d,'tv'),toggle:togglePlayback,release:releaseVideo});
   diag('boot',{app:APP_VERSION,release:state.release,tracks:catalog.tracks.length,online:navigator.onLine,visibility:document.visibilityState});
   render();
   if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'})
