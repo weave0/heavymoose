@@ -17,7 +17,7 @@
     "youtubeUploadsPlaylistId": "UUrGqGbSQYxxNAjsvlQ8tT8g",
     "youtubeMetrics": "YouTube Data API v3 public channel, playlistItems, and video statistics"
   },
-  "releasesUpdatedAt": "2026-12-26T00:35:55.179Z",
+  "releasesUpdatedAt": "2026-12-26T06:26:11.127Z",
   "latestReleaseSlug": "no-l",
   "latestReleaseTitle": "No L",
   "latestReleaseDate": "2026-10-19",
@@ -53,7 +53,7 @@
       "channelUploadIndex": 0,
       "youtubeViewCount": 2,
       "youtubeViewCountText": "2 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 185,
       "youtubePopularityRank": 133
@@ -84,7 +84,7 @@
       "channelUploadIndex": 1,
       "youtubeViewCount": 7,
       "youtubeViewCountText": "7 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 144,
       "youtubePopularityRank": 115
@@ -115,7 +115,7 @@
       "channelUploadIndex": 2,
       "youtubeViewCount": 19,
       "youtubeViewCountText": "19 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 242,
       "youtubePopularityRank": 93
@@ -146,7 +146,7 @@
       "channelUploadIndex": 3,
       "youtubeViewCount": 33,
       "youtubeViewCountText": "33 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 131,
       "youtubePopularityRank": 67
@@ -177,7 +177,7 @@
       "channelUploadIndex": 4,
       "youtubeViewCount": 37,
       "youtubeViewCountText": "37 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 210,
       "youtubePopularityRank": 58
@@ -208,7 +208,7 @@
       "channelUploadIndex": 5,
       "youtubeViewCount": 37,
       "youtubeViewCountText": "37 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 264,
       "youtubePopularityRank": 59
@@ -239,7 +239,7 @@
       "channelUploadIndex": 6,
       "youtubeViewCount": 45,
       "youtubeViewCountText": "45 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 127,
       "youtubePopularityRank": 44
@@ -270,7 +270,7 @@
       "channelUploadIndex": 7,
       "youtubeViewCount": 59,
       "youtubeViewCountText": "59 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 169,
       "youtubePopularityRank": 25
@@ -301,7 +301,7 @@
       "channelUploadIndex": 8,
       "youtubeViewCount": 40,
       "youtubeViewCountText": "40 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 166,
       "youtubePopularityRank": 55
@@ -332,7 +332,7 @@
       "channelUploadIndex": 9,
       "youtubeViewCount": 47,
       "youtubeViewCountText": "47 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 273,
       "youtubePopularityRank": 40
@@ -363,7 +363,7 @@
       "channelUploadIndex": 10,
       "youtubeViewCount": 26,
       "youtubeViewCountText": "26 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 179,
       "youtubePopularityRank": 82
@@ -394,7 +394,7 @@
       "channelUploadIndex": 11,
       "youtubeViewCount": 42,
       "youtubeViewCountText": "42 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 173,
       "youtubePopularityRank": 51
@@ -425,7 +425,7 @@
       "channelUploadIndex": 12,
       "youtubeViewCount": 41,
       "youtubeViewCountText": "41 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 182,
       "youtubePopularityRank": 54
@@ -456,7 +456,7 @@
       "channelUploadIndex": 13,
       "youtubeViewCount": 10,
       "youtubeViewCountText": "10 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 186,
       "youtubePopularityRank": 111
@@ -487,7 +487,7 @@
       "channelUploadIndex": 14,
       "youtubeViewCount": 21,
       "youtubeViewCountText": "21 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 159,
       "youtubePopularityRank": 91
@@ -518,7 +518,7 @@
       "channelUploadIndex": 15,
       "youtubeViewCount": 43,
       "youtubeViewCountText": "43 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 295,
       "youtubePopularityRank": 49
@@ -549,7 +549,7 @@
       "channelUploadIndex": 16,
       "youtubeViewCount": 34,
       "youtubeViewCountText": "34 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 149,
       "youtubePopularityRank": 63
@@ -580,7 +580,7 @@
       "channelUploadIndex": 17,
       "youtubeViewCount": 31,
       "youtubeViewCountText": "31 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 142,
       "youtubePopularityRank": 71
@@ -611,7 +611,7 @@
       "channelUploadIndex": 18,
       "youtubeViewCount": 51,
       "youtubeViewCountText": "51 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 191,
       "youtubePopularityRank": 33
@@ -642,7 +642,7 @@
       "channelUploadIndex": 19,
       "youtubeViewCount": 28,
       "youtubeViewCountText": "28 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 119,
       "youtubePopularityRank": 76
@@ -673,7 +673,7 @@
       "channelUploadIndex": 20,
       "youtubeViewCount": 5,
       "youtubeViewCountText": "5 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 21,
       "youtubePopularityRank": 119
@@ -704,7 +704,7 @@
       "channelUploadIndex": 21,
       "youtubeViewCount": 50,
       "youtubeViewCountText": "50 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 2560,
       "youtubePopularityRank": 35
@@ -735,7 +735,7 @@
       "channelUploadIndex": 22,
       "youtubeViewCount": 96,
       "youtubeViewCountText": "96 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 183,
       "youtubePopularityRank": 14
@@ -766,7 +766,7 @@
       "channelUploadIndex": 23,
       "youtubeViewCount": 52,
       "youtubeViewCountText": "52 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 200,
       "youtubePopularityRank": 32
@@ -797,7 +797,7 @@
       "channelUploadIndex": 24,
       "youtubeViewCount": 34,
       "youtubeViewCountText": "34 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 176,
       "youtubePopularityRank": 64
@@ -828,7 +828,7 @@
       "channelUploadIndex": 25,
       "youtubeViewCount": 47,
       "youtubeViewCountText": "47 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 346,
       "youtubePopularityRank": 41
@@ -859,7 +859,7 @@
       "channelUploadIndex": 26,
       "youtubeViewCount": 34,
       "youtubeViewCountText": "34 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 201,
       "youtubePopularityRank": 65
@@ -890,7 +890,7 @@
       "channelUploadIndex": 27,
       "youtubeViewCount": 26,
       "youtubeViewCountText": "26 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 167,
       "youtubePopularityRank": 83
@@ -921,7 +921,7 @@
       "channelUploadIndex": 28,
       "youtubeViewCount": 322,
       "youtubeViewCountText": "322 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 480,
       "youtubePopularityRank": 3
@@ -952,7 +952,7 @@
       "channelUploadIndex": 29,
       "youtubeViewCount": 118,
       "youtubeViewCountText": "118 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 294,
       "youtubePopularityRank": 11
@@ -983,7 +983,7 @@
       "channelUploadIndex": 30,
       "youtubeViewCount": 22,
       "youtubeViewCountText": "22 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 138,
       "youtubePopularityRank": 90
@@ -1014,7 +1014,7 @@
       "channelUploadIndex": 31,
       "youtubeViewCount": 28,
       "youtubeViewCountText": "28 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 162,
       "youtubePopularityRank": 77
@@ -1045,7 +1045,7 @@
       "channelUploadIndex": 32,
       "youtubeViewCount": 16,
       "youtubeViewCountText": "16 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 203,
       "youtubePopularityRank": 100
@@ -1076,7 +1076,7 @@
       "channelUploadIndex": 33,
       "youtubeViewCount": 18,
       "youtubeViewCountText": "18 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 250,
       "youtubePopularityRank": 96
@@ -1107,7 +1107,7 @@
       "channelUploadIndex": 34,
       "youtubeViewCount": 14,
       "youtubeViewCountText": "14 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 233,
       "youtubePopularityRank": 103
@@ -1138,7 +1138,7 @@
       "channelUploadIndex": 35,
       "youtubeViewCount": 68,
       "youtubeViewCountText": "68 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 138,
       "youtubePopularityRank": 20
@@ -1169,7 +1169,7 @@
       "channelUploadIndex": 36,
       "youtubeViewCount": 9,
       "youtubeViewCountText": "9 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 195,
       "youtubePopularityRank": 112
@@ -1200,7 +1200,7 @@
       "channelUploadIndex": 37,
       "youtubeViewCount": 13,
       "youtubeViewCountText": "13 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 233,
       "youtubePopularityRank": 105
@@ -1231,7 +1231,7 @@
       "channelUploadIndex": 38,
       "youtubeViewCount": 13,
       "youtubeViewCountText": "13 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 305,
       "youtubePopularityRank": 106
@@ -1262,7 +1262,7 @@
       "channelUploadIndex": 39,
       "youtubeViewCount": 16,
       "youtubeViewCountText": "16 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 203,
       "youtubePopularityRank": 101
@@ -1293,7 +1293,7 @@
       "channelUploadIndex": 40,
       "youtubeViewCount": 11,
       "youtubeViewCountText": "11 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 205,
       "youtubePopularityRank": 109
@@ -1324,7 +1324,7 @@
       "channelUploadIndex": 41,
       "youtubeViewCount": 9,
       "youtubeViewCountText": "9 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 214,
       "youtubePopularityRank": 113
@@ -1355,7 +1355,7 @@
       "channelUploadIndex": 42,
       "youtubeViewCount": 70,
       "youtubeViewCountText": "70 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 273,
       "youtubePopularityRank": 19
@@ -1386,7 +1386,7 @@
       "channelUploadIndex": 43,
       "youtubeViewCount": 50,
       "youtubeViewCountText": "50 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 117,
       "youtubePopularityRank": 36
@@ -1417,7 +1417,7 @@
       "channelUploadIndex": 44,
       "youtubeViewCount": 31,
       "youtubeViewCountText": "31 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 111,
       "youtubePopularityRank": 72
@@ -1448,7 +1448,7 @@
       "channelUploadIndex": 45,
       "youtubeViewCount": 16,
       "youtubeViewCountText": "16 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 250,
       "youtubePopularityRank": 102
@@ -1479,7 +1479,7 @@
       "channelUploadIndex": 46,
       "youtubeViewCount": 28,
       "youtubeViewCountText": "28 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 150,
       "youtubePopularityRank": 78
@@ -1510,7 +1510,7 @@
       "channelUploadIndex": 47,
       "youtubeViewCount": 53,
       "youtubeViewCountText": "53 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 252,
       "youtubePopularityRank": 31
@@ -1541,7 +1541,7 @@
       "channelUploadIndex": 48,
       "youtubeViewCount": 26,
       "youtubeViewCountText": "26 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 132,
       "youtubePopularityRank": 84
@@ -1572,7 +1572,7 @@
       "channelUploadIndex": 49,
       "youtubeViewCount": 55,
       "youtubeViewCountText": "55 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 285,
       "youtubePopularityRank": 27
@@ -1603,7 +1603,7 @@
       "channelUploadIndex": 50,
       "youtubeViewCount": 49,
       "youtubeViewCountText": "49 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 209,
       "youtubePopularityRank": 37
@@ -1634,7 +1634,7 @@
       "channelUploadIndex": 51,
       "youtubeViewCount": 32,
       "youtubeViewCountText": "32 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 191,
       "youtubePopularityRank": 70
@@ -1665,7 +1665,7 @@
       "channelUploadIndex": 52,
       "youtubeViewCount": 25,
       "youtubeViewCountText": "25 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 112,
       "youtubePopularityRank": 85
@@ -1696,7 +1696,7 @@
       "channelUploadIndex": 53,
       "youtubeViewCount": 17,
       "youtubeViewCountText": "17 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 273,
       "youtubePopularityRank": 98
@@ -1727,7 +1727,7 @@
       "channelUploadIndex": 54,
       "youtubeViewCount": 45,
       "youtubeViewCountText": "45 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 161,
       "youtubePopularityRank": 45
@@ -1758,7 +1758,7 @@
       "channelUploadIndex": 55,
       "youtubeViewCount": 28,
       "youtubeViewCountText": "28 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 194,
       "youtubePopularityRank": 79
@@ -1789,7 +1789,7 @@
       "channelUploadIndex": 56,
       "youtubeViewCount": 62,
       "youtubeViewCountText": "62 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 224,
       "youtubePopularityRank": 23
@@ -1820,7 +1820,7 @@
       "channelUploadIndex": 57,
       "youtubeViewCount": 31,
       "youtubeViewCountText": "31 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 223,
       "youtubePopularityRank": 73
@@ -1851,7 +1851,7 @@
       "channelUploadIndex": 58,
       "youtubeViewCount": 18,
       "youtubeViewCountText": "18 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 152,
       "youtubePopularityRank": 97
@@ -1882,7 +1882,7 @@
       "channelUploadIndex": 59,
       "youtubeViewCount": 776,
       "youtubeViewCountText": "776 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 290,
       "youtubePopularityRank": 1
@@ -1913,7 +1913,7 @@
       "channelUploadIndex": 60,
       "youtubeViewCount": 181,
       "youtubeViewCountText": "181 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 279,
       "youtubePopularityRank": 7
@@ -1944,7 +1944,7 @@
       "channelUploadIndex": 61,
       "youtubeViewCount": 64,
       "youtubeViewCountText": "64 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 374,
       "youtubePopularityRank": 21
@@ -1975,7 +1975,7 @@
       "channelUploadIndex": 62,
       "youtubeViewCount": 71,
       "youtubeViewCountText": "71 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 143,
       "youtubePopularityRank": 17
@@ -2006,7 +2006,7 @@
       "channelUploadIndex": 63,
       "youtubeViewCount": 61,
       "youtubeViewCountText": "61 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 148,
       "youtubePopularityRank": 24
@@ -2037,7 +2037,7 @@
       "channelUploadIndex": 64,
       "youtubeViewCount": 63,
       "youtubeViewCountText": "63 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 248,
       "youtubePopularityRank": 22
@@ -2068,7 +2068,7 @@
       "channelUploadIndex": 65,
       "youtubeViewCount": 192,
       "youtubeViewCountText": "192 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 227,
       "youtubePopularityRank": 5
@@ -2099,7 +2099,7 @@
       "channelUploadIndex": 66,
       "youtubeViewCount": 55,
       "youtubeViewCountText": "55 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 219,
       "youtubePopularityRank": 28
@@ -2130,7 +2130,7 @@
       "channelUploadIndex": 67,
       "youtubeViewCount": 36,
       "youtubeViewCountText": "36 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 216,
       "youtubePopularityRank": 60
@@ -2161,7 +2161,7 @@
       "channelUploadIndex": 68,
       "youtubeViewCount": 27,
       "youtubeViewCountText": "27 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 282,
       "youtubePopularityRank": 80
@@ -2192,7 +2192,7 @@
       "channelUploadIndex": 69,
       "youtubeViewCount": 71,
       "youtubeViewCountText": "71 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 286,
       "youtubePopularityRank": 18
@@ -2223,7 +2223,7 @@
       "channelUploadIndex": 70,
       "youtubeViewCount": 35,
       "youtubeViewCountText": "35 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 158,
       "youtubePopularityRank": 62
@@ -2254,7 +2254,7 @@
       "channelUploadIndex": 71,
       "youtubeViewCount": 188,
       "youtubeViewCountText": "188 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 92,
       "youtubePopularityRank": 6
@@ -2285,7 +2285,7 @@
       "channelUploadIndex": 72,
       "youtubeViewCount": 45,
       "youtubeViewCountText": "45 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 191,
       "youtubePopularityRank": 46
@@ -2316,7 +2316,7 @@
       "channelUploadIndex": 73,
       "youtubeViewCount": 49,
       "youtubeViewCountText": "49 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 285,
       "youtubePopularityRank": 38
@@ -2347,7 +2347,7 @@
       "channelUploadIndex": 74,
       "youtubeViewCount": 564,
       "youtubeViewCountText": "564 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 258,
       "youtubePopularityRank": 2
@@ -2378,7 +2378,7 @@
       "channelUploadIndex": 75,
       "youtubeViewCount": 85,
       "youtubeViewCountText": "85 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 140,
       "youtubePopularityRank": 15
@@ -2409,7 +2409,7 @@
       "channelUploadIndex": 76,
       "youtubeViewCount": 104,
       "youtubeViewCountText": "104 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 259,
       "youtubePopularityRank": 12
@@ -2440,7 +2440,7 @@
       "channelUploadIndex": 77,
       "youtubeViewCount": 47,
       "youtubeViewCountText": "47 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 202,
       "youtubePopularityRank": 42
@@ -2471,7 +2471,7 @@
       "channelUploadIndex": 78,
       "youtubeViewCount": 59,
       "youtubeViewCountText": "59 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 167,
       "youtubePopularityRank": 26
@@ -2502,7 +2502,7 @@
       "channelUploadIndex": 79,
       "youtubeViewCount": 43,
       "youtubeViewCountText": "43 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 137,
       "youtubePopularityRank": 50
@@ -2533,7 +2533,7 @@
       "channelUploadIndex": 80,
       "youtubeViewCount": 202,
       "youtubeViewCountText": "202 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 107,
       "youtubePopularityRank": 4
@@ -2564,7 +2564,7 @@
       "channelUploadIndex": 81,
       "youtubeViewCount": 42,
       "youtubeViewCountText": "42 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 113,
       "youtubePopularityRank": 52
@@ -2595,7 +2595,7 @@
       "channelUploadIndex": 82,
       "youtubeViewCount": 25,
       "youtubeViewCountText": "25 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 132,
       "youtubePopularityRank": 86
@@ -2626,7 +2626,7 @@
       "channelUploadIndex": 83,
       "youtubeViewCount": 54,
       "youtubeViewCountText": "54 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 168,
       "youtubePopularityRank": 30
@@ -2657,7 +2657,7 @@
       "channelUploadIndex": 84,
       "youtubeViewCount": 51,
       "youtubeViewCountText": "51 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 270,
       "youtubePopularityRank": 34
@@ -2688,7 +2688,7 @@
       "channelUploadIndex": 85,
       "youtubeViewCount": 44,
       "youtubeViewCountText": "44 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 160,
       "youtubePopularityRank": 47
@@ -2719,7 +2719,7 @@
       "channelUploadIndex": 86,
       "youtubeViewCount": 42,
       "youtubeViewCountText": "42 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 182,
       "youtubePopularityRank": 53
@@ -2750,7 +2750,7 @@
       "channelUploadIndex": 87,
       "youtubeViewCount": 82,
       "youtubeViewCountText": "82 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 242,
       "youtubePopularityRank": 16
@@ -2781,7 +2781,7 @@
       "channelUploadIndex": 88,
       "youtubeViewCount": 38,
       "youtubeViewCountText": "38 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 208,
       "youtubePopularityRank": 57
@@ -2812,7 +2812,7 @@
       "channelUploadIndex": 89,
       "youtubeViewCount": 55,
       "youtubeViewCountText": "55 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 241,
       "youtubePopularityRank": 29
@@ -2843,7 +2843,7 @@
       "channelUploadIndex": 90,
       "youtubeViewCount": 157,
       "youtubeViewCountText": "157 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 242,
       "youtubePopularityRank": 9
@@ -2874,7 +2874,7 @@
       "channelUploadIndex": 91,
       "youtubeViewCount": 143,
       "youtubeViewCountText": "143 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 210,
       "youtubePopularityRank": 10
@@ -2905,7 +2905,7 @@
       "channelUploadIndex": 92,
       "youtubeViewCount": 19,
       "youtubeViewCountText": "19 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 161,
       "youtubePopularityRank": 94
@@ -2936,7 +2936,7 @@
       "channelUploadIndex": 93,
       "youtubeViewCount": 19,
       "youtubeViewCountText": "19 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 264,
       "youtubePopularityRank": 95
@@ -2967,7 +2967,7 @@
       "channelUploadIndex": 94,
       "youtubeViewCount": 170,
       "youtubeViewCountText": "170 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 299,
       "youtubePopularityRank": 8
@@ -2998,7 +2998,7 @@
       "channelUploadIndex": 95,
       "youtubeViewCount": 25,
       "youtubeViewCountText": "25 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 148,
       "youtubePopularityRank": 87
@@ -3029,7 +3029,7 @@
       "channelUploadIndex": 96,
       "youtubeViewCount": 33,
       "youtubeViewCountText": "33 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 327,
       "youtubePopularityRank": 68
@@ -3060,7 +3060,7 @@
       "channelUploadIndex": 97,
       "youtubeViewCount": 46,
       "youtubeViewCountText": "46 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 275,
       "youtubePopularityRank": 43
@@ -3091,7 +3091,7 @@
       "channelUploadIndex": 98,
       "youtubeViewCount": 36,
       "youtubeViewCountText": "36 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 240,
       "youtubePopularityRank": 61
@@ -3122,7 +3122,7 @@
       "channelUploadIndex": 99,
       "youtubeViewCount": 25,
       "youtubeViewCountText": "25 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 151,
       "youtubePopularityRank": 88
@@ -3153,7 +3153,7 @@
       "channelUploadIndex": 100,
       "youtubeViewCount": 49,
       "youtubeViewCountText": "49 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 333,
       "youtubePopularityRank": 39
@@ -3184,7 +3184,7 @@
       "channelUploadIndex": 101,
       "youtubeViewCount": 27,
       "youtubeViewCountText": "27 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 311,
       "youtubePopularityRank": 81
@@ -3215,7 +3215,7 @@
       "channelUploadIndex": 102,
       "youtubeViewCount": 24,
       "youtubeViewCountText": "24 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 290,
       "youtubePopularityRank": 89
@@ -3246,7 +3246,7 @@
       "channelUploadIndex": 103,
       "youtubeViewCount": 9,
       "youtubeViewCountText": "9 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 155,
       "youtubePopularityRank": 114
@@ -3277,7 +3277,7 @@
       "channelUploadIndex": 104,
       "youtubeViewCount": 14,
       "youtubeViewCountText": "14 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 235,
       "youtubePopularityRank": 104
@@ -3308,7 +3308,7 @@
       "channelUploadIndex": 105,
       "youtubeViewCount": 44,
       "youtubeViewCountText": "44 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 372,
       "youtubePopularityRank": 48
@@ -3339,7 +3339,7 @@
       "channelUploadIndex": 106,
       "youtubeViewCount": 34,
       "youtubeViewCountText": "34 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 368,
       "youtubePopularityRank": 66
@@ -3370,7 +3370,7 @@
       "channelUploadIndex": 107,
       "youtubeViewCount": 97,
       "youtubeViewCountText": "97 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 197,
       "youtubePopularityRank": 13
@@ -3401,7 +3401,7 @@
       "channelUploadIndex": 108,
       "youtubeViewCount": 40,
       "youtubeViewCountText": "40 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 228,
       "youtubePopularityRank": 56
@@ -3432,7 +3432,7 @@
       "channelUploadIndex": 109,
       "youtubeViewCount": 31,
       "youtubeViewCountText": "31 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 269,
       "youtubePopularityRank": 74
@@ -3463,7 +3463,7 @@
       "isLatestUpload": false,
       "youtubeViewCount": 30,
       "youtubeViewCountText": "30 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 220,
       "youtubePopularityRank": 75
@@ -3494,7 +3494,7 @@
       "isLatestUpload": false,
       "youtubeViewCount": 12,
       "youtubeViewCountText": "12 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 190,
       "youtubePopularityRank": 108
@@ -3525,7 +3525,7 @@
       "isLatestUpload": false,
       "youtubeViewCount": 5,
       "youtubeViewCountText": "5 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 234,
       "youtubePopularityRank": 120
@@ -3556,7 +3556,7 @@
       "isLatestUpload": false,
       "youtubeViewCount": 11,
       "youtubeViewCountText": "11 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 162,
       "youtubePopularityRank": 110
@@ -3587,7 +3587,7 @@
       "isLatestUpload": false,
       "youtubeViewCount": 3,
       "youtubeViewCountText": "3 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 164,
       "youtubePopularityRank": 130
@@ -3618,7 +3618,7 @@
       "isLatestUpload": false,
       "youtubeViewCount": 17,
       "youtubeViewCountText": "17 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 244,
       "youtubePopularityRank": 99
@@ -3649,7 +3649,7 @@
       "isLatestUpload": false,
       "youtubeViewCount": 4,
       "youtubeViewCountText": "4 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 163,
       "youtubePopularityRank": 122
@@ -3680,7 +3680,7 @@
       "isLatestUpload": false,
       "youtubeViewCount": 3,
       "youtubeViewCountText": "3 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 177,
       "youtubePopularityRank": 131
@@ -3711,7 +3711,7 @@
       "isLatestUpload": false,
       "youtubeViewCount": 7,
       "youtubeViewCountText": "7 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 208,
       "youtubePopularityRank": 116
@@ -3742,7 +3742,7 @@
       "isLatestUpload": false,
       "youtubeViewCount": 3,
       "youtubeViewCountText": "3 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 129,
       "youtubePopularityRank": 132
@@ -3773,7 +3773,7 @@
       "isLatestUpload": false,
       "youtubeViewCount": 4,
       "youtubeViewCountText": "4 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 142,
       "youtubePopularityRank": 123
@@ -3804,7 +3804,7 @@
       "isLatestUpload": false,
       "youtubeViewCount": 2,
       "youtubeViewCountText": "2 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 163,
       "youtubePopularityRank": 134
@@ -3835,7 +3835,7 @@
       "isLatestUpload": false,
       "youtubeViewCount": 2,
       "youtubeViewCountText": "2 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 153,
       "youtubePopularityRank": 135
@@ -3866,7 +3866,7 @@
       "isLatestUpload": false,
       "youtubeViewCount": 4,
       "youtubeViewCountText": "4 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 198,
       "youtubePopularityRank": 124
@@ -3897,7 +3897,7 @@
       "isLatestUpload": false,
       "youtubeViewCount": 2,
       "youtubeViewCountText": "2 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 177,
       "youtubePopularityRank": 136
@@ -3928,7 +3928,7 @@
       "isLatestUpload": false,
       "youtubeViewCount": 5,
       "youtubeViewCountText": "5 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 240,
       "youtubePopularityRank": 121
@@ -3959,7 +3959,7 @@
       "isLatestUpload": false,
       "youtubeViewCount": 1,
       "youtubeViewCountText": "1 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 143,
       "youtubePopularityRank": 137
@@ -3990,7 +3990,7 @@
       "isLatestUpload": false,
       "youtubeViewCount": 4,
       "youtubeViewCountText": "4 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 183,
       "youtubePopularityRank": 125
@@ -4021,7 +4021,7 @@
       "isLatestUpload": false,
       "youtubeViewCount": 4,
       "youtubeViewCountText": "4 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 249,
       "youtubePopularityRank": 126
@@ -4052,7 +4052,7 @@
       "isLatestUpload": false,
       "youtubeViewCount": 0,
       "youtubeViewCountText": "0 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 275,
       "youtubePopularityRank": 138
@@ -4083,7 +4083,7 @@
       "isLatestUpload": false,
       "youtubeViewCount": 0,
       "youtubeViewCountText": "0 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 163,
       "youtubePopularityRank": 139
@@ -4114,7 +4114,7 @@
       "isLatestUpload": false,
       "youtubeViewCount": 4,
       "youtubeViewCountText": "4 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 214,
       "youtubePopularityRank": 127
@@ -4145,7 +4145,7 @@
       "channelUploadIndex": 132,
       "youtubeViewCount": 20,
       "youtubeViewCountText": "20 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 209,
       "youtubePopularityRank": 92
@@ -4176,7 +4176,7 @@
       "channelUploadIndex": 133,
       "youtubeViewCount": 6,
       "youtubeViewCountText": "6 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 202,
       "youtubePopularityRank": 118
@@ -4207,7 +4207,7 @@
       "channelUploadIndex": 134,
       "youtubeViewCount": 13,
       "youtubeViewCountText": "13 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 122,
       "youtubePopularityRank": 107
@@ -4238,7 +4238,7 @@
       "channelUploadIndex": 135,
       "youtubeViewCount": 4,
       "youtubeViewCountText": "4 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 143,
       "youtubePopularityRank": 128
@@ -4269,7 +4269,7 @@
       "channelUploadIndex": 136,
       "youtubeViewCount": 7,
       "youtubeViewCountText": "7 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 248,
       "youtubePopularityRank": 117
@@ -4300,7 +4300,7 @@
       "channelUploadIndex": 137,
       "youtubeViewCount": 4,
       "youtubeViewCountText": "4 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 231,
       "youtubePopularityRank": 129
@@ -4331,7 +4331,7 @@
       "channelUploadIndex": 138,
       "youtubeViewCount": 33,
       "youtubeViewCountText": "33 views",
-      "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z",
+      "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z",
       "youtubePlayable": true,
       "youtubeDurationSeconds": 202,
       "youtubePopularityRank": 69
@@ -4927,5 +4927,5 @@
     }
   ],
   "channelUploadCount": 139,
-  "youtubeMetricsUpdatedAt": "2026-12-26T00:35:57.137Z"
+  "youtubeMetricsUpdatedAt": "2026-12-26T06:26:11.387Z"
 }
