@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "batch": 3,
+  "albumId": "pas-de-l-art",
+  "trackNumber": 5,
+  "relativeTarget": "assets/audio/listen/heavy-moose/pas-de-l-art/05.mp3",
+  "originalAuditPath": "listen/staging/approved-batch3-audit.json",
+  "superseded": {
+    "sha256": "cf99bc56ef23f658acd78494fffe065ea5286601ebccd8be3bbe9698a64dbeb7",
+    "bytes": 7030304,
+    "durationSeconds": 174.916
+  },
+  "replacement": {
+    "sourceFile": "05(1).mp3",
+    "sha256": "064381b59eb15f78efa0d3824c6be62035c0b6465cdc185cdf939ebdc2d71e51",
+    "bytes": 6434712,
+    "durationSeconds": 160.026122,
+    "codec": "mp3",
+    "bitrate": 320000,
+    "sampleRate": 44100,
+    "channels": 2,
+    "decodeOk": true,
+    "replacementApproval": {
+      "approvedByOwner": true,
+      "evidence": "Artist explicitly identified the original track 05 as mistaken and supplied corrected 05 MP3 in chat. Replacement read from the uploaded 05(1).mp3 and fully decoded."
+    }
+  },
+  "reviewFlags": [
+    "OFFICIAL_TITLE_UNVERIFIED"
+  ],
+  "correctedBatch": {
+    "fileCount": 50,
+    "uniqueFileCount": 50,
+    "totalBytes": 369834318,
+    "exactMatchesAgainst112Pinned": 0,
+    "legacyUnpinnedStillRequireComparison": 16
+  }
+}

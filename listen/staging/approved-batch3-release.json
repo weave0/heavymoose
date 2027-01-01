@@ -1,0 +1,984 @@
+{
+  "schemaVersion": 1,
+  "batch": 3,
+  "pathSegment": "b3r2",
+  "pathSegmentNote": "2026-11-30: batch 3 audio is published under assets/audio/listen/heavy-moose/b3r2/<album>/NN.mp3 because the first production attempt left pre-propagation HTML cached at the edge for 17 old batch 3 URLs. Track IDs are unchanged; the old URLs stay unreferenced.",
+  "notes": "Release-ready subset of batch 3. Add albums only after verifying official title/order/durations, approved recording identity and unique SHA-256. Preserve original audit separately. 2026-11-30 review: Fwomp and Nutha ready; Pas de l'art held only for tracks 02/18.",
+  "albums": [
+    {
+      "id": "fwomp",
+      "title": "Fwomp",
+      "expectedTracks": 11,
+      "appleMusicId": 6814989206,
+      "source": "https://music.amazon.ca/albums/B0HKLX47GL",
+      "status": "READY_FOR_LOCAL_VERIFICATION",
+      "tracks": [
+        {
+          "number": 1,
+          "title": "Worst Song",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 162,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/fwomp/01.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Fwomp/01.mp3",
+          "bytes": 6498368,
+          "sha256": "b2aecbb5bbecd94d2f1be192c783179a4a76c5e0e3566587d4d72cae937699a4",
+          "durationSeconds": 162.429,
+          "decodeOk": true,
+          "reviewFlags": []
+        },
+        {
+          "number": 2,
+          "title": "Pantalones",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 216,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/fwomp/02.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Fwomp/02.mp3",
+          "bytes": 8626825,
+          "sha256": "6ff567feab6510b45e1d715ac2e26346793c12867f2efef4be906f20a465f774",
+          "durationSeconds": 215.641,
+          "decodeOk": true,
+          "reviewFlags": []
+        },
+        {
+          "number": 3,
+          "title": "Fwompstrumental",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 267,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/fwomp/03.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Fwomp/03.mp3",
+          "bytes": 10695723,
+          "sha256": "5999b6e91d3c1e49f4df89f78c0b81a31ba5091cb7c6f936abdbbdd50e5d7415",
+          "durationSeconds": 267.363,
+          "decodeOk": true,
+          "reviewFlags": []
+        },
+        {
+          "number": 4,
+          "title": "Happiest Song",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 156,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/fwomp/04.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Fwomp/04.mp3",
+          "bytes": 6259086,
+          "sha256": "8cf6ca3d64a619092a3f7c81f7392cc5a27023270eebcf965af05cde2c0653d1",
+          "durationSeconds": 156.447,
+          "decodeOk": true,
+          "reviewFlags": []
+        },
+        {
+          "number": 5,
+          "title": "Some Kinda Thang",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 226,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/fwomp/05.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Fwomp/05.mp3",
+          "bytes": 9057323,
+          "sha256": "688290a3e408b6bb4a8d7bd8b36d0b20e63608b8e7b22e6b106d50818745678a",
+          "durationSeconds": 226.403,
+          "decodeOk": true,
+          "reviewFlags": []
+        },
+        {
+          "number": 6,
+          "title": "Fwomp",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 215,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/fwomp/06.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Fwomp/06.mp3",
+          "bytes": 8602793,
+          "sha256": "b21451b8c5f6a473086d9dc4e5ddc79d29d7e74562aff04063b2348473631e00",
+          "durationSeconds": 215.04,
+          "decodeOk": true,
+          "reviewFlags": []
+        },
+        {
+          "number": 7,
+          "title": "What'd Ya Expect?",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 176,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/fwomp/07.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Fwomp/07.mp3",
+          "bytes": 7042760,
+          "sha256": "5cd4ae37113699247d8c9e3fa1c6b8e57ea19a51b7b50cbf5b13991df8fd7df5",
+          "durationSeconds": 176.039,
+          "decodeOk": true,
+          "reviewFlags": []
+        },
+        {
+          "number": 8,
+          "title": "Fwompumental",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 202,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/fwomp/08.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Fwomp/08.mp3",
+          "bytes": 8066760,
+          "sha256": "24c80550d35933fd58fb89f5e13059b6c9ea3b4926721d7b552b1a8cd0f3ab00",
+          "durationSeconds": 201.639,
+          "decodeOk": true,
+          "reviewFlags": []
+        },
+        {
+          "number": 9,
+          "title": "Nostalgy (We Ain't Done Yet)",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 281,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/fwomp/09.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Fwomp/09.mp3",
+          "bytes": 11250564,
+          "sha256": "0ac48af59b4ab33c050c5b05f671a3fefd72f4947ef70810e1cef275ca0e117d",
+          "durationSeconds": 281.234,
+          "decodeOk": true,
+          "reviewFlags": []
+        },
+        {
+          "number": 10,
+          "title": "Notha Somethin",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 161,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/fwomp/10.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Fwomp/10.mp3",
+          "bytes": 6436719,
+          "sha256": "00fef78ddcdcfdc9f5400cd93c2c248c50275b49a7c90d8043e3ac850320b907",
+          "durationSeconds": 160.888,
+          "decodeOk": true,
+          "reviewFlags": []
+        },
+        {
+          "number": 11,
+          "title": "Peaceful (At Ze End)",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 270,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/fwomp/11.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Fwomp/11.mp3",
+          "bytes": 10799168,
+          "sha256": "f77e727956d6e356cd9c53158983213ba902cabd08241ca89982987fc2e6e97a",
+          "durationSeconds": 269.949,
+          "decodeOk": true,
+          "reviewFlags": []
+        }
+      ]
+    },
+    {
+      "id": "nutha",
+      "title": "Nutha",
+      "expectedTracks": 15,
+      "appleMusicId": 6820322879,
+      "source": "https://music.apple.com/us/album/nutha/6820322879",
+      "status": "READY_FOR_LOCAL_VERIFICATION",
+      "review": "2026-11-30: titles/order from iTunes lookup (entity=song). All 15 measured durations within 0.16 s of published at the same position; 13 at +0.02..+0.04 s, 11 and 15 at -0.16 s (48 kHz files).",
+      "tracks": [
+        {
+          "number": 1,
+          "title": "Nth Step Fwomp",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 200,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/nutha/01.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Nutha/01 nth step fwomp.mp3",
+          "workingTitle": "01 nth step fwomp",
+          "bytes": 4766623,
+          "sha256": "48aa81cb652f5a7202761bf1efca0639976fae51b53a7f80b527a301f23b8cf6",
+          "durationSeconds": 200.04,
+          "decodeOk": true,
+          "reviewFlags": [],
+          "durationEvidence": {
+            "appleMusicAlbum": 6820322879,
+            "deltaSeconds": 0.04
+          }
+        },
+        {
+          "number": 2,
+          "title": "Dance Yo Boot",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 127.36,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/nutha/02.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Nutha/02 Dance Yo Boot.mp3",
+          "workingTitle": "02 Dance Yo Boot",
+          "bytes": 2998075,
+          "sha256": "75ff867f788229537981c1329301d72e2df410e0b33e64c98d57d1d1c42bb67c",
+          "durationSeconds": 127.392,
+          "decodeOk": true,
+          "reviewFlags": [],
+          "durationEvidence": {
+            "appleMusicAlbum": 6820322879,
+            "deltaSeconds": 0.032
+          }
+        },
+        {
+          "number": 3,
+          "title": "Woompty Flip",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 190.8,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/nutha/03.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Nutha/03 woompty fli44444.mp3",
+          "workingTitle": "03 woompty fli44444",
+          "bytes": 4698457,
+          "sha256": "948043f66d2bc46a7303f602f0496985df74a7a1dab01cfa2876909f3d8b86fe",
+          "durationSeconds": 190.824,
+          "decodeOk": true,
+          "reviewFlags": [],
+          "durationEvidence": {
+            "appleMusicAlbum": 6820322879,
+            "deltaSeconds": 0.024
+          }
+        },
+        {
+          "number": 4,
+          "title": "Strufaffle",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 74.12,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/nutha/04.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Nutha/04 Strufaffle.mp3",
+          "workingTitle": "04 Strufaffle",
+          "bytes": 1771138,
+          "sha256": "c939d660a0ee048c0405f3c898ec571d32811547a88803983c43e0363e4402c2",
+          "durationSeconds": 74.16,
+          "decodeOk": true,
+          "reviewFlags": [],
+          "durationEvidence": {
+            "appleMusicAlbum": 6820322879,
+            "deltaSeconds": 0.04
+          }
+        },
+        {
+          "number": 5,
+          "title": "Porku",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 222.4,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/nutha/05.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Nutha/05 porkyou-porkyou-.mp3",
+          "workingTitle": "05 porkyou-porkyou-",
+          "bytes": 5185578,
+          "sha256": "6bb8738934e9422cfdd028dad8b74cdb742ae817fbdb7ca957c70cf357967c3e",
+          "durationSeconds": 222.432,
+          "decodeOk": true,
+          "reviewFlags": [],
+          "durationEvidence": {
+            "appleMusicAlbum": 6820322879,
+            "deltaSeconds": 0.032
+          }
+        },
+        {
+          "number": 6,
+          "title": "Bag o Sandwiches",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 121.44,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/nutha/06.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Nutha/06 bag of sandwiches.mp3",
+          "workingTitle": "06 bag of sandwiches",
+          "bytes": 3007522,
+          "sha256": "6318b682aae8bc25b6f976a09e1e56115a67ee35a6e889ac28facff205487038",
+          "durationSeconds": 121.464,
+          "decodeOk": true,
+          "reviewFlags": [],
+          "durationEvidence": {
+            "appleMusicAlbum": 6820322879,
+            "deltaSeconds": 0.024
+          }
+        },
+        {
+          "number": 7,
+          "title": "Who?",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 257.2,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/nutha/07.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Nutha/07 who me who me who me.mp3",
+          "workingTitle": "07 who me who me who me",
+          "bytes": 6257786,
+          "sha256": "b511b6cc9f8d42b7c8ae1dcc44b1e3d1e4221fb1d9c09812b047e1f30f102ccc",
+          "durationSeconds": 257.232,
+          "decodeOk": true,
+          "reviewFlags": [],
+          "durationEvidence": {
+            "appleMusicAlbum": 6820322879,
+            "deltaSeconds": 0.032
+          }
+        },
+        {
+          "number": 8,
+          "title": "Strumentin",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 223.32,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/nutha/08.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Nutha/08 — Moon Biscuit.mp3",
+          "workingTitle": "08 — Moon Biscuit",
+          "bytes": 5329177,
+          "sha256": "258d57979b792dee1d2a0b43a2500895ba35dc9ec44df7c1129db45503263da3",
+          "durationSeconds": 223.344,
+          "decodeOk": true,
+          "reviewFlags": [],
+          "durationEvidence": {
+            "appleMusicAlbum": 6820322879,
+            "deltaSeconds": 0.024
+          }
+        },
+        {
+          "number": 9,
+          "title": "Bags",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 102,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/nutha/09.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Nutha/09 bags.mp3",
+          "workingTitle": "09 bags",
+          "bytes": 2488472,
+          "sha256": "0dbf1a520e9b4bbad931f2f929b53d7b994b17acdbb9d94862f6cc1ffabdf7aa",
+          "durationSeconds": 102.024,
+          "decodeOk": true,
+          "reviewFlags": [],
+          "durationEvidence": {
+            "appleMusicAlbum": 6820322879,
+            "deltaSeconds": 0.024
+          }
+        },
+        {
+          "number": 10,
+          "title": "M-Flip",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 206,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/nutha/10.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Nutha/10 moose flip222222.mp3",
+          "workingTitle": "10 moose flip222222",
+          "bytes": 4914449,
+          "sha256": "b678387db470f2d9358998e01db86218c228af86a2e86bf0e6fad0cdee19da08",
+          "durationSeconds": 206.04,
+          "decodeOk": true,
+          "reviewFlags": [],
+          "durationEvidence": {
+            "appleMusicAlbum": 6820322879,
+            "deltaSeconds": 0.04
+          }
+        },
+        {
+          "number": 11,
+          "title": "It's fine",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 145.48,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/nutha/11.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Nutha/11 its fine.mp3",
+          "workingTitle": "11 its fine",
+          "bytes": 3264476,
+          "sha256": "fb1b99242ef3fe64821968dd267d194b0a767de1a3ac89d986174006d71164b3",
+          "durationSeconds": 145.32,
+          "decodeOk": true,
+          "reviewFlags": [],
+          "durationEvidence": {
+            "appleMusicAlbum": 6820322879,
+            "deltaSeconds": -0.16
+          }
+        },
+        {
+          "number": 12,
+          "title": "Milk Bone",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 182.76,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/nutha/12.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Nutha/12 milk bone.mp3",
+          "workingTitle": "12 milk bone",
+          "bytes": 4269855,
+          "sha256": "fc131a8afa6bb0104abf840b4ae347311b1ec4553dd1cab588d9b5af6b24cad3",
+          "durationSeconds": 182.784,
+          "decodeOk": true,
+          "reviewFlags": [],
+          "durationEvidence": {
+            "appleMusicAlbum": 6820322879,
+            "deltaSeconds": 0.024
+          }
+        },
+        {
+          "number": 13,
+          "title": "Wasn't Who",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 142.8,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/nutha/13.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Nutha/13 who me.mp3",
+          "workingTitle": "13 who me",
+          "bytes": 3218528,
+          "sha256": "5dbbbb0fbeb29f0d0c8facf6138a34a38f2ef44be64ab1e88c76bfa7ec3142a0",
+          "durationSeconds": 142.824,
+          "decodeOk": true,
+          "reviewFlags": [],
+          "durationEvidence": {
+            "appleMusicAlbum": 6820322879,
+            "deltaSeconds": 0.024
+          }
+        },
+        {
+          "number": 14,
+          "title": "Struminstuff",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 294.84,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/nutha/14.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Nutha/14 strumants2.mp3",
+          "workingTitle": "14 strumants2",
+          "bytes": 7157442,
+          "sha256": "9ba302fce4c5730674a15dc9d60ba4046c330b580e0e22be331e4cac171e9cd5",
+          "durationSeconds": 294.864,
+          "decodeOk": true,
+          "reviewFlags": [],
+          "durationEvidence": {
+            "appleMusicAlbum": 6820322879,
+            "deltaSeconds": 0.024
+          }
+        },
+        {
+          "number": 15,
+          "title": "Well (Beachish)",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 202,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/nutha/15.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Nutha/15 Well Tropix.mp3",
+          "workingTitle": "15 Well Tropix",
+          "bytes": 4523153,
+          "sha256": "cb65e86bb07a3ba0c9f5c9f3063cb3a346fe3d6b39ede33284cbd6d40a632fc2",
+          "durationSeconds": 201.84,
+          "decodeOk": true,
+          "reviewFlags": [],
+          "durationEvidence": {
+            "appleMusicAlbum": 6820322879,
+            "deltaSeconds": -0.16
+          }
+        }
+      ]
+    },
+    {
+      "id": "pas-de-l-art",
+      "title": "Pas de l'art",
+      "expectedTracks": 24,
+      "appleMusicId": 6789486076,
+      "source": "https://music.apple.com/us/album/pas-de-lart/6789486076",
+      "status": "READY_FOR_LOCAL_VERIFICATION",
+      "review": "2026-11-30: all 24 source durations match Apple Music 6789486076 (iTunes lookup re-checked 2026-11-30) within 0.06 s, including corrected 05 (160.026 s vs Trains of Pugs 160.00 s). Source 02 and 18 matched each other's published positions; Owner decision t12s2 2026-11-30: swap titles; audio files keep their approved positions (as for Argh). Source 02 = \"Sorry (kinda)\", source 18 = \"Sorry ('bout your wall)\".",
+      "tracks": [
+        {
+          "number": 1,
+          "title": "Pas de l'art",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 212.56,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/01.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Pas de l'art/01.mp3",
+          "workingTitle": "01",
+          "bytes": 8538092,
+          "sha256": "b498028ea3fcf4d6618904f21b43b91b78c464c595ce7935265f829c0622e556",
+          "durationSeconds": 212.611,
+          "decodeOk": true,
+          "reviewFlags": [],
+          "durationEvidence": {
+            "appleMusicAlbum": 6789486076,
+            "deltaSeconds": 0.051
+          }
+        },
+        {
+          "number": 2,
+          "title": "Sorry (kinda)",
+          "titleStatus": "OWNER_CONFIRMED",
+          "publishedDurationSeconds": 244.4,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/02.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Pas de l'art/02.mp3",
+          "workingTitle": "02",
+          "bytes": 9810778,
+          "sha256": "622e3d632df87df5012d81a1d7a8a669992cc7d5db6feba42619ee30539bcc76",
+          "durationSeconds": 244.428,
+          "decodeOk": true,
+          "reviewFlags": [],
+          "durationEvidence": {
+            "appleMusicAlbum": 6789486076,
+            "publishedPosition": 18,
+            "deltaSeconds": 0.028
+          },
+          "ownerDecision": {
+            "decidedBy": "owner",
+            "ref": "t12s2",
+            "date": "2026-11-30",
+            "note": "Owner decision t12s2 2026-11-30: swap titles; audio files keep their approved positions (as for Argh). Source 02 (244.43 s) matches published #18 \"Sorry (kinda)\" (244.40 s).",
+            "evidence": {
+              "appleMusicAlbum": 6789486076,
+              "itunesLookupRecheckedAt": "2026-11-30",
+              "source02Seconds": 244.428,
+              "source18Seconds": 208.849,
+              "published2": {
+                "title": "Sorry ('bout your wall)",
+                "seconds": 208.8
+              },
+              "published18": {
+                "title": "Sorry (kinda)",
+                "seconds": 244.4
+              }
+            }
+          }
+        },
+        {
+          "number": 3,
+          "title": "Crack",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 237.08,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/03.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Pas de l'art/03.mp3",
+          "workingTitle": "03",
+          "bytes": 9518206,
+          "sha256": "85acd9467df306f09b957da5ab5a9898156fc22dcf0faf62118c83b59dbc2668",
+          "durationSeconds": 237.113,
+          "decodeOk": true,
+          "reviewFlags": [],
+          "durationEvidence": {
+            "appleMusicAlbum": 6789486076,
+            "deltaSeconds": 0.033
+          }
+        },
+        {
+          "number": 4,
+          "title": "Suckas",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 174.88,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/04.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Pas de l'art/04.mp3",
+          "workingTitle": "04",
+          "bytes": 7030304,
+          "sha256": "cf99bc56ef23f658acd78494fffe065ea5286601ebccd8be3bbe9698a64dbeb7",
+          "durationSeconds": 174.916,
+          "decodeOk": true,
+          "reviewFlags": [],
+          "durationEvidence": {
+            "appleMusicAlbum": 6789486076,
+            "deltaSeconds": 0.036
+          }
+        },
+        {
+          "number": 5,
+          "title": "Trains of Pugs",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 160,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/05.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Pas de l'art/05.mp3 (corrected; uploaded as 05(1).mp3)",
+          "workingTitle": "05",
+          "bytes": 6434712,
+          "sha256": "064381b59eb15f78efa0d3824c6be62035c0b6465cdc185cdf939ebdc2d71e51",
+          "durationSeconds": 160.026122,
+          "decodeOk": true,
+          "reviewFlags": [],
+          "replacementApproval": {
+            "approvedByOwner": true,
+            "evidence": "Artist explicitly identified the original track 05 as mistaken and supplied corrected 05 MP3 in chat. Replacement read from the uploaded 05(1).mp3 and fully decoded.",
+            "supersededSha256": "cf99bc56ef23f658acd78494fffe065ea5286601ebccd8be3bbe9698a64dbeb7",
+            "verified": "2026-11-30 WeaverASUS: SHA-256, 6,434,712 bytes, ffprobe mp3 stereo 44.1 kHz, full ffmpeg decode OK"
+          },
+          "durationEvidence": {
+            "appleMusicAlbum": 6789486076,
+            "deltaSeconds": 0.026
+          }
+        },
+        {
+          "number": 6,
+          "title": "Adult Stuff",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 209.96,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/06.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Pas de l'art/06.mp3",
+          "workingTitle": "06",
+          "bytes": 8433602,
+          "sha256": "9f934cca906b7061460223a4101eeec84b0a3326b294f63acad183d467b92b46",
+          "durationSeconds": 209.998,
+          "decodeOk": true,
+          "reviewFlags": [],
+          "durationEvidence": {
+            "appleMusicAlbum": 6789486076,
+            "deltaSeconds": 0.038
+          }
+        },
+        {
+          "number": 7,
+          "title": "Francy Girl (Go Chloe)",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 248.2,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/07.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Pas de l'art/07.mp3",
+          "workingTitle": "07",
+          "bytes": 9963333,
+          "sha256": "5c1089ce9856ccd08d610665d8f3a92697bd1104103b5a22b026316a06abb485",
+          "durationSeconds": 248.242,
+          "decodeOk": true,
+          "reviewFlags": [],
+          "durationEvidence": {
+            "appleMusicAlbum": 6789486076,
+            "deltaSeconds": 0.042
+          }
+        },
+        {
+          "number": 8,
+          "title": "Hrms",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 248.44,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/08.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Pas de l'art/08.mp3",
+          "workingTitle": "08",
+          "bytes": 9972737,
+          "sha256": "3048bfd1396735d50b46b674e3a0caf130e0ca8615ad339f58da1f3a7581436e",
+          "durationSeconds": 248.477,
+          "decodeOk": true,
+          "reviewFlags": [],
+          "durationEvidence": {
+            "appleMusicAlbum": 6789486076,
+            "deltaSeconds": 0.037
+          }
+        },
+        {
+          "number": 9,
+          "title": "Gobstoppa",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 322.12,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/09.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Pas de l'art/09.mp3",
+          "workingTitle": "09",
+          "bytes": 12920394,
+          "sha256": "574ca3b1f950c8c9d0bc29a0fef075235bd77e4f28880a8e346fe23ef62df142",
+          "durationSeconds": 322.168,
+          "decodeOk": true,
+          "reviewFlags": [],
+          "durationEvidence": {
+            "appleMusicAlbum": 6789486076,
+            "deltaSeconds": 0.048
+          }
+        },
+        {
+          "number": 10,
+          "title": "McSwagga",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 273.64,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/10.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Pas de l'art/10.mp3",
+          "workingTitle": "10",
+          "bytes": 10981064,
+          "sha256": "c3d09df9313785ac44c4b60379586a77b8d18a83cbe49d080bf3ec96721dfef0",
+          "durationSeconds": 273.685,
+          "decodeOk": true,
+          "reviewFlags": [],
+          "durationEvidence": {
+            "appleMusicAlbum": 6789486076,
+            "deltaSeconds": 0.045
+          }
+        },
+        {
+          "number": 11,
+          "title": "Yo Ho",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 257.32,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/11.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Pas de l'art/11.mp3",
+          "workingTitle": "11",
+          "bytes": 10328002,
+          "sha256": "2badfa7259c065532af70fa1bf67cd2cd38d6182ea16e467761b1c2ea14a9519",
+          "durationSeconds": 257.358,
+          "decodeOk": true,
+          "reviewFlags": [],
+          "durationEvidence": {
+            "appleMusicAlbum": 6789486076,
+            "deltaSeconds": 0.038
+          }
+        },
+        {
+          "number": 12,
+          "title": "Potato",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 115.52,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/12.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Pas de l'art/12.mp3",
+          "workingTitle": "12",
+          "bytes": 4656296,
+          "sha256": "32df7d50080ff6783a0e6896ba808db24e582aa907198d89eb2995256ccf64bc",
+          "durationSeconds": 115.566,
+          "decodeOk": true,
+          "reviewFlags": [],
+          "durationEvidence": {
+            "appleMusicAlbum": 6789486076,
+            "deltaSeconds": 0.046
+          }
+        },
+        {
+          "number": 13,
+          "title": "Forgot (Paws)",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 221.8,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/13.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Pas de l'art/13.mp3",
+          "workingTitle": "13",
+          "bytes": 8906941,
+          "sha256": "b7e3068263e62c20708d40863a3ea62a3c007783ca3a88575c1250995261f7b7",
+          "durationSeconds": 221.832,
+          "decodeOk": true,
+          "reviewFlags": [],
+          "durationEvidence": {
+            "appleMusicAlbum": 6789486076,
+            "deltaSeconds": 0.032
+          }
+        },
+        {
+          "number": 14,
+          "title": "Banana",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 299.6,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/14.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Pas de l'art/14.mp3",
+          "workingTitle": "14",
+          "bytes": 12019692,
+          "sha256": "f9422d11f73072f914a5293039e963c9aebe2310263470cb854e4d088b26c89f",
+          "durationSeconds": 299.651,
+          "decodeOk": true,
+          "reviewFlags": [],
+          "durationEvidence": {
+            "appleMusicAlbum": 6789486076,
+            "deltaSeconds": 0.051
+          }
+        },
+        {
+          "number": 15,
+          "title": "Not Gettin' Young",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 244.92,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/15.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Pas de l'art/15.mp3",
+          "workingTitle": "15",
+          "bytes": 9831676,
+          "sha256": "bbb248f4e81e300271b56c9a013b25bbc0639f4a07427abbcfb060011e9f191e",
+          "durationSeconds": 244.95,
+          "decodeOk": true,
+          "reviewFlags": [],
+          "durationEvidence": {
+            "appleMusicAlbum": 6789486076,
+            "deltaSeconds": 0.03
+          }
+        },
+        {
+          "number": 16,
+          "title": "Indeed",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 151.64,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/16.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Pas de l'art/16.mp3",
+          "workingTitle": "16",
+          "bytes": 6100345,
+          "sha256": "ec3f8c94aa8833b6b0944c6eb9c50a94edbcea2afab0f666d34d1709915cab50",
+          "durationSeconds": 151.667,
+          "decodeOk": true,
+          "reviewFlags": [],
+          "durationEvidence": {
+            "appleMusicAlbum": 6789486076,
+            "deltaSeconds": 0.027
+          }
+        },
+        {
+          "number": 17,
+          "title": "Fwackin Snugs",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 84.04,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/17.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Pas de l'art/17.mp3",
+          "workingTitle": "17",
+          "bytes": 3397194,
+          "sha256": "2af5469a4a06bb6fb14308040041627044c86e85f407748e71b6c12730f700e3",
+          "durationSeconds": 84.088,
+          "decodeOk": true,
+          "reviewFlags": [],
+          "durationEvidence": {
+            "appleMusicAlbum": 6789486076,
+            "deltaSeconds": 0.048
+          }
+        },
+        {
+          "number": 18,
+          "title": "Sorry ('bout your wall)",
+          "titleStatus": "OWNER_CONFIRMED",
+          "publishedDurationSeconds": 208.8,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/18.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Pas de l'art/18.mp3",
+          "workingTitle": "18",
+          "bytes": 8387627,
+          "sha256": "d8fd44387db7929b5cc7e662ff827c961ee1ec590d60ec5aa82bf5973ddf6949",
+          "durationSeconds": 208.849,
+          "decodeOk": true,
+          "reviewFlags": [],
+          "durationEvidence": {
+            "appleMusicAlbum": 6789486076,
+            "publishedPosition": 2,
+            "deltaSeconds": 0.049
+          },
+          "ownerDecision": {
+            "decidedBy": "owner",
+            "ref": "t12s2",
+            "date": "2026-11-30",
+            "note": "Owner decision t12s2 2026-11-30: swap titles; audio files keep their approved positions (as for Argh). Source 18 (208.85 s) matches published #2 \"Sorry ('bout your wall)\" (208.80 s).",
+            "evidence": {
+              "appleMusicAlbum": 6789486076,
+              "itunesLookupRecheckedAt": "2026-11-30",
+              "source02Seconds": 244.428,
+              "source18Seconds": 208.849,
+              "published2": {
+                "title": "Sorry ('bout your wall)",
+                "seconds": 208.8
+              },
+              "published18": {
+                "title": "Sorry (kinda)",
+                "seconds": 244.4
+              }
+            }
+          }
+        },
+        {
+          "number": 19,
+          "title": "Gobstoppa (Suga Rush)",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 276,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/19.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Pas de l'art/19.mp3",
+          "workingTitle": "19",
+          "bytes": 11075104,
+          "sha256": "73da8f86ecfdff8e64745a48c5811166ace5dfe706d10e0b520cd608495193aa",
+          "durationSeconds": 276.036,
+          "decodeOk": true,
+          "reviewFlags": [],
+          "durationEvidence": {
+            "appleMusicAlbum": 6789486076,
+            "deltaSeconds": 0.036
+          }
+        },
+        {
+          "number": 20,
+          "title": "Yo Ho (Argh)",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 224.32,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/20.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Pas de l'art/20.mp3",
+          "workingTitle": "20",
+          "bytes": 9008296,
+          "sha256": "63e11a44f35d8e4beb3241e7a3abf50088b598ad951db8ce0a81f480d9a357c8",
+          "durationSeconds": 224.366,
+          "decodeOk": true,
+          "reviewFlags": [],
+          "durationEvidence": {
+            "appleMusicAlbum": 6789486076,
+            "deltaSeconds": 0.046
+          }
+        },
+        {
+          "number": 21,
+          "title": "Not Gettin' Young (gravy)",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 305,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/21.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Pas de l'art/21.mp3",
+          "workingTitle": "21",
+          "bytes": 12234941,
+          "sha256": "7708c1fa001d8bc5498d146ca1d91d52e714dd4d90975114a950693cbf38533b",
+          "durationSeconds": 305.032,
+          "decodeOk": true,
+          "reviewFlags": [],
+          "durationEvidence": {
+            "appleMusicAlbum": 6789486076,
+            "deltaSeconds": 0.032
+          }
+        },
+        {
+          "number": 22,
+          "title": "Pas de l'art (Oh là là)",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 241.32,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/22.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Pas de l'art/22.mp3",
+          "workingTitle": "22",
+          "bytes": 9688525,
+          "sha256": "d3423c5af041fa77658519a8313d8852641450b50e1fb2c259b26874c9716a01",
+          "durationSeconds": 241.371,
+          "decodeOk": true,
+          "reviewFlags": [],
+          "durationEvidence": {
+            "appleMusicAlbum": 6789486076,
+            "deltaSeconds": 0.051
+          }
+        },
+        {
+          "number": 23,
+          "title": "Stack D Womp",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 117.04,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/23.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Pas de l'art/23.mp3",
+          "workingTitle": "23",
+          "bytes": 4716900,
+          "sha256": "ae46f8e6658a424ba2037b6e462101cfb1a3cb3da35d50ebf05fe33632f6915d",
+          "durationSeconds": 117.081,
+          "decodeOk": true,
+          "reviewFlags": [],
+          "durationEvidence": {
+            "appleMusicAlbum": 6789486076,
+            "deltaSeconds": 0.041
+          }
+        },
+        {
+          "number": 24,
+          "title": "We All Drop (Rise)",
+          "titleStatus": "PUBLISHED_DURATION_VERIFIED",
+          "publishedDurationSeconds": 216.44,
+          "relativeTarget": "assets/audio/listen/heavy-moose/b3r2/pas-de-l-art/24.mp3",
+          "archive": "3.zip",
+          "sourceFile": "Pas de l'art/24.mp3",
+          "workingTitle": "24",
+          "bytes": 8692737,
+          "sha256": "3ce8832f6b982a71c6f315dc9e6980a151767f438678254fac2f369f3ca7db59",
+          "durationSeconds": 216.477,
+          "decodeOk": true,
+          "reviewFlags": [],
+          "durationEvidence": {
+            "appleMusicAlbum": 6789486076,
+            "deltaSeconds": 0.037
+          }
+        }
+      ]
+    }
+  ]
+}
