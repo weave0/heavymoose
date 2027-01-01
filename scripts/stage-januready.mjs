@@ -11,7 +11,7 @@ const read=name=>JSON.parse(fs.readFileSync(new URL('../listen/'+name+'.json',im
 const rows=read('staging/januready'), catalog=read('catalog'), pins=read('media-assets');
 assert.equal(rows.length,7);
 assert(!catalog.albums.some(a=>a.id==='januready'));
-const album={id:'januready',artistId:'heavy-moose',title:'Januready',year:date.slice(0,4),releaseDate:date,genre:'Independent',cover:'./icon-512.png',expectedTracks:7,tracks:[]};
+const album={id:'januready',artistId:'heavy-moose',title:'Januready',year:date.slice(0,4),releaseDate:date,genre:'Independent',appExclusive:true,exclusiveReleaseNumber:2,cover:'./assets/images/listen/januready.webp',expectedTracks:7,tracks:[]};
 const files=rows.map((row,i)=>{
   const number=String(i+1).padStart(2,'0');
   assert.equal(row.file,number+' '+row.title+'.mp3');
@@ -37,8 +37,9 @@ function write(name,data){
   fs.mkdirSync(path.dirname(file),{recursive:true});
   fs.writeFileSync(file,data,{flag:'wx'});
 }
+write(album.cover.slice(2),fs.readFileSync(new URL('../assets/images/listen/januready.webp',import.meta.url)));
 for(const f of files)write(f.dest,f.bytes);
 write('listen/catalog.json',JSON.stringify(catalog,null,2)+'\n');
 write('listen/media-assets.json',JSON.stringify(pins,null,2)+'\n');
 write('listen/watch-catalog.mjs','export const watchCatalog='+JSON.stringify(watchCatalog)+';\n');
-console.log('Partial release overlay only. Replace placeholder art and confirm date before full build.',catalog.tracks.length,catalog.albums.length,pins.length);
+console.log('Partial release overlay only. Confirm date before full build.',catalog.tracks.length,catalog.albums.length,pins.length);
