@@ -196,3 +196,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,.install-cta:focus-visi
 /* approved cinematic logo card hero (nightclub-6) */
 .brand-hero{margin:0 0 22px;border:1px solid #30154b;border-radius:12px;overflow:hidden;background:#09060f;aspect-ratio:16/9;max-height:320px}.brand-hero picture,.brand-hero img{display:block;width:100%;height:100%}.brand-hero img{object-fit:contain}.install-mark img{width:96px;height:96px;border-radius:22px}
 @media(max-width:700px){.brand-hero{margin-bottom:16px;border-radius:10px}}
+
+#room-tv {
+  width:100vw;height:100vh;max-width:none;max-height:none;
+  background:radial-gradient(ellipse at top right,#30154b,transparent 65%),#09060f;
+  padding:5vh 6vw;color:white;border:0;overflow:hidden;
+}
+#room-tv[open]{display:grid;grid-template-rows:auto auto auto minmax(0,1fr);gap:2vh}
+#room-tv h2{margin:0;font-size:4vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#room-tv .tv-buttons{display:flex;gap:1vw}
+#room-tv button{padding:1.1vh 1.5vw;font-size:1.8vw;background:#24182f;color:white;border:0;border-radius:.5vw}
+#room-tv .tv-list{overflow:auto;scroll-padding:1vh;padding:1vh}
+#room-tv .tv-list button{display:block;width:100%;text-align:left;margin-bottom:1vh;white-space:pre-wrap}
+#room-tv button[aria-current=true]{color:#52f5ec}
+#room-tv button:focus{outline:.25vw solid #52f5ec;outline-offset:2px;background:#ff55cd;color:#09060f}

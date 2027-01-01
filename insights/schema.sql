@@ -1,0 +1,12 @@
+CREATE TABLE IF NOT EXISTS daily (
+  day TEXT NOT NULL, kind TEXT NOT NULL, track TEXT NOT NULL,
+  total INTEGER NOT NULL, PRIMARY KEY(day,kind,track)
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS receipts (
+  event TEXT PRIMARY KEY, day TEXT NOT NULL, kind TEXT NOT NULL, track TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS expiry ON receipts(day);
+CREATE TRIGGER IF NOT EXISTS tally AFTER INSERT ON receipts BEGIN
+  INSERT INTO daily VALUES(new.day,new.kind,new.track,1)
+  ON CONFLICT(day,kind,track) DO UPDATE SET total=total+1;
+END;

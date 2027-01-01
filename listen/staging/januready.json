@@ -1,0 +1,58 @@
+[
+  {
+    "file": "01 Back The Way Ya Came.mp3",
+    "title": "Back The Way Ya Came",
+    "bytes": 5058499,
+    "sha256": "358a5ec470e47849f1bd9f28803d46e8fffce9966b554f245e75e1cc147f29a8",
+    "pcm": "SHA256=7e3e80d59c67f20197cce5f2fe69eb17710c220aef242f56899cc60f554c376c",
+    "seconds": 126.432653
+  },
+  {
+    "file": "02 Bag of Deez.mp3",
+    "title": "Bag of Deez",
+    "bytes": 7283086,
+    "sha256": "11a12a421a09d1a430c8fb652bf399084266b243bcd2ac099d6da3999dd44bb3",
+    "pcm": "SHA256=f6e60a8d7920cf2dafc833106710cf312408c30d00eeb84cd5ef880ccf690c79",
+    "seconds": 182.047347
+  },
+  {
+    "file": "03 Meridian Darkness.mp3",
+    "title": "Meridian Darkness",
+    "bytes": 9666499,
+    "sha256": "0f4d80e71a6c8d049073279f9c0424dd02c9448ef40ab6ff889f455c53fb83d7",
+    "pcm": "SHA256=143be018e8a46d848b6b667d0ddf618ea617a5116b01c7a7551444a3aa4e04b2",
+    "seconds": 241.632653
+  },
+  {
+    "file": "04 Single Shiz.mp3",
+    "title": "Single Shiz",
+    "bytes": 7009323,
+    "sha256": "ad6c86f0e5c96cbf109d3001f554b298e2f341b6ab61fcaeebfc2407cbb9785c",
+    "pcm": "SHA256=3547e203a89fa83ffe3e14d0f580d1ca8a5658779838ef51ba08126a73f0dbd8",
+    "seconds": 175.203265
+  },
+  {
+    "file": "05 You're Profane.mp3",
+    "title": "You're Profane",
+    "bytes": 5236131,
+    "sha256": "df2713e48246bcc96cc5f59bfe0c90f6021e2bf9403997ee0b921934511a081a",
+    "pcm": "SHA256=8482cc79e9a0433e512feb661b79ed51cfb25b75fa1ba6157af27cf0a2fdcbe5",
+    "seconds": 130.873469
+  },
+  {
+    "file": "06 It's Death.mp3",
+    "title": "It's Death",
+    "bytes": 7545356,
+    "sha256": "56693b2a3bee4777217ca5fdf3a8f761eb159b148947ac4b9258c17c89abd0ce",
+    "pcm": "SHA256=d9276866857f4244316f89e0d8b8ed67a4c904d750595ee45a08b0eeb9a61045",
+    "seconds": 188.604082
+  },
+  {
+    "file": "07 Sugary Sammy.mp3",
+    "title": "Sugary Sammy",
+    "bytes": 10439723,
+    "sha256": "63f360799aaac78163b69296fee0d659cd003aae5275a1108ebb0ea9fd1e3ae6",
+    "pcm": "SHA256=870a14cdafc5a8f91a27f0f124c97fb13ada51cde2db9bc2d0af03c6bec3cfae",
+    "seconds": 260.963265
+  }
+]
